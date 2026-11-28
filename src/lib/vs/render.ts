@@ -274,7 +274,8 @@ function withApplyButton(html: string, lang: string) {
     const phone = `<a href="tel:+${WHATSAPP_NUMBER}" aria-label="Call us" title="Call us" class="bl-ic bl-ic-phone ${ic}">${svg}</a>`;
     // the client account (sign in / dashboard)
     const user = `<a href="/portal" aria-label="My account" title="My account" class="bl-ic bl-ic-user ${ic}"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"></circle><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"></path></svg></a>`;
-    return '<span class="bl-cta inline-flex items-center gap-2">' + phone + user + '<a ' + a1.replace('class="', 'class="bl-apply ') + 'href="/portal/apply"' + a2 + '>' + nin + '</a></span>';
+    void phone; // no phone button (removed on request): account icon + Apply now
+    return '<span class="bl-cta inline-flex items-center gap-2">' + user + '<a ' + a1.replace('class="', 'class="bl-apply ') + 'href="/portal/apply"' + a2 + '>' + nin + '</a></span>';
   });
 }
 
@@ -343,7 +344,7 @@ export async function renderPage(pathname: string, search: string, src: RenderSo
   }
   const styling = await src.styling();
   // the newest version of the site's own script and styles (browsers keep older ones otherwise)
-  let page: string = withApplyButton(html as string, reqLang && ownFiles ? reqLang : 'en').replace('/bl-site.css?v=6"', '/bl-site.css?v=6"').replace('/bl-site.js?v=6"', '/bl-site.js?v=6"');
+  let page: string = withApplyButton(html as string, reqLang && ownFiles ? reqLang : 'en').replace('/bl-site.css?v=7"', '/bl-site.css?v=7"').replace('/bl-site.js?v=7"', '/bl-site.js?v=7"');
   // header with the menu and footer changed in Admin → Header, menu & footer (every page)
   if (changed && ex.chrome && (ex.chrome.header || ex.chrome.footer)) page = applyChrome(page, ex.chrome);
   if (Object.keys(govs).length) {
