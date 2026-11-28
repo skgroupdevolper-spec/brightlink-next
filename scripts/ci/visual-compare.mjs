@@ -58,6 +58,52 @@ for (const [view, vp] of Object.entries(VIEWS)) {
     await ctx.close();
   }
 }
+// our copy only: forms (empty, then filled and sent), a tab, the phone sub-menu
+{
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const dir = path.join(OUT, 'actions'); fs.mkdirSync(dir, { recursive: true });
+  for (const p of ['/en', '/en/about-us', '/en/contact-us']) {
+    const page = await ctx.newPage();
+    const errors = []; page.on('pageerror', (e) => errors.push(String(e.message)));
+    await page.goto(OURS + p, { waitUntil: 'networkidle' });
+    await settle(page);
+    const n = await page.$$eval('form', (f) => f.length);
+    for (let i = 0; i < n; i++) {
+      const f = page.locator('form').nth(i);
+      await f.scrollIntoViewIfNeeded();
+      await f.locator('button[type="submit"]').evaluate((b) => { b.disabled = false; b.click(); });
+      await page.waitForTimeout(600);
+      await f.screenshot({ path: path.join(dir, `${name(p)}-form${i}-missing.png`) }).catch(() => {});
+      for (const inp of await f.locator('input:not([type=hidden]):not([type=checkbox]):not([name=company])').all()) {
+        const t = ((await inp.getAttribute('type')) || '') + ((await inp.getAttribute('name')) || '');
+        await inp.fill(/email/.test(t) ? 'test@example.com' : /tel|phone/.test(t) ? '501234567' : 'Sara Ahmed').catch(() => {});
+      }
+      for (const sel of await f.locator('select').all()) { const v = await sel.evaluate((s) => s.value); if (!v || !/^\+/.test(v)) await sel.selectOption({ index: 1 }).catch(() => {}); }
+      for (const c of await f.locator('input[type=checkbox]').all()) await c.evaluate((x) => { if (!x.checked) (x.closest('label') || x).click(); });
+      await page.waitForTimeout(300);
+      await f.screenshot({ path: path.join(dir, `${name(p)}-form${i}-filled.png`) }).catch(() => {});
+      await f.locator('button[type="submit"]').click({ timeout: 3000 }).catch(() => {});
+      await page.waitForTimeout(1500);
+      const sec = page.locator('section').filter({ has: page.locator('form').nth(i) });
+      await page.screenshot({ path: path.join(dir, `${name(p)}-form${i}-sent.png`) });
+      await page.goto(OURS + p, { waitUntil: 'networkidle' }); await settle(page);
+    }
+    sum.push({ actions: p, forms: n, errors });
+    await page.close();
+  }
+  const page = await ctx.newPage();
+  await page.goto(OURS + '/en/uae-golden-visa/family-visa', { waitUntil: 'networkidle' }); await settle(page);
+  const tab = page.locator('section button').filter({ hasText: 'Children' }).first();
+  if (await tab.count()) { await tab.click(); await page.waitForTimeout(800); await tab.screenshot({ path: path.join(dir, 'tab-before.png') }).catch(() => {}); await page.locator('section').first().screenshot({ path: path.join(dir, 'tab-children.png') }).catch(() => {}); }
+  await ctx.close();
+  const m = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const mp = await m.newPage();
+  await mp.goto(OURS + '/en', { waitUntil: 'networkidle' });
+  await mp.locator('button[aria-controls="mobile-nav"]').click(); await mp.waitForTimeout(800);
+  await mp.locator('#mobile-nav button').first().click(); await mp.waitForTimeout(800);
+  await mp.screenshot({ path: path.join(dir, 'mobile-services.png') });
+  await m.close();
+}
 await browser.close();
 fs.writeFileSync(path.join(OUT, 'summary.json'), JSON.stringify(sum, null, 1));
 for (const s of sum) console.log(JSON.stringify(s));
