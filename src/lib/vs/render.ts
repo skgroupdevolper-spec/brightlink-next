@@ -259,6 +259,12 @@ function withMoreLangs(xml: string): string {
   return out.replace('</urlset>', extra.join('\n') + '\n</urlset>');
 }
 
+// The header's "Contact Us" button (phone icon) is "Apply now" and opens the online application
+const APPLY_NOW: Record<string, string> = { en: 'Apply now', ar: 'قدّم الآن', ru: 'Подать заявку', de: 'Jetzt beantragen', es: 'Solicitar ahora', fr: 'Faire une demande', tr: 'Hemen başvur', zh: '立即申请' };
+function withApplyButton(html: string, lang: string) {
+  return html.replace(/(<a [^>]*min-w-max[^>]*href=")\/[a-z]{2}\/contact-us#order("[^>]*>[\s\S]*?<span class="relative">)[^<]*(<\/span><\/a>)/g, (m, a, b, c) => a + '/portal/apply' + b + (APPLY_NOW[lang] || APPLY_NOW.en) + c);
+}
+
 /** Resolves a request path exactly like the old server.js (language prefix, .html → clean URL, <path>.html / <path>/index.html, branded 404) */
 export async function renderPage(pathname: string, search: string, src: RenderSources): Promise<PageResult> {
   let p = pathname;
@@ -323,7 +329,7 @@ export async function renderPage(pathname: string, search: string, src: RenderSo
     if (reqLang && ownFiles) own = true; // the language's own finished file
   }
   const styling = await src.styling();
-  let page: string = html as string;
+  let page: string = withApplyButton(html as string, reqLang && ownFiles ? reqLang : 'en');
   // header with the menu and footer changed in Admin → Header, menu & footer (every page)
   if (changed && ex.chrome && (ex.chrome.header || ex.chrome.footer)) page = applyChrome(page, ex.chrome);
   if (Object.keys(govs).length) {

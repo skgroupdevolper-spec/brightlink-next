@@ -36,12 +36,12 @@ export type ChatConfig = {
 };
 
 export const DEFAULT_CHAT: ChatConfig = {
-  enabled: false,
+  enabled: true,
   provider: 'gemini',
   model: 'gemini-3.8-flash',
   key: '',
   botName: 'Sara',
-  role: 'UAE visa helper',
+  role: 'Business setup & visa helper',
   avatar: '',
   greetings: GREETINGS,
   color: '#e31e25',

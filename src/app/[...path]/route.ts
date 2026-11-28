@@ -22,10 +22,13 @@ async function withChat(html: string, pathname: string) {
     chatCache.cfg = cfg;
     chatCache.on = !!cfg?.enabled;
   }
-  if (!chatCache.on || !chatCache.cfg || !html.includes('id="chatPanel"')) return html;
-  const lang = (pathname.match(/^\/(ar|ru|de|es|fr|tr|zh|ur|hi|it|ro|pt|pl|hu|hr|sk|cs|id)(\/|$)/) || [])[1] || 'en';
+  if (!chatCache.on || !chatCache.cfg || pathname.includes('/_bl-ui')) return html;
+  const lang = (pathname.match(/^\/([a-z]{2})(\/|$)/) || [])[1] || 'en';
   const conf = JSON.stringify(widgetConfig(chatCache.cfg, lang)).replace(/</g, '\\u003c');
-  const tag = `<script>window.VS_CHAT=${conf}</script><script src="/vs-chat.js?v=3" defer></script>`;
+  // brightlink.ae pages have no chat of their own: the button and panel the chat script works with
+  const name = String(chatCache.cfg.botName || 'Assistant').replace(/[<>&"]/g, '');
+  const box = html.includes('id="chatPanel"') ? '' : `<link rel="stylesheet" href="/bl-chat.css?v=1"><button id="chatBtn" aria-label="Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="19" height="19"><path d="M21 11.5a8.5 8.5 0 01-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1121 11.5z"/></svg>Chat</button><div id="chatPanel" hidden><div class="chat-head"><img src="/brand/vs-emblem-64.png" alt=""><div><b>${name}</b><span></span></div><button id="chatClose" aria-label="Close chat">&times;</button></div><div class="chat-body" id="chatBody"></div><div class="chat-chips" id="chatChips"></div><form class="chat-input" id="chatForm"><input id="chatText" type="text" autocomplete="off" aria-label="Message"><button type="submit">Send</button></form></div>`;
+  const tag = `${box}<script>window.VS_CHAT=${conf}</script><script src="/vs-chat.js?v=4" defer></script>`;
   const i = html.lastIndexOf('</body>');
   return i < 0 ? html + tag : html.slice(0, i) + tag + html.slice(i);
 }
