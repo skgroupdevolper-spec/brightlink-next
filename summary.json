@@ -1,0 +1,113 @@
+[
+ {
+  "view": "desktop",
+  "who": "ours",
+  "page": "/en",
+  "status": 200,
+  "h": 15561,
+  "links": 115,
+  "imgs": [],
+  "hidden": 20,
+  "errors": []
+ },
+ {
+  "view": "desktop",
+  "who": "ours",
+  "page": "/en/about-us",
+  "status": 200,
+  "h": 9582,
+  "links": 77,
+  "imgs": [],
+  "hidden": 8,
+  "errors": []
+ },
+ {
+  "view": "desktop",
+  "who": "live",
+  "page": "/en",
+  "status": 200,
+  "h": 15561,
+  "links": 115,
+  "imgs": [],
+  "hidden": 20,
+  "errors": [
+   "Failed to execute 'insertBefore' on 'Node': The node before which the new node is to be inserted is not a child of this node.",
+   "Failed to execute 'removeChild' on 'Node': The node to be removed is not a child of this node.",
+   "Failed to execute 'removeChild' on 'Node': The node to be removed is not a child of this node."
+  ]
+ },
+ {
+  "view": "desktop",
+  "who": "live",
+  "page": "/en/about-us",
+  "status": 200,
+  "h": 9554,
+  "links": 77,
+  "imgs": [],
+  "hidden": 7,
+  "errors": []
+ },
+ {
+  "view": "mobile",
+  "who": "ours",
+  "page": "/en",
+  "status": 200,
+  "h": 28358,
+  "links": 115,
+  "imgs": [],
+  "hidden": 21,
+  "errors": []
+ },
+ {
+  "view": "mobile",
+  "who": "ours",
+  "page": "/en/about-us",
+  "status": 200,
+  "h": 15376,
+  "links": 77,
+  "imgs": [],
+  "hidden": 11,
+  "errors": []
+ },
+ {
+  "view": "mobile",
+  "who": "live",
+  "page": "/en",
+  "status": 200,
+  "h": 28358,
+  "links": 115,
+  "imgs": [],
+  "hidden": 18,
+  "errors": [
+   "Failed to execute 'insertBefore' on 'Node': The node before which the new node is to be inserted is not a child of this node.",
+   "Failed to execute 'removeChild' on 'Node': The node to be removed is not a child of this node.",
+   "Failed to execute 'removeChild' on 'Node': The node to be removed is not a child of this node."
+  ]
+ },
+ {
+  "view": "mobile",
+  "who": "live",
+  "page": "/en/about-us",
+  "status": 200,
+  "h": 15306,
+  "links": 77,
+  "imgs": [],
+  "hidden": 11,
+  "errors": []
+ },
+ {
+  "actions": "/en",
+  "forms": 2,
+  "errors": []
+ },
+ {
+  "actions": "/en/about-us",
+  "forms": 1,
+  "errors": []
+ },
+ {
+  "actions": "/en/contact-us",
+  "forms": 1,
+  "errors": []
+ }
+]
