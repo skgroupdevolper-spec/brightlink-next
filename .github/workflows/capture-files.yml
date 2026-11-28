@@ -1,0 +1,33 @@
+name: Capture website files
+# Read only: adds to the "capture" branch every file its pages point to on the website that is not there yet.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/capture-files.mjs', '.github/workflows/capture-files.yml']
+permissions:
+  contents: write
+jobs:
+  files:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+          path: main
+      - uses: actions/checkout@v4
+        with:
+          ref: capture
+          path: copy
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch the missing files
+        run: node main/scripts/capture-files.mjs copy
+      - name: Save
+        run: |
+          cd copy
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && (git diff --cached --quiet || git commit -qm "Website files $(date -u +%F)") && git push -q origin capture
