@@ -142,6 +142,28 @@
     return true;
   }
 
+  // ---- tab lists (FAQ categories, routes…): the area under the tabs as the website shows it for that tab
+  function tabPress(b) {
+    var tl = b.closest('[role="tablist"]');
+    if (!tl) return false;
+    var li = [].indexOf.call(d.querySelectorAll('[role="tablist"]'), tl);
+    var txt = norm(b.innerText || b.getAttribute('aria-label'));
+    pageUi().then(function () {
+      var key = Object.keys(pageParts).filter(function (k) { var m = k.match(/^tab:(\d+):(\d+):(.*)$/); return m && +m[1] === li && m[3] === txt; })[0];
+      if (!key) { sectionPress(b); return; }
+      var depth = +key.split(':')[2], a = tl;
+      for (var k = 0; k < depth && a.parentElement; k++) a = a.parentElement;
+      var n = el(pageParts[key]);
+      if (!n) return;
+      var y = window.scrollY;
+      a.replaceWith(n);
+      n.querySelectorAll('[class*="opacity-0"]').forEach(function (e) { if (isReveal(e)) reveal(e); });
+      learnFaq();
+      window.scrollTo(0, y);
+    });
+    return true;
+  }
+
   // ---- phone menu: Services, Business Setup and Golden Visa open their own list; "Back" returns
   function mobilePress(b) {
     var nav = b.closest('#mobile-nav');
@@ -362,6 +384,7 @@
     if (/-a-\d+$/.test(ctl)) { e.preventDefault(); faq(b); return; }
     if (ctl && (ctl === 'mobile-nav' || /^_R_[a-z0-9]+_$/i.test(ctl))) { e.preventDefault(); toggleCtl(b); return; }
     var al = (b.getAttribute('aria-label') || '').toLowerCase();
+    if (b.getAttribute('role') === 'tab' && tabPress(b)) { e.preventDefault(); return; }
     if (!ctl && !b.getAttribute('aria-haspopup') && !b.closest('form') && b.type !== 'submit' && b.closest('section') && !b.closest('[role="dialog"]')) { sectionPress(b); return; }
     if (b.classList.contains('fixed') && /calculator|калькулятор|حاسب|rechner|calculadora|calculatrice|hesap|计算/.test(al)) { e.preventDefault(); dialog('calc', b); return; }
   });

@@ -15,6 +15,7 @@ ui_dir, cap_dir, out = sys.argv[1], sys.argv[2], sys.argv[3]
 forms_dir = sys.argv[4] if len(sys.argv) > 4 else ''
 sec_dir = sys.argv[5] if len(sys.argv) > 5 else ''
 mob_dir = sys.argv[6] if len(sys.argv) > 6 else ''
+tabs_dir = sys.argv[7] if len(sys.argv) > 7 else ''
 norm = lambda t: ' '.join((t or '').split())[:60]
 LANGS = ['en', 'ar', 'ru', 'de', 'es', 'fr', 'tr', 'zh']
 # texts the script needs (form messages, cookie notice, language list)
@@ -118,6 +119,11 @@ for lang in LANGS:
                 continue
             key = re.sub(r'^/' + lang, '', r['page']) or ''
             per.setdefault(key, {}).setdefault(f'sec:{r["section"]}:{norm(r["text"])}', r['html'])
+        if tabs_dir and os.path.exists(os.path.join(tabs_dir, lang + '.json')):
+            for r in json.load(open(os.path.join(tabs_dir, lang + '.json'), encoding='utf-8')):
+                if r.get('html'):
+                    key = re.sub(r'^/' + lang, '', r['page']) or ''
+                    per.setdefault(key, {}).setdefault(f'tab:{r["list"]}:{r["depth"]}:{norm(r["text"])}', r['html'])
         for key, ps in per.items():
             b2 = ''.join(f'<template data-ui="{H.escape(k)}">{clean(v)}</template>' for k, v in sorted(ps.items()))
             dst = os.path.join(out, lang, '_bl-ui', 'p' + key, 'index.html')
