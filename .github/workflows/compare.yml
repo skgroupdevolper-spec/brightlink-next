@@ -1,0 +1,49 @@
+name: Compare with the live website
+# Builds our copy, then takes pictures of it and of the live brightlink.ae (read only) side by side ("compare" branch).
+on:
+  workflow_dispatch:
+    inputs:
+      pages:
+        description: 'Pages (comma separated)'
+        default: '/en,/en/services,/en/contact-us,/en/about-us,/en/uae-golden-visa,/ar,/en/visaCalculator'
+permissions:
+  contents: write
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      DATABASE_URL: file:./ci.db
+      JWT_SECRET: ci-secret-ci-secret-ci-secret-ci-secret-1234
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      ADMIN_EMAIL: admin@example.com
+      ADMIN_PASSWORD: CiPassword123
+      UPLOAD_DIR: uploads
+      CHATBOT_FAKE_AI: '1'
+      PORTAL_ON_MAIN: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-audit --no-fund
+      - run: npm run build
+      - name: Start
+        run: |
+          npm start > server.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3000/api/auth/me >/dev/null && break; sleep 2; done
+      - name: Browser
+        run: |
+          mkdir -p /tmp/c && cd /tmp/c && npm init -y >/dev/null && npm i playwright@1.49.1 >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+      - name: Pictures
+        env:
+          PAGES: ${{ inputs.pages }}
+        run: cp scripts/ci/visual-compare.mjs /tmp/c/ && cd /tmp/c && node visual-compare.mjs http://localhost:3000 /tmp/cmp
+      - name: Save on the compare branch
+        run: |
+          cd /tmp/cmp && git init -q -b compare
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Compare $(date -u +%F)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" compare
