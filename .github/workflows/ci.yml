@@ -85,6 +85,22 @@ jobs:
           for pth in /admin /admin/leads /admin/applications /admin/steps /admin/payments /admin/whatsapp /admin/site-pages /admin/site-texts /admin/site-posts /admin/site-styling /admin/site-layout /admin/settings /admin/chatbot /admin/autopublisher; do code=$(curl -s -o /dev/null -w "%{http_code}" -b cookies.txt http://localhost:3000$pth); echo "$pth -> $code"; [ "$code" = "200" ]; done
           curl -sf -b cookies.txt http://localhost:3000/api/admin/leads-board | grep -q 'Test Client'
           curl -sf -b cookies.txt http://localhost:3000/api/admin/leads-board | grep -q 'Robot' && { echo "::error::the spam form was saved"; exit 1; } || true
+      - name: Page editing
+        run: |
+          set -e
+          trap 'echo "::error title=Check failed::$BASH_COMMAND"; tail -40 server.log' ERR
+          curl -sf -b cookies.txt "http://localhost:3000/api/admin/vs-content/pages" | grep -q '"path":"/services"'
+          curl -sf -b cookies.txt "http://localhost:3000/api/admin/vs-content/page?path=/services" | grep -q '"kind":"built"'
+          curl -sf -b cookies.txt "http://localhost:3000/api/admin/vs-content/page-html?path=/about-us" | grep -q '"ok":true'
+          curl -sf -b cookies.txt "http://localhost:3000/en/services?vs-edit=1" | grep -q 'vs-edit.js'
+          curl -sf -b cookies.txt "http://localhost:3000/api/admin/vs/guides" | grep -q 'types-of-business-visas-in-dubai'
+          # a changed English text shows on the page
+          curl -sf -b cookies.txt "http://localhost:3000/api/admin/vs-content/page?path=/privacy-policy" -o pp.json
+          src=$(node -e "const j=require('./pp.json');const t=j.texts.find(x=>x.src.length>20&&!/[<&]/.test(x.src));process.stdout.write(t?t.src:'')")
+          test -n "$src"
+          node -e "process.stdout.write(JSON.stringify({src:process.argv[1],values:{en:'CI CHANGED TEXT'}}))" "$src" > body.json
+          curl -sf -b cookies.txt -X POST http://localhost:3000/api/admin/vs-content/text -H 'Content-Type: application/json' -H 'Origin: http://localhost:3000' --data @body.json | grep -q '"ok":true'
+          curl -s http://localhost:3000/en/privacy-policy | grep -q 'CI CHANGED TEXT'
       - name: Server log
         if: always()
         run: tail -60 server.log || true
