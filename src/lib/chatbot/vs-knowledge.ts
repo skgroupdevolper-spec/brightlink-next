@@ -8,6 +8,7 @@ import { getVs } from '@/lib/vs/store';
 import { SITE_ROOT, decEnt, guideZone, listBuiltGuides } from '@/lib/vs/render';
 import { VISA_LABELS } from '@/lib/vs/apps';
 import { prisma } from '@/lib/db';
+import { englishPaths, readEnglish } from '@/lib/vs/files';
 
 const read = (rel: string) => {
   try {
@@ -57,12 +58,14 @@ export async function vsKnowledge() {
   const articles: Article[] = [];
   // the visa pages
   try {
-    for (const f of fs.readdirSync(path.join(SITE_ROOT, 'visa')).filter((x) => x.endsWith('.html'))) {
-      const h = read('visa/' + f);
-      const title = plain((h.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || f);
+    // every English page of brightlink.ae
+    for (const p of englishPaths()) {
+      const h = readEnglish(p);
+      if (!h) continue;
+      const title = plain((h.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || p);
       const excerpt = decEnt((h.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '');
       const main = between(h, '<h1', '<footer');
-      articles.push({ title, excerpt, url: '/visa/' + f.replace(/\.html$/, ''), body: plain(main).slice(0, 2200) });
+      articles.push({ title, excerpt, url: '/en' + (p === '/' ? '' : p), body: plain(main).slice(0, 2200) });
     }
   } catch {
     /* no visa folder */
@@ -82,7 +85,7 @@ export async function vsKnowledge() {
   for (const g of listBuiltGuides()) {
     const ov = govs[g.slug];
     if (ov?.published === false) continue;
-    const h = read(POSTS_DIR + '/' + g.slug + '.html');
+    const h = read(POSTS_DIR + '/' + g.slug + '/index.html') || read(POSTS_DIR + '/' + g.slug + '.html');
     const z = guideZone(h);
     const body = ov?.body ? ov.body : z ? plain(h.slice(z.a, z.b)) : '';
     articles.push({ title: ov?.title || g.title, excerpt: ov?.excerpt || g.excerpt, url: '/blog/' + g.slug, body: body.slice(0, 1600) });

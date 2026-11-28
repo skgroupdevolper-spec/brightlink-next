@@ -174,7 +174,8 @@ export function listBuiltGuides() {
   const gdir = path.join(SITE_ROOT, POSTS_DIR);
   let files: string[] = [];
   try {
-    files = fs.readdirSync(gdir).filter((f) => f.endsWith('.html'));
+    // <slug>.html, or a folder <slug>/index.html (brightlink.ae)
+    files = fs.readdirSync(gdir).flatMap((f) => (f.endsWith('.html') && f !== 'index.html' ? [f] : fs.existsSync(path.join(gdir, f, 'index.html')) ? [f + '/index.html'] : []));
   } catch {
     /* none */
   }
@@ -195,7 +196,7 @@ export function listBuiltGuides() {
     return card;
   });
   return files.map((f) => {
-    const slug = f.slice(0, -5);
+    const slug = f.endsWith('/index.html') ? f.slice(0, -11) : f.slice(0, -5);
     let title = slug;
     let excerpt = '';
     try {

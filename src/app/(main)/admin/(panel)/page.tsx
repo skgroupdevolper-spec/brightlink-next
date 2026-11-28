@@ -33,42 +33,40 @@ export default async function Dashboard() {
   const max = Math.max(1, ...days.map((d) => d.count));
 
   const cards = [
-    { label: 'Enquiries', value: leadCount, sub: `${newLeads} new`, icon: Inbox, href: '/admin/leads', color: 'from-blue-500 to-blue-600' },
-    { label: 'Applications', value: appCount, sub: `${activeApps} in progress`, icon: FolderKanban, href: '/admin/applications', color: 'from-amber-500 to-orange-500' },
-    { label: 'Customers', value: customers, sub: 'registered clients', icon: Users, href: '/admin/customers', color: 'from-emerald-500 to-teal-500' },
-    { label: 'Website visits', value: posts, sub: 'page views, last 30 days', icon: Newspaper, href: '/admin/site-stats', color: 'from-violet-500 to-purple-600' },
+    { label: 'Enquiries', value: leadCount, sub: `${newLeads} new`, icon: Inbox, href: '/admin/leads', color: 'from-[#ff5a5f] to-[#e31e25]' },
+    { label: 'Applications', value: appCount, sub: `${activeApps} in progress`, icon: FolderKanban, href: '/admin/applications', color: 'from-[#e31e25] to-[#b40208]' },
+    { label: 'Customers', value: customers, sub: 'registered clients', icon: Users, href: '/admin/customers', color: 'from-[#ff7a7e] to-[#e31e25]' },
+    { label: 'Website visits', value: posts, sub: 'page views, last 30 days', icon: Newspaper, href: '/admin/site-stats', color: 'from-[#3a3d3d] to-[#1b1d1d]' },
   ];
 
   return (
     <div className="space-y-6">
       <AutoRefresh seconds={30} />
-      <div className="relative overflow-hidden rounded-3xl bg-ink p-7 md:p-9 text-white">
-        <div className="absolute inset-0 bg-pattern opacity-[0.07]" />
-        <div className="absolute -right-20 -top-20 h-72 w-72 rounded-full bg-gold/25 blur-3xl" />
+      <div className="admin-hero relative overflow-hidden rounded-3xl p-7 md:p-9">
         <div className="relative flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.25em] text-gold">Dashboard</p>
+            <p className="kicker text-xs font-bold uppercase tracking-[0.25em]">Dashboard</p>
             <h1 className="mt-2 text-3xl font-extrabold">Welcome back 👋</h1>
-            <p className="mt-1 text-sm text-white/60">Here is what is happening with your website today.</p>
+            <p className="mt-1 text-sm text-gray-500">Here is what is happening with your website today.</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            <Link href="/admin/site-pages" className="inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2.5 text-sm font-bold hover:bg-white/20"><FileText className="h-4 w-4" /> Pages</Link>
-            <Link href="/admin/site-texts" className="inline-flex items-center gap-2 rounded-xl bg-white/10 px-4 py-2.5 text-sm font-bold hover:bg-white/20"><PanelTop className="h-4 w-4" /> Translations</Link>
-            <Link href="/admin/settings" className="inline-flex items-center gap-2 rounded-xl bg-gold px-4 py-2.5 text-sm font-bold text-ink hover:brightness-105"><Settings className="h-4 w-4" /> Settings</Link>
+            <Link href="/admin/site-pages" className="admin-btn-soft inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold"><FileText className="h-4 w-4" /> Edit pages</Link>
+            <Link href="/admin/site-layout" className="admin-btn-soft inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold"><PanelTop className="h-4 w-4" /> Menu</Link>
+            <Link href="/admin/settings" className="admin-btn-red inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold"><Settings className="h-4 w-4" /> Settings</Link>
           </div>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map((c) => (
-          <Link key={c.label} href={c.href} className="group rounded-2xl bg-white p-5 ring-1 ring-gray-200/70 transition hover:shadow-lg">
+          <Link key={c.label} href={c.href} className="admin-stat group rounded-2xl p-5">
             <div className="flex items-start justify-between">
               <div>
                 <p className="text-xs font-bold uppercase tracking-wider text-gray-400">{c.label}</p>
-                <p className="mt-2 text-3xl font-extrabold text-gray-900">{c.value}</p>
+                <p className="stat-num mt-2 text-3xl font-extrabold">{c.value}</p>
                 <p className="mt-1 text-xs text-gray-500">{c.sub}</p>
               </div>
-              <span className={`grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br ${c.color} text-white shadow-lg`}>
+              <span className={`grid h-11 w-11 place-items-center rounded-xl bg-gradient-to-br ${c.color} text-white shadow-lg shadow-[#e31e25]/25 transition-transform duration-500 group-hover:rotate-[-8deg] group-hover:scale-110`}>
                 <c.icon className="h-5 w-5" />
               </span>
             </div>

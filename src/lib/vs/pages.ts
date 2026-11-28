@@ -30,7 +30,7 @@ function template(rel: string) {
 /** a built-in guide used as the design of new posts */
 function guideTemplate() {
   const dir = path.join(SITE_ROOT, POSTS_DIR);
-  const f = fs.readdirSync(dir).filter((x) => x.endsWith('.html')).sort()[0];
+  const f = fs.readdirSync(dir).flatMap((x) => (x.endsWith('.html') && x !== 'index.html' ? [x] : fs.existsSync(path.join(dir, x, 'index.html')) ? [x + '/index.html'] : [])).sort()[0];
   return template(POSTS_DIR + '/' + f);
 }
 

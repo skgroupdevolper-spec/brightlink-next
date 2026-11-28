@@ -90,7 +90,7 @@ async function handle(req: Request) {
       const s = await verifySession((await cookies()).get(SESSION_COOKIE)?.value).catch(() => null);
       if (s && (s.role === 'ADMIN' || s.role === 'EDITOR')) {
         let body = markPlaces(r.body);
-        const tag = `<script src="/vs-edit.js?v=5" data-langs="en,${LANG_LIST.join(',')}" defer></script>`;
+        const tag = `<script src="/vs-edit.js?v=6" data-langs="en,${LANG_LIST.join(',')}" defer></script>`;
         const i = body.lastIndexOf('</body>');
         body = i < 0 ? body + tag : body.slice(0, i) + tag + body.slice(i);
         return new Response(body, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });

@@ -6,6 +6,7 @@ import path from 'path';
 import { translateTexts, translationConfig, notReadyReason, translateHtml as translateHtmlPiece } from '@/lib/i18n/translate';
 import { getVs, saveVs, type VsTr } from './store';
 import { LANG_LIST, SITE_ROOT, loadLangMap, decEnt } from './render';
+import { englishPaths, readEnglish } from './files';
 import { pageTexts } from './pages';
 import { translateRich } from './rich';
 
@@ -52,10 +53,10 @@ export function siteTexts() {
   } catch {
     /* none */
   }
-  const paths = [...sm.matchAll(/<loc>https?:\/\/[^/<]+([^<]*)<\/loc>/g)].map((m) => m[1] || '/');
-  for (const p of paths) {
+  void sm;
+  for (const p of englishPaths()) {
     try {
-      const html = fs.readFileSync(path.join(SITE_ROOT, p === '/' ? 'index.html' : p.slice(1) + '.html'), 'utf8');
+      const html = readEnglish(p);
       for (const t of pageTexts(html)) {
         const list = byText.get(t);
         if (list) list.push(p);

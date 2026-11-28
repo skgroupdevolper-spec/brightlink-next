@@ -13,6 +13,7 @@ import { translationConfig } from '@/lib/i18n/translate';
 import { syncAutoPosts } from '@/lib/vs/autopost';
 import { chromeParts, hideEl, isHidden, joinPage, pageImages, replaceImage, rootPaths, sectionLabel, showEl, splitPage, textSection, type Rule } from '@/lib/vs/builder';
 import { richToHtml } from '@/lib/vs/rich';
+import { englishPaths, englishExists, readEnglish, stripLang } from '@/lib/vs/files';
 
 /** The HTML the builder works on: a copied page, or a website page (changed or original) */
 async function currentHtml(p: string): Promise<{ html: string; custom: boolean } | null> {
@@ -53,27 +54,9 @@ const slugify = (s: string) =>
 // addresses a new page may not take
 const RESERVED = new Set(['admin', 'api', 'portal', 'uploads', 'media', 'i18n', 'assets', 'pay', 'login', 'register', 'forgot', 'forgot-password', 'reset-password', 'account', 't', 'blog', 'blog-post', 'sitemap', 'robots', 'manage-jg0ojxafgt', 'index', ...LANG_LIST]);
 
-function sitePaths() {
-  try {
-    const sm = fs.readFileSync(path.join(SITE_ROOT, 'sitemap.xml'), 'utf8');
-    // the English pages: every language has its own copy of each page and follows the English one
-    return [...new Set([...sm.matchAll(/<loc>https?:\/\/[^/<]+([^<]*)<\/loc>/g)].map((m) => (m[1] || '/').replace(/\/$/, '') || '/'))].filter((p) => !/^\/(ar|ru|de|es|fr|tr|zh|ur|hi)(\/|$)/.test(p));
-  } catch {
-    return ['/'];
-  }
-}
-const fileOf = (p: string) => path.join(SITE_ROOT, p === '/' ? 'index.html' : p.slice(1) + '.html');
-function builtExists(p: string) {
-  const fp = fileOf(p);
-  return fp.startsWith(SITE_ROOT + path.sep) && fs.existsSync(fp);
-}
-function readBuilt(p: string) {
-  try {
-    return fs.readFileSync(fileOf(p), 'utf8');
-  } catch {
-    return '';
-  }
-}
+const sitePaths = englishPaths;
+const builtExists = englishExists;
+const readBuilt = readEnglish;
 const headTitle = (h: string) => decEnt((h.match(/<title>([\s\S]*?)<\/title>/) || [])[1] || '').trim();
 const headDesc = (h: string) => decEnt((h.match(/<meta name="description" content="([^"]*)"/) || [])[1] || '');
 const trLangs = (tr?: Record<string, VsTr>) => Object.keys(tr || {}).filter((l) => LANG_LIST.includes(l));

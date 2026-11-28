@@ -2,10 +2,13 @@
 
 /* Brand colours come from Admin → Settings → Theme (injected as CSS variables in layout) */
 :root {
-  --brand-gold: #c19a3d;
-  --brand-gold-light: #dcb95f;
-  --brand-ink: #032115;
-  --brand-sand: #f7f2e7;
+  /* brightlink.ae colours */
+  --brand-gold: #e31e25;
+  --brand-gold-light: #ff5a5f;
+  --brand-ink: #1b1d1d;
+  --brand-sand: #f4f4f4;
+  --bl-grad: linear-gradient(135deg, #ff4a50 0%, #e31e25 45%, #b40208 100%);
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   /* Fonts are bundled with the site (no Google download needed) */
   --font-cormorant: 'Playfair Display Variable';
   --font-manrope: 'Inter Variable';
@@ -649,3 +652,29 @@ main h1, main h2, main h3, main h4 { overflow-wrap: break-word; }
 @media (prefers-reduced-motion: reduce) {
   .calc-anim::after, .calc-ring::before, .calc-nudge { animation: none; }
 }
+
+/* ------------------------------------------------------------------ admin: white + Brightlink red (layout like goldenvisauae.ai) */
+.admin-bg { background: radial-gradient(60% 40% at 100% 0%, rgba(227, 30, 37, 0.07), transparent 70%), radial-gradient(50% 40% at 0% 100%, rgba(227, 30, 37, 0.05), transparent 70%), #fafafa; }
+.admin-side { background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(252, 248, 248, 0.94)); border-inline-end: 1px solid #f1dede; box-shadow: 10px 0 40px -30px rgba(120, 10, 15, 0.3); }
+.admin-nav { transition: background 0.25s ease, color 0.25s ease, transform 0.25s var(--ease); }
+.admin-nav:hover { background: linear-gradient(90deg, #fdeeee, rgba(253, 238, 238, 0)); transform: translateX(3px); }
+.admin-nav:hover svg { color: #e31e25; }
+.admin-nav-on { color: #fff; background: var(--bl-grad); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 22px -12px rgba(180, 2, 8, 0.75); }
+.admin-top { background: rgba(255, 255, 255, 0.78); border-bottom: 1px solid #f1dede; }
+.admin-stat { background: linear-gradient(160deg, #fff, #fffafa); border: 1px solid #f1dede; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03); transition: transform 0.35s var(--ease), box-shadow 0.35s ease, border-color 0.35s ease; }
+.admin-stat:hover { transform: translateY(-3px); border-color: #f0b9bb; box-shadow: 0 22px 40px -26px rgba(180, 2, 8, 0.45); }
+.admin-stat .stat-num { background: var(--bl-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.admin-hero { position: relative; overflow: hidden; isolation: isolate; color: #1b1d1d; background: linear-gradient(140deg, rgba(255, 255, 255, 0.92), rgba(255, 244, 244, 0.8) 55%, rgba(255, 255, 255, 0.9)); box-shadow: inset 0 0 0 1px #f6e1e1, 0 40px 90px -55px rgba(180, 2, 8, 0.45); }
+.admin-hero::before { content: ''; position: absolute; inset: -20%; z-index: -1; pointer-events: none; background: radial-gradient(28% 34% at 18% 22%, rgba(227, 30, 37, 0.12), transparent 70%), radial-gradient(30% 36% at 82% 78%, rgba(227, 30, 37, 0.1), transparent 70%); filter: blur(30px); }
+.admin-hero .kicker { color: #b40208; }
+.admin-btn-red { background: var(--bl-grad); color: #fff; box-shadow: 0 10px 24px -12px rgba(180, 2, 8, 0.8); }
+.admin-btn-red:hover { filter: brightness(1.06); }
+.admin-btn-soft { background: #fff; color: #1b1d1d; box-shadow: 0 1px 0 rgba(0, 0, 0, 0.04), 0 0 0 1px #f1dede inset; }
+.admin-btn-soft:hover { background: #fff5f5; }
+/* the admin's buttons, tabs and chips that used the old dark green / gold colours */
+.admin-root .bg-gold { background: var(--bl-grad) !important; color: #fff !important; }
+.admin-root .bg-gold.text-ink, .admin-root .bg-gold .text-ink { color: #fff !important; }
+.admin-root .text-gold, .admin-root .text-gold-deep { color: #c4161c !important; }
+.admin-root .bg-white.rounded-2xl, .admin-root .rounded-2xl.bg-white { border-color: #f1dede; }
+.admin-root .ring-gray-200\/70, .admin-root .ring-gray-200 { --tw-ring-color: #f1e3e3; }
+.admin-root .admin-input:focus { border-color: #e31e25; box-shadow: 0 0 0 3px rgba(227, 30, 37, 0.15); }

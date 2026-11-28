@@ -9,8 +9,10 @@
   var me = document.currentScript;
   var LANGS = ((me && me.getAttribute('data-langs')) || 'ar,ru,de,es,fr,tr,zh,ur,hi').split(',');
   var m = location.pathname.match(/^\/([a-z]{2})(\/.*|$)/);
-  var LANG = m && LANGS.indexOf(m[1]) >= 0 ? m[1] : 'en';
-  var PATH = LANG === 'en' ? location.pathname : m[2] || '/';
+  var own = m && (m[1] === 'en' || LANGS.indexOf(m[1]) >= 0);
+  var LANG = own ? m[1] : 'en';
+  // the page's address without its language (/en/services -> /services), as the server keeps the changes
+  var PATH = own ? m[2] || '/' : location.pathname;
   if (PATH !== '/' && PATH.slice(-1) === '/') PATH = PATH.slice(0, -1);
   var INLINE = { A: 1, B: 1, STRONG: 1, I: 1, EM: 1, U: 1, BR: 1, SPAN: 1, SMALL: 1, SUP: 1, SUB: 1, MARK: 1 };
   var items = {};

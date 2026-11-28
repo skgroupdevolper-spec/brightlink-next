@@ -101,7 +101,7 @@ export const defaultSite: SiteSettings = {
     linkedin: '',
     tiktok: '',
   },
-  colors: { gold: '#C19A3D', goldLight: '#DCB95F', ink: '#032115', sand: '#F7F2E7' },
+  colors: { gold: '#E31E25', goldLight: '#FF5A5F', ink: '#1B1D1D', sand: '#F4F4F4' },
   showWhatsappButton: true,
   showMobileBar: true,
   showPreloader: true,

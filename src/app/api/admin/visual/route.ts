@@ -1,6 +1,7 @@
 // Admin → Pages → Visual editor: saves a change of one element of a website page (text, picture, link,
 // colours, sizes, hidden) and lists / undoes the changes of a page. A new English text is translated into
 // the other languages in the background; a text changed on a language's own page stays as written.
+import { stripLang } from '@/lib/vs/files';
 import sanitizeHtml from 'sanitize-html';
 import { requireAdmin } from '@/lib/auth';
 import { json, readJson } from '@/lib/vs/http';
@@ -47,10 +48,11 @@ const cleanText = (h: string) =>
   }).trim();
 const langOf = (l: unknown) => (LANGS.includes(String(l)) ? String(l) : 'en');
 const pathOf = (p: unknown) => {
-  const s = String(p || '/').split('?')[0];
+  const s = stripLang(String(p || '/').split('?')[0]);
   return /^\/[a-z0-9/_.-]*$/i.test(s) && !s.includes('..') ? s : null;
 };
-const urlFor = (path: string, lang: string) => (lang === 'en' ? path : '/' + lang + (path === '/' ? '/' : path));
+// every language has its own address on brightlink.ae (English too: /en/…)
+const urlFor = (path: string, lang: string) => '/' + lang + (path === '/' ? '' : path);
 
 /** the page as visitors get it without the editor's changes, in one language */
 async function basePage(path: string, lang: string) {

@@ -13,8 +13,9 @@ export const SITE_LANGS = [...OWN_LANGS.filter((l) => l !== 'en'), ...MORE_LANGS
 export const RTL_LANGS = ['ar', 'ur', 'fa'];
 /** the articles: /<lang>/articles (index), /<lang>/articles/<slug> */
 export const POSTS_BASE = '/articles';
-export const POSTS_DIR = 'articles';
-export const POSTS_INDEX = 'articles/index.html';
+// the articles' files (English folder; one folder per article with its index.html)
+export const POSTS_DIR = 'en/articles';
+export const POSTS_INDEX = 'en/articles/index.html';
 export const WHATSAPP_NUMBER = '971566556645';
 /** Brightlink sells services, not fixed-price visas: the website apply page has no price list */
 export const VISAS: Record<string, { name: string; short: string; visaFee: number; serviceFee: number }> = {};

@@ -1,5 +1,6 @@
 // Admin API for the brightlink.ae website: texts, guides, news, reviews, prices & payment, page styling, stats.
 import { POSTS_DIR, VISAS } from '@/lib/vs/site';
+import { englishPaths, readEnglish } from '@/lib/vs/files';
 import { getPrices } from '@/lib/dvp/prices';
 import fs from 'fs';
 import path from 'path';
@@ -15,23 +16,10 @@ const LANGS = ['en', ...LANG_LIST];
 const slugify = (s: string) => String(s || 'post').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 70) || 'post';
 
 /** Every page of the website (from the sitemap) for the styling and texts screens */
-function sitePages() {
-  try {
-    const sm = fs.readFileSync(path.join(SITE_ROOT, 'sitemap.xml'), 'utf8');
-    return [...new Set([...sm.matchAll(/<loc>https?:\/\/[^/<]+([^<]*)<\/loc>/g)].map((m) => (m[1] || '/').replace(/\/$/, '') || '/'))].filter((p) => !/^\/(ar|ru|de|es|fr|tr|zh|ur|hi)(\/|$)/.test(p));
-  } catch {
-    return ['/'];
-  }
-}
+const sitePages = englishPaths;
 function pageTitle(p: string) {
-  try {
-    const rel = p === '/' ? 'index.html' : p.slice(1) + '.html';
-    const h = fs.readFileSync(path.join(SITE_ROOT, rel), 'utf8');
-    const m = h.match(/<title>([\s\S]*?)<\/title>/);
-    return m ? m[1].replace(/&amp;/g, '&').split(' | ')[0].trim() : p;
-  } catch {
-    return p;
-  }
+  const m = readEnglish(p).match(/<title>([\s\S]*?)<\/title>/);
+  return m ? m[1].replace(/&amp;/g, '&').split(' | ')[0].trim() : p;
 }
 
 export async function GET(req: Request, ctx: { params: Promise<{ action: string }> }) {
@@ -104,7 +92,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ action: string 
         let bodyText = ov?.body || '';
         if (!bodyText) {
           try {
-            const h = fs.readFileSync(path.join(SITE_ROOT, POSTS_DIR, slug + '.html'), 'utf8');
+            const h = fs.readFileSync((fs.existsSync(path.join(SITE_ROOT, POSTS_DIR, slug, 'index.html')) ? path.join(SITE_ROOT, POSTS_DIR, slug, 'index.html') : path.join(SITE_ROOT, POSTS_DIR, slug + '.html')), 'utf8');
             const z = guideZone(h);
             bodyText = z ? zoneToText(h.slice(z.a, z.b)) : '';
           } catch {
