@@ -14,7 +14,9 @@ const save = (rel, data) => {
   fs.mkdirSync(path.dirname(f), { recursive: true });
   fs.writeFileSync(f, data);
 };
-const pageFile = (p) => `pages${p === '/' ? '' : p.replace(/\/+$/, '')}/index.html`;
+// decoded (Cyrillic, Arabic… as letters): the encoded form can be longer than a folder name may be
+const dec = (p) => { try { return decodeURIComponent(p); } catch { return p; } };
+const pageFile = (p) => `pages${p === '/' ? '' : dec(p).replace(/\/+$/, '')}/index.html`;
 const assetFile = (u) => {
   const x = new URL(u);
   const q = x.search ? '__' + x.search.slice(1).replace(/[^a-zA-Z0-9=._-]/g, '_').slice(0, 80) : '';
@@ -49,7 +51,7 @@ async function one(p) {
   try {
     const raw = await fetch(url, { redirect: 'manual' });
     const rawHtml = raw.status === 200 ? await raw.text() : '';
-    if (rawHtml) save(`server-html${p}/index.html`.replace('//', '/'), rawHtml);
+    if (rawHtml) save(`server-html${dec(p)}/index.html`.replace('//', '/'), rawHtml);
     const res = await page.goto(url, { waitUntil: 'networkidle', timeout: 60000 });
     await page.waitForTimeout(800);
     // scroll so that lazy pictures load too
