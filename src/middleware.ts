@@ -38,6 +38,8 @@ export async function middleware(req: NextRequest) {
   const reqHost = bare(String(req.headers.get('x-forwarded-host') || req.headers.get('host') || '').split(',')[0].trim());
   const portalHost = bare(process.env.PORTAL_HOST || 'app.brightlink.ae');
   const onPortal = !!reqHost && reqHost === portalHost;
+  // a test copy (xCloud's *.1wp.site address) keeps the client pages on its own address
+  const portalOnMain = process.env.PORTAL_ON_MAIN === '1' || /\.1wp\.site$/.test(reqHost);
   const main = (process.env.NEXT_PUBLIC_SITE_URL || 'https://brightlink.ae').replace(/\/+$/, '');
   const raw = req.nextUrl.pathname;
   // trailing slash: kept only on the language home pages (/ar/), removed elsewhere (as Next.js did before)
@@ -58,7 +60,7 @@ export async function middleware(req: NextRequest) {
   }
   // Customers use the dashboard address (app.brightlink.ae): the website's links to its client pages lead there
   // (the password-reset page from older emails stays on the website)
-  if (!onPortal && process.env.PORTAL_ON_MAIN !== '1' && (raw === '/portal' || raw === '/portal-login') && ['GET', 'HEAD'].includes(req.method)) {
+  if (!onPortal && !portalOnMain && (raw === '/portal' || raw === '/portal-login') && ['GET', 'HEAD'].includes(req.method)) {
     const app = (process.env.CLIENT_APP_URL || `https://${portalHost}`).replace(/\/+$/, '');
     return NextResponse.redirect(app + (raw === '/portal' ? '/' : '/login') + req.nextUrl.search, 307);
   }
@@ -69,7 +71,7 @@ export async function middleware(req: NextRequest) {
   // Customers use the dashboard address (app.brightlink.ae): the client pages of the main address send them there.
   // Requests that arrive through the dashboard address are marked onPortal above, so this never loops.
   const appUrl = (process.env.CLIENT_APP_URL || `https://${portalHost}`).replace(/\/+$/, '');
-  if (!onPortal && process.env.PORTAL_ON_MAIN !== '1') {
+  if (!onPortal && !portalOnMain) {
     if (raw === '/portal' || raw.startsWith('/portal/')) return NextResponse.redirect(appUrl + (raw.slice(7) || '/') + req.nextUrl.search, 307);
     if (/^\/t\/[a-f0-9]{32}(\/|$)/.test(raw)) return NextResponse.redirect(appUrl + raw + req.nextUrl.search, 307);
     // (the website keeps its own /apply and /track pages)

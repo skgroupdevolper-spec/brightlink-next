@@ -33,6 +33,14 @@ if (!process.env.JWT_SECRET && !process.env.VERCEL && process.argv[2] === 'prepa
   console.log('[db] created a private login secret in .env.local');
 }
 
+// Own hosting without a database address: a SQLite file next to the app, kept in .env.local (also read by the app)
+if (!process.env.DATABASE_URL && !process.env.POSTGRES_PRISMA_URL && !process.env.POSTGRES_URL && !process.env.VERCEL) {
+  process.env.DATABASE_URL = 'file:./data.db';
+  if (process.argv[2] === 'prepare') {
+    writeFileSync(path.join(root, '.env.local'), (existsSync(path.join(root, '.env.local')) ? readFileSync(path.join(root, '.env.local'), 'utf8').replace(/\n?$/, '\n') : '') + 'DATABASE_URL=file:./data.db\n');
+    console.log('[db] SQLite database: data.db (address kept in .env.local)');
+  }
+}
 // Vercel/Neon integrations sometimes only provide POSTGRES_* variables
 if (!process.env.DATABASE_URL) {
   process.env.DATABASE_URL = process.env.POSTGRES_PRISMA_URL || process.env.POSTGRES_URL || '';

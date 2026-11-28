@@ -40,13 +40,15 @@ async function main() {
     console.log('ℹ No admin yet - open /admin/login on your website to create the admin account.');
   } else if (adminCount === 0) {
     const email = (process.env.ADMIN_EMAIL || 'admin@brightlink.ae').toLowerCase();
-    const password = process.env.ADMIN_PASSWORD || 'Admin@12345';
+    // no password given: a random one, written only to ADMIN-LOGIN.txt on the server (not in git, not in the log)
+    const password = process.env.ADMIN_PASSWORD || (await import('crypto')).randomBytes(9).toString('base64url');
+    if (!process.env.ADMIN_PASSWORD) (await import('fs')).writeFileSync(new URL('../ADMIN-LOGIN.txt', import.meta.url), `Admin login (change the password after the first login)\n${email}\n${password}\n`, { mode: 0o600 });
     await prisma.user.upsert({
       where: { email },
       update: { role: 'ADMIN', active: true, passwordHash: await bcrypt.hash(password, 10) },
       create: { name: 'Administrator', email, role: 'ADMIN', passwordHash: await bcrypt.hash(password, 10) },
     });
-    console.log(`✔ Admin user created: ${email} / ${password}  (change it after first login!)`);
+    console.log(process.env.ADMIN_PASSWORD ? `✔ Admin user created: ${email}` : `✔ Admin user created: ${email} (password in ADMIN-LOGIN.txt)`);
   }
 
   // 2) The UAE visas offered in the client dashboard (Admin → Services). The website pages themselves are the
