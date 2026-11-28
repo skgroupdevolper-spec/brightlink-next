@@ -393,7 +393,19 @@
   // the header's look when the page scrolls is kept by the website's CSS; menus close on page scroll like before
   window.addEventListener('resize', function () { if (open && open.btn.getAttribute('aria-controls') === 'mobile-nav' && innerWidth >= 1536) closeOpen(); });
 
+  // smaller desktops and tablets: the phone button and "Apply now" also next to the menu button
+  function ctaCopy() {
+    var cta = d.querySelector('header a[href="/portal/apply"]');
+    var menuBtn = d.querySelector('header button[aria-controls="mobile-nav"]');
+    if (!cta || !menuBtn || d.querySelector('.bl-cta-copy')) return;
+    var c = cta.parentElement.cloneNode(true);
+    c.className = 'bl-cta-copy items-center gap-2';
+    var a = c.querySelector('a[href="/portal/apply"]');
+    if (a) { a.classList.remove('px-6', 'py-3'); a.classList.add('px-5', 'py-2.5'); }
+    menuBtn.parentElement.insertBefore(c, menuBtn.parentElement.firstChild);
+  }
   function start() {
+    ctaCopy();
     learnFaq();
     watch(d);
     cookie();

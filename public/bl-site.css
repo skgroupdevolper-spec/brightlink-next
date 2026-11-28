@@ -2,3 +2,8 @@
 [data-bl-err]{margin-top:.25rem;font-size:.75rem;font-weight:700;color:var(--color-primary,#e31e25)}
 [data-bl-msg]:empty{display:none}
 ul[role="listbox"][aria-label]{scrollbar-width:thin}
+
+/* header: phone button + Apply now next to the menu button (shown where the full menu is folded away) */
+.bl-cta-copy{display:none}
+@media (min-width:640px) and (max-width:89.99rem){.bl-cta-copy{display:inline-flex}}
+@media (max-width:639px){.bl-cta-copy{display:inline-flex}.bl-cta-copy a[href="/portal/apply"]{display:none}}
