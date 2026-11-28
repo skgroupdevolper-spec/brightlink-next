@@ -45,8 +45,8 @@ const sourceLabel = (s?: string | null) => {
 
 const goldBtn = 'inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-bold transition';
 const BTN = {
-  wa: `${goldBtn} bg-[#a5811f] text-white shadow-sm hover:bg-[#8f6f18]`,
-  app: `${goldBtn} bg-gradient-to-br from-[#e8c964] via-[#c9a227] to-[#a5811f] text-[#2c2104] shadow-sm hover:brightness-105`,
+  wa: `${goldBtn} bg-[#a91b20] text-white shadow-sm hover:bg-[#90171b]`,
+  app: `${goldBtn} bg-gradient-to-br from-[#e86468] via-[#ce2227] to-[#a91b20] text-[#2c2104] shadow-sm hover:brightness-105`,
   line: `${goldBtn} bg-white text-gray-800 ring-1 ring-gray-200 hover:bg-gray-50`,
   del: `${goldBtn} bg-white text-red-600 ring-1 ring-red-200 hover:bg-red-50`,
 };
@@ -99,11 +99,11 @@ function LeadCard({ l, team, checked, onCheck, reload }: { l: Lead; team: Member
   const del = () => confirmDialog(`Delete the enquiry of ${l.name}?`) && run('del', () => api('/api/admin/leads-board', 'POST', { action: 'delete', ids: [l.id] }), 'Enquiry deleted');
 
   return (
-    <div className={`rounded-2xl bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] ring-1 transition md:p-6 ${checked ? 'ring-[#c9a227]' : 'ring-gray-200/70'} ${l.seen ? '' : 'border-l-4 border-l-[#c9a227]'}`}>
+    <div className={`rounded-2xl bg-white p-5 shadow-[0_1px_2px_rgba(0,0,0,0.04)] ring-1 transition md:p-6 ${checked ? 'ring-[#ce2227]' : 'ring-gray-200/70'} ${l.seen ? '' : 'border-l-4 border-l-[#ce2227]'}`}>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2.5">
-            <input type="checkbox" className="h-[18px] w-[18px] accent-[#a5811f]" checked={checked} onChange={(e) => onCheck(e.target.checked)} aria-label={`Select ${l.name}`} />
+            <input type="checkbox" className="h-[18px] w-[18px] accent-[#a91b20]" checked={checked} onChange={(e) => onCheck(e.target.checked)} aria-label={`Select ${l.name}`} />
             <h3 className="text-lg font-bold text-gray-900">{l.name}</h3>
             <span className={`rounded-md px-2 py-0.5 text-xs font-bold ring-1 ${st.pill}`}>{st.label.toLowerCase()}</span>
             {!l.seen && <span className="rounded bg-red-500 px-1.5 py-0.5 text-[0.6rem] font-bold text-white">NEW</span>}
@@ -303,7 +303,7 @@ export default function LeadsManager() {
               key={t.v}
               type="button"
               onClick={() => setTab(t.v)}
-              className={`rounded-xl px-3.5 py-2 text-sm font-bold ring-1 transition ${tab === t.v ? 'bg-gradient-to-br from-[#d9b54a] to-[#a5811f] text-white ring-transparent shadow-sm' : 'bg-white text-gray-800 ring-gray-200 hover:ring-[#c9a227]'}`}
+              className={`rounded-xl px-3.5 py-2 text-sm font-bold ring-1 transition ${tab === t.v ? 'bg-gradient-to-br from-[#e04348] to-[#a91b20] text-white ring-transparent shadow-sm' : 'bg-white text-gray-800 ring-gray-200 hover:ring-[#ce2227]'}`}
             >
               {t.label} ({counts[t.v] || 0})
             </button>
@@ -317,7 +317,7 @@ export default function LeadsManager() {
 
       <div className="mb-4 flex items-center justify-between gap-3 rounded-2xl bg-white px-5 py-4 ring-1 ring-gray-200/70">
         <label className="flex cursor-pointer items-center gap-3">
-          <input type="checkbox" className="h-[18px] w-[18px] accent-[#a5811f]" checked={allOn} onChange={toggleAll} />
+          <input type="checkbox" className="h-[18px] w-[18px] accent-[#a91b20]" checked={allOn} onChange={toggleAll} />
           <span className="font-bold text-gray-900">Select all</span>
           <span className="text-sm text-gray-500">
             {sel.size ? `${sel.size} of ${list.length} selected` : `${list.length} ${list.length === 1 ? 'enquiry' : 'enquiries'}`}

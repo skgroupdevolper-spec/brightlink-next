@@ -110,19 +110,19 @@ export default function ApplicationAdmin({ id, isAdmin }: { id: string; isAdmin:
                 </Btn>
               )}
             </div>
-            <div className="inline-flex flex-wrap items-center gap-2 rounded-xl bg-[#fbf4dd] px-3 py-2 ring-1 ring-[#efe0a8]">
-              <span className="text-[0.68rem] font-extrabold uppercase tracking-wider text-[#8a6a14]">Service selected</span>
+            <div className="inline-flex flex-wrap items-center gap-2 rounded-xl bg-[#f0e8e8] px-3 py-2 ring-1 ring-[#f1a6a9]">
+              <span className="text-[0.68rem] font-extrabold uppercase tracking-wider text-[#8a1418]">Service selected</span>
               <b className="text-sm text-gray-900">{app.service}</b>
-              <span className="rounded-full bg-gray-900 px-2.5 py-0.5 text-[0.68rem] font-bold text-[#f2d27a]">{steps.length} steps</span>
-              {app.familyMembers > 0 && <span className="rounded-full bg-gray-900 px-2.5 py-0.5 text-[0.68rem] font-bold text-[#f2d27a]">{app.familyMembers + 1} people</span>}
+              <span className="rounded-full bg-gray-900 px-2.5 py-0.5 text-[0.68rem] font-bold text-[#f27a7e]">{steps.length} steps</span>
+              {app.familyMembers > 0 && <span className="rounded-full bg-gray-900 px-2.5 py-0.5 text-[0.68rem] font-bold text-[#f27a7e]">{app.familyMembers + 1} people</span>}
             </div>
             <p className="flex flex-wrap items-center gap-2 text-xs text-gray-500">
               Opened {formatDateTime(app.createdAt)} · updated {formatDateTime(app.updatedAt)}
               {due > 0 ? <span className="rounded-full bg-red-50 px-2 py-0.5 font-bold text-red-700">Due {money(due)}</span> : paid > 0 ? <span className="rounded-full bg-emerald-50 px-2 py-0.5 font-bold text-emerald-700">Paid {money(paid)}</span> : null}
-              {steps.length > 0 && <span className="rounded-full bg-[#fbf4dd] px-2 py-0.5 font-bold text-[#8a6a14]">Step {ci + 1} of {steps.length}: {steps[ci]?.name}</span>}
+              {steps.length > 0 && <span className="rounded-full bg-[#f0e8e8] px-2 py-0.5 font-bold text-[#8a1418]">Step {ci + 1} of {steps.length}: {steps[ci]?.name}</span>}
             </p>
             <div className="flex flex-wrap gap-2">
-              {app.phone && <a href={wa} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-gradient-to-b from-[#e8c766] to-[#c9a032] px-4 py-2 text-sm font-bold text-[#ffffff]">Send portal link on WhatsApp</a>}
+              {app.phone && <a href={wa} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-gradient-to-b from-[#e8666a] to-[#d82329] px-4 py-2 text-sm font-bold text-[#ffffff]">Send portal link on WhatsApp</a>}
               <button type="button" onClick={() => { navigator.clipboard?.writeText(link); toast('Link copied'); }} className="rounded-xl bg-white px-4 py-2 text-sm font-bold ring-1 ring-gray-200">Copy portal link</button>
               <a href={link} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-white px-4 py-2 text-sm font-bold ring-1 ring-gray-200">Open client view ↗</a>
             </div>

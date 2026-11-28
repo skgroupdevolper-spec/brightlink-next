@@ -181,7 +181,7 @@ export default function ChatWidget({ cfg }: { cfg: ChatWidgetConfig }) {
             </button>
           </div>
 
-          <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto bg-[#faf8f3] px-4 py-4 text-sm leading-relaxed">
+          <div ref={listRef} className="flex-1 space-y-3 overflow-y-auto bg-[#f8f5f5] px-4 py-4 text-sm leading-relaxed">
             <div className="flex items-end gap-2">
               <Face cfg={cfg} size={26} dot={false} />
               <div className="max-w-[80%] rounded-2xl rounded-es-md bg-white px-3.5 py-2.5 shadow-sm ring-1 ring-black/5">{cfg.greeting}</div>
@@ -234,7 +234,7 @@ export default function ChatWidget({ cfg }: { cfg: ChatWidgetConfig }) {
               send(input);
             }}
           >
-            <input value={input} onChange={(e) => setInput(e.target.value)} maxLength={600} placeholder={t('Type your question…')} aria-label={t('Type your question…')} className="h-11 flex-1 rounded-full bg-[#f4f1ea] px-4 text-sm outline-none ring-1 ring-transparent focus:ring-black/15" />
+            <input value={input} onChange={(e) => setInput(e.target.value)} maxLength={600} placeholder={t('Type your question…')} aria-label={t('Type your question…')} className="h-11 flex-1 rounded-full bg-[#f3ebec] px-4 text-sm outline-none ring-1 ring-transparent focus:ring-black/15" />
             <button type="submit" disabled={busy || !input.trim()} className="grid h-11 w-11 place-items-center rounded-full text-white disabled:opacity-40" style={{ background: cfg.color }} aria-label={t('Send')}>
               <Send className="h-4 w-4 rtl:-scale-x-100" />
             </button>
@@ -255,7 +255,7 @@ export default function ChatWidget({ cfg }: { cfg: ChatWidgetConfig }) {
           </button>
         </div>
       )}
-      <button type="button" onClick={() => (open ? setOpen(false) : openChat())} aria-expanded={open} aria-label={open ? t('Close') : `${t('Chat with')} ${cfg.botName}`} className="relative grid h-[60px] w-[60px] place-items-center rounded-full p-[3px] text-white shadow-[0_14px_34px_-10px_rgba(0,0,0,.55)] transition-transform hover:scale-105 active:scale-95" style={{ background: 'linear-gradient(140deg, #e9d5a6, #e31e25 55%, #8a6b2e)', animation: 'pop .35s cubic-bezier(.2,.8,.2,1) both' }}>
+      <button type="button" onClick={() => (open ? setOpen(false) : openChat())} aria-expanded={open} aria-label={open ? t('Close') : `${t('Chat with')} ${cfg.botName}`} className="relative grid h-[60px] w-[60px] place-items-center rounded-full p-[3px] text-white shadow-[0_14px_34px_-10px_rgba(0,0,0,.55)] transition-transform hover:scale-105 active:scale-95" style={{ background: 'linear-gradient(140deg, #efa0a2, #e31e25 55%, #9e1a1e)', animation: 'pop .35s cubic-bezier(.2,.8,.2,1) both' }}>
         {open ? (
           <span className="grid h-full w-full place-items-center rounded-full" style={{ background: cfg.color }}>
             <X className="h-6 w-6" />

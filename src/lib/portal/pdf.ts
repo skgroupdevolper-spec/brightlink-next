@@ -62,11 +62,11 @@ async function logoPng(src: string) {
 export async function makePdf(d: PdfDoc): Promise<Uint8Array> {
   const [cfg, site] = await Promise.all([getSetting('pdf'), getSetting('site')]);
   // the email look: deep green band with the seal, gold line, light green boxes
-  const GOLD = /^#[0-9a-f]{6}$/i.test(cfg.accent) ? hexRgb(cfg.accent) : hexRgb('#c9a227');
-  const GOLD_L = hexRgb('#e8c964');
-  const GREEN = hexRgb('#0a3d2f');
-  const GREEN_D = hexRgb('#072a20');
-  const GREEN_M = hexRgb('#0e5c46');
+  const GOLD = /^#[0-9a-f]{6}$/i.test(cfg.accent) ? hexRgb(cfg.accent) : hexRgb('#ce2227');
+  const GOLD_L = hexRgb('#e86468');
+  const GREEN = hexRgb('#1b1d1d');
+  const GREEN_D = hexRgb('#1b1d1d');
+  const GREEN_M = hexRgb('#5f0b0d');
   const INK = hexRgb('#1d2b26');
   const SOFT = hexRgb('#5d7a6e');
   const LINE = hexRgb('#e3ece6');

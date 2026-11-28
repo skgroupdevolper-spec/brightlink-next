@@ -32,16 +32,16 @@ export default async function PayPage({ params, searchParams }: { params: Promis
   const hasBank = cfg.bankOn && [cfg.bankName, cfg.bankHolder, cfg.bankIban, cfg.bankAccount].some(Boolean);
 
   return (
-    <section className="grid min-h-[100svh] place-items-center bg-[#f6f1e4] bg-[radial-gradient(ellipse_at_top,#fbf8ef_0%,#f3ecda_70%)] px-4 py-10">
+    <section className="grid min-h-[100svh] place-items-center bg-[#f1e9e9] bg-[radial-gradient(ellipse_at_top,#fbf8ef_0%,#f3ecda_70%)] px-4 py-10">
       <div className="w-full max-w-[400px]">
-        <div className="overflow-hidden rounded-2xl bg-white shadow-[0_30px_80px_rgba(10,40,30,0.16)] ring-1 ring-[#e7dfc9]">
-          <div className="flex items-center justify-center gap-2.5 bg-gradient-to-br from-[#072a20] via-[#0a3d2f] to-[#0e5c46] px-5 py-4">
+        <div className="overflow-hidden rounded-2xl bg-white shadow-[0_30px_80px_rgba(10,40,30,0.16)] ring-1 ring-[#e8c8c9]">
+          <div className="flex items-center justify-center gap-2.5 bg-gradient-to-br from-[#1b1d1d] via-[#1b1d1d] to-[#5f0b0d] px-5 py-4">
             <img src="/brand/vs-emblem-64.png" alt="" width={30} height={30} className="h-[30px] w-[30px] rounded-full" />
-            <span className="text-sm font-bold tracking-wide text-[#e8c964]">{site.name || 'Brightlink'}</span>
+            <span className="text-sm font-bold tracking-wide text-[#e86468]">{site.name || 'Brightlink'}</span>
           </div>
 
           <div className="px-5 pb-6 pt-6 text-center">
-            <h1 className="text-[1.45rem] font-bold text-[#a5811f]">{paid ? 'Payment received' : 'Choose your card'}</h1>
+            <h1 className="text-[1.45rem] font-bold text-[#a91b20]">{paid ? 'Payment received' : 'Choose your card'}</h1>
             <p className="mt-2 text-[0.8rem] text-gray-500">
               {p.label} · {a.refNo}
             </p>
@@ -60,7 +60,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
             )}
 
             {!paid && (
-              <div className="mt-5 rounded-xl bg-[#fdf9ee] p-4 text-left text-[0.78rem] leading-relaxed text-gray-700 ring-1 ring-[#efe3bf]">
+              <div className="mt-5 rounded-xl bg-[#f8f3f4] p-4 text-left text-[0.78rem] leading-relaxed text-gray-700 ring-1 ring-[#e7c7c8]">
                 <p className="font-bold text-gray-900">Secure Online Payment{PROVIDER[cfg.provider] ? ` (${PROVIDER[cfg.provider]})` : ''}</p>
                 <p className="whitespace-pre-line">{cfg.payText || 'Pay conveniently using our secure online payment link.'}</p>
                 {online && cfg.feeOn && (
@@ -68,7 +68,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
                     <b className="text-gray-900">Payment Gateway Fee:</b> For local UAE bank cards, {feeRule('local').replace(` + ${vat}% VAT`, '')}. For international bank cards, {feeRule('intl').replace(` + ${vat}% VAT`, '')}. The fee is shown before you confirm the payment.
                   </p>
                 )}
-                {(hasBank || wa) && !/bank transfer/i.test(cfg.payText || "") && <p className="mt-3 border-l-[3px] border-[#c9a227] pl-2.5 text-gray-600">Alternatively, you may pay by bank transfer to our official company account.</p>}
+                {(hasBank || wa) && !/bank transfer/i.test(cfg.payText || "") && <p className="mt-3 border-l-[3px] border-[#ce2227] pl-2.5 text-gray-600">Alternatively, you may pay by bank transfer to our official company account.</p>}
               </div>
             )}
 
@@ -77,7 +77,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
                 {(['local', 'intl'] as const).map((k) => {
                   const fee = cardFee(cfg, p.amount, k);
                   return (
-                    <a key={k} href={`${base}?card=${k}`} className="group flex items-center justify-between gap-3 rounded-xl px-4 py-3.5 text-left ring-1 ring-[#e7d9ab] transition hover:bg-[#fdf9ee] hover:ring-[#c9a227] hover:shadow-md">
+                    <a key={k} href={`${base}?card=${k}`} className="group flex items-center justify-between gap-3 rounded-xl px-4 py-3.5 text-left ring-1 ring-[#f0a2a5] transition hover:bg-[#f8f3f4] hover:ring-[#ce2227] hover:shadow-md">
                       <span className="min-w-0">
                         <span className="block text-sm font-bold text-gray-900">{k === 'local' ? 'UAE bank card' : 'International bank card'}</span>
                         <span className="mt-0.5 block text-[0.68rem] leading-snug text-gray-500">
@@ -87,7 +87,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
                       <span className="shrink-0 text-right">
                         <span className="block text-[0.65rem] text-gray-500">Fee {money(fee, cur)}</span>
                         <span className="block text-[0.95rem] font-extrabold text-gray-900">{money(charged({ amount: p.amount, fee }), cur)}</span>
-                        <span className="inline-flex items-center gap-0.5 text-[0.68rem] font-bold text-[#a5811f]">
+                        <span className="inline-flex items-center gap-0.5 text-[0.68rem] font-bold text-[#a91b20]">
                           Pay now <ArrowRight className="h-3 w-3 transition group-hover:translate-x-0.5" />
                         </span>
                       </span>
@@ -97,12 +97,12 @@ export default async function PayPage({ params, searchParams }: { params: Promis
               </div>
             )}
             {!paid && online && !cfg.feeOn && (
-              <a href={base} className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-full bg-gradient-to-br from-[#0e5c46] to-[#0a3d2f] px-5 py-3 text-sm font-bold text-white shadow-md hover:brightness-110">
+              <a href={base} className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-full bg-gradient-to-br from-[#5f0b0d] to-[#1b1d1d] px-5 py-3 text-sm font-bold text-white shadow-md hover:brightness-110">
                 Pay {money(p.amount, cur)} now <ArrowRight className="h-4 w-4" />
               </a>
             )}
             {!paid && !online && p.link && (
-              <a href={p.link} rel="noopener noreferrer" className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-full bg-gradient-to-br from-[#0e5c46] to-[#0a3d2f] px-5 py-3 text-sm font-bold text-white shadow-md hover:brightness-110">
+              <a href={p.link} rel="noopener noreferrer" className="mt-4 flex w-full items-center justify-center gap-1.5 rounded-full bg-gradient-to-br from-[#5f0b0d] to-[#1b1d1d] px-5 py-3 text-sm font-bold text-white shadow-md hover:brightness-110">
                 Open the payment link <ArrowRight className="h-4 w-4" />
               </a>
             )}
@@ -112,7 +112,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
                 href={`https://wa.me/${wa}?text=${encodeURIComponent(waText)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-[#b8922a] px-5 py-3 text-[0.8rem] font-bold text-white shadow-sm transition hover:bg-[#a5811f]"
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-[#c22025] px-5 py-3 text-[0.8rem] font-bold text-white shadow-sm transition hover:bg-[#a91b20]"
               >
                 <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.3-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z" /></svg>
                 Ask for bank transfer on WhatsApp
@@ -120,12 +120,12 @@ export default async function PayPage({ params, searchParams }: { params: Promis
             )}
 
             {!paid && hasBank && (
-              <details className="group mt-3 rounded-xl text-left ring-1 ring-[#e7dfc9]">
-                <summary className="flex cursor-pointer list-none items-center justify-center gap-2 px-4 py-2.5 text-[0.78rem] font-bold text-gray-700 hover:text-[#0e5c46]">
+              <details className="group mt-3 rounded-xl text-left ring-1 ring-[#e8c8c9]">
+                <summary className="flex cursor-pointer list-none items-center justify-center gap-2 px-4 py-2.5 text-[0.78rem] font-bold text-gray-700 hover:text-[#5f0b0d]">
                   <Landmark className="h-4 w-4" /> Show our bank details
                 </summary>
-                <div className="border-t border-[#efe8d6] px-4 pb-4">
-                  <dl className="divide-y divide-[#f2ecdd] text-[0.78rem]">
+                <div className="border-t border-[#eed7d8] px-4 pb-4">
+                  <dl className="divide-y divide-[#ede2e3] text-[0.78rem]">
                     {[
                       ['Bank', cfg.bankName],
                       ['Account name', cfg.bankHolder],
@@ -149,7 +149,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
               </details>
             )}
 
-            <a href={back} className="mt-5 inline-block text-[0.78rem] font-semibold text-gray-800 hover:text-[#0e5c46]">
+            <a href={back} className="mt-5 inline-block text-[0.78rem] font-semibold text-gray-800 hover:text-[#5f0b0d]">
               ← Back to my file
             </a>
           </div>

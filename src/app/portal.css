@@ -18,7 +18,7 @@ body { background: #fff; color: #263044; }
 .theme-light { background: #fff !important; animation: none !important; }
 .theme-sand { background: var(--pt-soft) !important; animation: none !important; }
 .theme-dark:not(main > :is(div, section, article, header):first-of-type, main > :is(div, section, article, header):first-of-type *, .site-footer) {
-  background: linear-gradient(180deg, #fbf8f1, #f6f0e3) !important; animation: none !important;
+  background: linear-gradient(180deg, #f8f4f4, #f1e8e9) !important; animation: none !important;
 }
 :is(.theme-light, .theme-sand, .theme-dark:not(main > :is(div, section, article, header):first-of-type, main > :is(div, section, article, header):first-of-type *, .site-footer)) > .bg-pattern,
 :is(.theme-light, .theme-sand) .bg-pattern { display: none; }
@@ -54,7 +54,7 @@ main .sec-head > p { color: var(--pt-muted); opacity: 1; }
 /* icon tiles: round gold badge inside a thin gold ring (like the reference visa cards) */
 .card-lift :is([class*='h-12'], [class*='h-14'], [class*='h-11'], [class*='h-10']):is([class*='rounded']):has(> svg.lucide):not([class*='bg-ink']) {
   border-radius: 50% !important;
-  background: linear-gradient(145deg, #f6e8c3, var(--brand-gold-light) 30%, var(--brand-gold) 65%, color-mix(in oklab, var(--brand-gold) 72%, black)) !important;
+  background: linear-gradient(145deg, #eacfd0, var(--brand-gold-light) 30%, var(--brand-gold) 65%, color-mix(in oklab, var(--brand-gold) 72%, black)) !important;
   color: var(--brand-ink) !important;
   box-shadow: 0 0 0 4px #fff, 0 0 0 5.5px color-mix(in oklab, var(--brand-gold) 55%, transparent), 0 12px 22px -12px var(--brand-gold) !important;
   --tw-ring-color: transparent;
@@ -123,7 +123,7 @@ main .sec-head > p { color: var(--pt-muted); opacity: 1; }
 .btn.qa-go { width: 100%; margin-top: 1.2rem; justify-content: center; }
 .qa-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; margin-top: .95rem; font-size: .78rem; color: var(--pt-muted); }
 .qa-foot > span, .qa-wa { display: inline-flex; align-items: center; gap: .35rem; }
-.qa-wa { color: #128c4a; font-weight: 700; }
+.qa-wa { color: #8e1014; font-weight: 700; }
 .qa-wa:hover { text-decoration: underline; text-underline-offset: 3px; }
 
 /* trust stats bar */
@@ -204,7 +204,7 @@ main .sec-head > p { color: var(--pt-muted); opacity: 1; }
 .vcard-badge { flex-shrink: 0; display: grid; place-items: center; width: 86px; height: 86px; padding: 6px; border-radius: 50%; border: 1.5px solid color-mix(in oklab, var(--brand-gold) 55%, transparent); transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
 .vcard-badge > span {
   display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; color: var(--brand-ink);
-  background: linear-gradient(145deg, #f6e8c3, var(--brand-gold-light) 30%, var(--brand-gold) 65%, color-mix(in oklab, var(--brand-gold) 72%, black));
+  background: linear-gradient(145deg, #eacfd0, var(--brand-gold-light) 30%, var(--brand-gold) 65%, color-mix(in oklab, var(--brand-gold) 72%, black));
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, .55), 0 12px 22px -12px var(--brand-gold);
 }
 .vcard:hover .vcard-badge { transform: rotate(-8deg) scale(1.05); }
@@ -251,7 +251,7 @@ main .sec-head > p { color: var(--pt-muted); opacity: 1; }
 .pc-badge { flex-shrink: 0; display: grid; place-items: center; width: 76px; height: 76px; padding: 5px; border-radius: 50%; border: 1.5px solid color-mix(in oklab, var(--brand-gold) 55%, transparent); background: #fff; transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
 .pc-badge > span {
   display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; color: var(--brand-ink);
-  background: linear-gradient(145deg, #f6e8c3, var(--brand-gold-light) 30%, var(--brand-gold) 65%, color-mix(in oklab, var(--brand-gold) 72%, black));
+  background: linear-gradient(145deg, #eacfd0, var(--brand-gold-light) 30%, var(--brand-gold) 65%, color-mix(in oklab, var(--brand-gold) 72%, black));
   box-shadow: inset 0 2px 0 rgba(255, 255, 255, .55), 0 12px 22px -12px var(--brand-gold);
 }
 .pc:hover .pc-badge { transform: rotate(-8deg) scale(1.05); }
@@ -359,7 +359,7 @@ main .box table tbody tr:nth-child(even) { background: #fafbfd; }
 .tm-role { padding-inline-start: .6rem; border-inline-start: 1px solid var(--pt-line); font-size: .8rem; color: var(--pt-muted); }
 .tm-loc { display: flex; align-items: center; gap: .3rem; margin-top: .15rem; font-size: .78rem; color: var(--pt-muted); }
 .tm-loc svg { color: var(--lx-gold-text); }
-.tm-stars { display: flex; flex-shrink: 0; gap: 2px; color: #f5b301; }
+.tm-stars { display: flex; flex-shrink: 0; gap: 2px; color: #f50109; }
 @media (max-width: 480px) { .tm-foot { flex-wrap: wrap; } .tm-stars { order: -1; width: 100%; } }
 
 .tm-nav { display: flex; align-items: center; justify-content: center; gap: 1.25rem; margin-top: 1.25rem; }
@@ -503,12 +503,12 @@ main > .blk:nth-of-type(3n) .sec-dust { animation-delay: -3s; }
 .sec-dust {
   inset: 0; opacity: .2; animation: sand-glow 5.5s ease-in-out infinite alternate;
   background-image:
-    radial-gradient(circle at 8% 14%, #fff7dc 0 1px, color-mix(in oklab, var(--brand-gold) 70%, transparent) 1.6px, transparent 4px),
-    radial-gradient(circle at 27% 63%, #fff7dc 0 .8px, color-mix(in oklab, var(--brand-gold) 60%, transparent) 1.3px, transparent 3.5px),
-    radial-gradient(circle at 46% 28%, #fff7dc 0 1.2px, color-mix(in oklab, var(--brand-gold) 70%, transparent) 1.8px, transparent 4.5px),
-    radial-gradient(circle at 63% 82%, #fff7dc 0 .8px, color-mix(in oklab, var(--brand-gold) 60%, transparent) 1.3px, transparent 3.5px),
-    radial-gradient(circle at 81% 41%, #fff7dc 0 1px, color-mix(in oklab, var(--brand-gold) 70%, transparent) 1.6px, transparent 4px),
-    radial-gradient(circle at 93% 90%, #fff7dc 0 .8px, color-mix(in oklab, var(--brand-gold) 60%, transparent) 1.3px, transparent 3.5px);
+    radial-gradient(circle at 8% 14%, #f1eaea 0 1px, color-mix(in oklab, var(--brand-gold) 70%, transparent) 1.6px, transparent 4px),
+    radial-gradient(circle at 27% 63%, #f1eaea 0 .8px, color-mix(in oklab, var(--brand-gold) 60%, transparent) 1.3px, transparent 3.5px),
+    radial-gradient(circle at 46% 28%, #f1eaea 0 1.2px, color-mix(in oklab, var(--brand-gold) 70%, transparent) 1.8px, transparent 4.5px),
+    radial-gradient(circle at 63% 82%, #f1eaea 0 .8px, color-mix(in oklab, var(--brand-gold) 60%, transparent) 1.3px, transparent 3.5px),
+    radial-gradient(circle at 81% 41%, #f1eaea 0 1px, color-mix(in oklab, var(--brand-gold) 70%, transparent) 1.6px, transparent 4px),
+    radial-gradient(circle at 93% 90%, #f1eaea 0 .8px, color-mix(in oklab, var(--brand-gold) 60%, transparent) 1.3px, transparent 3.5px);
   background-size: 380px 300px;
 }
 .sec-dust-2 {
@@ -526,9 +526,9 @@ main > .blk:nth-of-type(3n) .sec-dust { animation-delay: -3s; }
 .site-footer::after {
   content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 0; opacity: .2;
   background-image:
-    radial-gradient(circle at 12% 20%, #fff7dc 0 1px, color-mix(in oklab, var(--brand-gold) 70%, transparent) 1.6px, transparent 4px),
-    radial-gradient(circle at 52% 70%, #fff7dc 0 .8px, color-mix(in oklab, var(--brand-gold) 60%, transparent) 1.3px, transparent 3.5px),
-    radial-gradient(circle at 86% 35%, #fff7dc 0 1.2px, color-mix(in oklab, var(--brand-gold) 70%, transparent) 1.8px, transparent 4.5px);
+    radial-gradient(circle at 12% 20%, #f1eaea 0 1px, color-mix(in oklab, var(--brand-gold) 70%, transparent) 1.6px, transparent 4px),
+    radial-gradient(circle at 52% 70%, #f1eaea 0 .8px, color-mix(in oklab, var(--brand-gold) 60%, transparent) 1.3px, transparent 3.5px),
+    radial-gradient(circle at 86% 35%, #f1eaea 0 1.2px, color-mix(in oklab, var(--brand-gold) 70%, transparent) 1.8px, transparent 4.5px);
   background-size: 360px 260px; animation: sand-glow 6s ease-in-out infinite alternate;
 }
 @media (prefers-reduced-motion: reduce) { .sec-dust, .site-footer::after, .hx-stars i, .hx-shoot { animation: none !important; } }
@@ -563,12 +563,12 @@ main > .blk:nth-of-type(3n) .sec-dust { animation-delay: -3s; }
 :is(.theme-light, .theme-sand) .sec-dust {
   mix-blend-mode: normal; filter: none;
   background-image:
-    radial-gradient(circle at 8% 14%, #e9c873 0 .7px, color-mix(in oklab, var(--brand-gold) 45%, transparent) 1.1px, transparent 2.6px),
-    radial-gradient(circle at 27% 63%, #d8b25a 0 .6px, transparent 2px),
-    radial-gradient(circle at 46% 28%, #e9c873 0 .8px, color-mix(in oklab, var(--brand-gold) 45%, transparent) 1.2px, transparent 2.8px),
-    radial-gradient(circle at 63% 82%, #d8b25a 0 .6px, transparent 2px),
-    radial-gradient(circle at 81% 41%, #e9c873 0 .7px, color-mix(in oklab, var(--brand-gold) 45%, transparent) 1.1px, transparent 2.6px),
-    radial-gradient(circle at 93% 90%, #d8b25a 0 .6px, transparent 2px);
+    radial-gradient(circle at 8% 14%, #e97377 0 .7px, color-mix(in oklab, var(--brand-gold) 45%, transparent) 1.1px, transparent 2.6px),
+    radial-gradient(circle at 27% 63%, #e25054 0 .6px, transparent 2px),
+    radial-gradient(circle at 46% 28%, #e97377 0 .8px, color-mix(in oklab, var(--brand-gold) 45%, transparent) 1.2px, transparent 2.8px),
+    radial-gradient(circle at 63% 82%, #e25054 0 .6px, transparent 2px),
+    radial-gradient(circle at 81% 41%, #e97377 0 .7px, color-mix(in oklab, var(--brand-gold) 45%, transparent) 1.1px, transparent 2.6px),
+    radial-gradient(circle at 93% 90%, #e25054 0 .6px, transparent 2px);
 }
 :is(.theme-light, .theme-sand) .sec-dust { animation-name: sand-glow-light; }
 @keyframes sand-glow-light { 0% { opacity: .1; } 55% { opacity: .8; } 100% { opacity: .2; } }

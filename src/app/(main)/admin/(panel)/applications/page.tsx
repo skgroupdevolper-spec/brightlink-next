@@ -76,7 +76,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
     const s = u.toString();
     return `/admin/applications${s ? `?${s}` : ''}`;
   };
-  const chip = (on: boolean) => `rounded-xl px-3 py-1.5 text-xs font-bold ring-1 transition ${on ? 'bg-gradient-to-b from-[#e8c766] to-[#c9a032] text-[#ffffff] ring-transparent' : 'bg-white text-gray-700 ring-gray-200 hover:ring-[#c9a032]'}`;
+  const chip = (on: boolean) => `rounded-xl px-3 py-1.5 text-xs font-bold ring-1 transition ${on ? 'bg-gradient-to-b from-[#e8666a] to-[#d82329] text-[#ffffff] ring-transparent' : 'bg-white text-gray-700 ring-gray-200 hover:ring-[#d82329]'}`;
 
   return (
     <div className="space-y-5">
@@ -91,7 +91,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
           <input name="q" defaultValue={sp.q || ''} placeholder="Search ref, name, phone" className="admin-input w-56" />
           <button className="rounded-xl bg-white px-4 py-2 text-sm font-bold ring-1 ring-gray-200">Search</button>
           <a href="/api/admin/export?type=applications" className="rounded-xl bg-white px-4 py-2 text-sm font-bold ring-1 ring-gray-200">Export CSV</a>
-          <Link href="/admin/applications/new" className="rounded-xl bg-gradient-to-b from-[#e8c766] to-[#c9a032] px-4 py-2 text-sm font-bold text-[#ffffff]">New application</Link>
+          <Link href="/admin/applications/new" className="rounded-xl bg-gradient-to-b from-[#e8666a] to-[#d82329] px-4 py-2 text-sm font-bold text-[#ffffff]">New application</Link>
         </form>
       </div>
 
@@ -131,7 +131,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {shown.map(({ a, step, pct, pay, m, unread, decision }) => (
-                  <tr key={a.id} className="align-top transition hover:bg-[#fbf7ea]">
+                  <tr key={a.id} className="align-top transition hover:bg-[#f5f0f0]">
                     {isAdmin && <td className="w-8 pl-5 py-4"><BulkCheck id={a.id} /></td>}
                     <td className="px-5 py-4">
                       <Link href={`/admin/applications/${a.id}`} className="font-mono text-xs font-bold text-gray-900 hover:underline">{a.refNo}</Link>
@@ -154,7 +154,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
                         )}
                       </p>
                       <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-gray-100">
-                        <span className="block h-full rounded-full bg-gradient-to-r from-[#e8c766] to-[#b40208]" style={{ width: `${pct}%` }} />
+                        <span className="block h-full rounded-full bg-gradient-to-r from-[#e8666a] to-[#b40208]" style={{ width: `${pct}%` }} />
                       </span>
                     </td>
                     <td className="hidden px-3 py-4 lg:table-cell">
@@ -168,7 +168,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
                         </>
                       )}
                     </td>
-                    <td className="hidden px-3 py-4 text-gray-500 lg:table-cell">{unread ? <span className="rounded-full bg-[#fbf0cf] px-2 py-0.5 text-[0.7rem] font-bold text-[#8a6a14]">{unread} new</span> : a._count.messages}</td>
+                    <td className="hidden px-3 py-4 text-gray-500 lg:table-cell">{unread ? <span className="rounded-full bg-[#efdbdb] px-2 py-0.5 text-[0.7rem] font-bold text-[#8a1418]">{unread} new</span> : a._count.messages}</td>
                     <td className="hidden px-3 py-4 text-xs text-gray-500 md:table-cell">{formatDate(a.updatedAt)}</td>
                     {isAdmin && (
                       <td className="px-3 py-4 text-right">

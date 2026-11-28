@@ -35,8 +35,8 @@ export function Pill({ tone = 'plain', children }: { tone?: 'plain' | 'gold' | '
     <span
       className={cn(
         'inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-bold',
-        tone === 'plain' && 'bg-[#f6f0e2] text-[#6b5a35]',
-        tone === 'gold' && 'bg-[#fbf0cf] text-[#8a6a14]',
+        tone === 'plain' && 'bg-[#f0e8e8] text-[#8a161a]',
+        tone === 'gold' && 'bg-[#efdbdb] text-[#8a1418]',
         tone === 'ok' && 'bg-emerald-50 text-emerald-700',
         tone === 'due' && 'bg-amber-50 text-amber-700',
         tone === 'bad' && 'bg-red-50 text-red-700',
@@ -59,7 +59,7 @@ const Check = ({ checked, onChange, children }: { checked: boolean; onChange: (v
     {children}
   </label>
 );
-const btnSm = 'inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-bold text-gray-700 ring-1 ring-[#eadfc4] hover:bg-[#fbf6ea]';
+const btnSm = 'inline-flex items-center gap-1.5 rounded-xl bg-white px-3 py-2 text-xs font-bold text-gray-700 ring-1 ring-[#e7c7c8] hover:bg-[#f5f0f0]';
 
 export function useFileAct(app: any, reload: () => void): Act {
   return async (body: any, done: string) => {
@@ -123,11 +123,11 @@ function StatusPanel({ app, act }: { app: any; act: Act }) {
   return (
     <Card title="Status" actions={<Pill tone="gold">Step {curIdx + 1} of {steps.length}</Pill>} className="p-0">
       <div className="space-y-4 p-5">
-        <span className="block h-2 overflow-hidden rounded-full bg-[#f1e9d6]">
-          <span className="block h-full rounded-full bg-gradient-to-r from-[#f2d27a] to-[#b40208]" style={{ width: `${steps.length ? ((curIdx + 1) / steps.length) * 100 : 0}%` }} />
+        <span className="block h-2 overflow-hidden rounded-full bg-[#eed9d9]">
+          <span className="block h-full rounded-full bg-gradient-to-r from-[#f27a7e] to-[#b40208]" style={{ width: `${steps.length ? ((curIdx + 1) / steps.length) * 100 : 0}%` }} />
         </span>
         {curIdx === steps.length - 1 && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#fdf8ea] px-4 py-3 text-sm ring-1 ring-[#f0e4c3]">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#f6f1f1] px-4 py-3 text-sm ring-1 ring-[#e8cacb]">
             <span>⭐ {app.metaData?.reviewAskedAt ? `Google review request sent ${formatDate(app.metaData.reviewAskedAt)}.` : 'File complete: ask the client for a Google review.'}</span>
             <button type="button" className={btnSm} onClick={() => act({ action: 'review' }, 'Review request sent')}>{app.metaData?.reviewAskedAt ? 'Send again' : 'Send review request'}</button>
           </div>
@@ -151,7 +151,7 @@ function StatusPanel({ app, act }: { app: any; act: Act }) {
             help={
               <>
                 Filled in from the default text of this stage. Change it for this client if needed.{' '}
-                <button type="button" className="font-bold text-[#8a6a14] underline" onClick={() => { setText(chosen?.next || ''); setTyped(false); }}>
+                <button type="button" className="font-bold text-[#8a1418] underline" onClick={() => { setText(chosen?.next || ''); setTyped(false); }}>
                   Use default
                 </button>
               </>
@@ -163,8 +163,8 @@ function StatusPanel({ app, act }: { app: any; act: Act }) {
             <Check checked={saveDefault} onChange={setSaveDefault}>Save this text as the default for “{chosen?.name}” (used for all clients from now on)</Check>
           </div>
         </div>
-        <details className="rounded-xl bg-[#fbf8f1] px-4 py-3">
-          <summary className="cursor-pointer text-sm font-bold text-[#6b5a35]">State of single steps (On hold, Action required, Not applicable…)</summary>
+        <details className="rounded-xl bg-[#f8f4f4] px-4 py-3">
+          <summary className="cursor-pointer text-sm font-bold text-[#8a161a]">State of single steps (On hold, Action required, Not applicable…)</summary>
           <div className="mt-3 grid items-center gap-x-4 gap-y-2 sm:grid-cols-[1fr_220px]">
             {steps.map((s, i) => (
               <Fragment key={s.id}>
@@ -184,22 +184,22 @@ function StatusPanel({ app, act }: { app: any; act: Act }) {
           <Link href="/admin/steps" className={btnSm}>Edit the step list</Link>
         </div>
       </div>
-      <ol className="relative border-t border-[#f3ecdc] px-5 py-4">
-        <span className="absolute bottom-6 top-6 w-0.5 bg-[#f1e9d6]" style={{ left: 35 }} aria-hidden />
+      <ol className="relative border-t border-[#ede2e3] px-5 py-4">
+        <span className="absolute bottom-6 top-6 w-0.5 bg-[#eed9d9]" style={{ left: 35 }} aria-hidden />
         {steps.map((s, i) => {
           const st = s.state;
           const head = s.group && (i === 0 || steps[i - 1].group !== s.group);
           return (
             <Fragment key={s.id}>
-              {head && <li className="relative bg-white py-2 text-[0.7rem] font-extrabold uppercase tracking-[0.12em] text-[#8a6a14]">{s.group}</li>}
+              {head && <li className="relative bg-white py-2 text-[0.7rem] font-extrabold uppercase tracking-[0.12em] text-[#8a1418]">{s.group}</li>}
               <li className="relative flex items-start gap-3.5 py-2">
                 <span
                   className={cn(
                     'relative z-[1] grid h-8 w-8 flex-none place-items-center rounded-full border-2 text-[13px] font-bold',
-                    st === 'done' && 'border-[#b40208] bg-gradient-to-br from-[#f2d27a] to-[#b40208] text-white',
-                    st === 'progress' && 'border-[#b40208] bg-white text-[#8a6a14] shadow-[0_0_0_6px_rgba(242,210,122,0.35)]',
+                    st === 'done' && 'border-[#b40208] bg-gradient-to-br from-[#f27a7e] to-[#b40208] text-white',
+                    st === 'progress' && 'border-[#b40208] bg-white text-[#8a1418] shadow-[0_0_0_6px_rgba(242,210,122,0.35)]',
                     (st === 'hold' || st === 'action') && 'border-amber-400 bg-amber-50 text-amber-700',
-                    (st === 'pending' || st === 'na') && 'border-[#ecdcb2] bg-white text-gray-400',
+                    (st === 'pending' || st === 'na') && 'border-[#f2acaf] bg-white text-gray-400',
                   )}
                 >
                   {st === 'done' ? '✓' : st === 'na' ? '–' : st === 'hold' || st === 'action' ? '!' : i + 1}
@@ -256,7 +256,7 @@ function DecisionPanel({ app, act }: { app: any; act: Act }) {
     <Card title="Authority decision" actions={d.result ? <Pill tone={tone}>{DECISION_TITLE[d.result]} · {formatDate(d.at)}</Pill> : <Pill>Awaiting decision</Pill>} className="p-0">
       <div className="space-y-4 p-5">
         {d.result && (
-          <div className="rounded-xl bg-[#fbf6ea] px-4 py-3 text-sm leading-relaxed text-gray-700">
+          <div className="rounded-xl bg-[#f5f0f0] px-4 py-3 text-sm leading-relaxed text-gray-700">
             <b>{DECISION_TITLE[d.result]}</b> on {formatDateTime(d.at)}{d.by ? ` by ${d.by}` : ''}
             {d.refNo && <><br />Authority reference: {d.refNo}</>}
             {d.validTo && <><br />Visa valid until: {formatDate(d.validTo)}</>}
@@ -270,7 +270,7 @@ function DecisionPanel({ app, act }: { app: any; act: Act }) {
               {DECISIONS.map(([k, v]) => (
                 <label key={k} className="flex cursor-pointer flex-col items-center gap-1.5 text-sm font-semibold text-gray-700">
                   <input type="radio" name={`dec-${app.id}`} value={k} checked={result === k} onChange={() => setResult(k)} className="peer sr-only" />
-                  <span className="grid h-10 w-10 place-items-center rounded-full border-2 border-[#d9cba6] bg-white text-white peer-checked:border-[#b40208] peer-checked:bg-gradient-to-br peer-checked:from-[#f2d27a] peer-checked:to-[#b40208] peer-focus-visible:ring-2 peer-focus-visible:ring-[#f2d27a]">
+                  <span className="grid h-10 w-10 place-items-center rounded-full border-2 border-[#ed9295] bg-white text-white peer-checked:border-[#b40208] peer-checked:bg-gradient-to-br peer-checked:from-[#f27a7e] peer-checked:to-[#b40208] peer-focus-visible:ring-2 peer-focus-visible:ring-[#f27a7e]">
                     {result === k ? '✓' : ''}
                   </span>
                   {v}
@@ -303,7 +303,7 @@ function DecisionPanel({ app, act }: { app: any; act: Act }) {
         </div>
         {!!d.history?.length && (
           <details className="text-sm">
-            <summary className="cursor-pointer font-bold text-[#6b5a35]">Earlier decisions ({d.history.length})</summary>
+            <summary className="cursor-pointer font-bold text-[#8a161a]">Earlier decisions ({d.history.length})</summary>
             <ul className="mt-2 space-y-1 text-gray-600">
               {d.history.map((h: any, i: number) => <li key={i}>{DECISION_TITLE[h.result]} · {formatDateTime(h.at)}{h.reason ? ` · ${h.reason}` : ''}</li>)}
             </ul>
@@ -350,7 +350,7 @@ function QuotePanel({ app, act }: { app: any; act: Act }) {
       className="p-0"
     >
       <div className="space-y-4 p-5">
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border border-[#f0e4c3] bg-[#fdf8ea] px-4 py-3">
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3 rounded-2xl border border-[#e8cacb] bg-[#f6f1f1] px-4 py-3">
           <span className="min-w-[200px] flex-1 text-sm text-gray-700">
             Fill the visa fee and service fee from Admin → Visa prices for {people} {people > 1 ? 'people' : 'person'} (the website price, no VAT).
           </span>
@@ -358,9 +358,9 @@ function QuotePanel({ app, act }: { app: any; act: Act }) {
             Fill lines
           </button>
         </div>
-        <div className="overflow-x-auto rounded-2xl ring-1 ring-[#f0e7d2]">
+        <div className="overflow-x-auto rounded-2xl ring-1 ring-[#edd5d6]">
           <table className="w-full min-w-[560px] text-sm">
-            <thead className="bg-[#faf6ec] text-left text-[0.7rem] font-bold uppercase tracking-wider text-gray-500">
+            <thead className="bg-[#f6f0f1] text-left text-[0.7rem] font-bold uppercase tracking-wider text-gray-500">
               <tr>
                 <th className="px-4 py-3">Item</th>
                 <th className="w-[76px] px-2 py-3">Qty</th>
@@ -368,7 +368,7 @@ function QuotePanel({ app, act }: { app: any; act: Act }) {
                 <th className="w-[110px] px-4 py-3 text-right">Amount</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#f3ecdc]">
+            <tbody className="divide-y divide-[#ede2e3]">
               {rows.map((r, i) => (
                 <tr key={i}>
                   <td className="px-4 py-2"><input className="admin-input" value={r.label} onChange={(e) => set(i, 'label', e.target.value)} placeholder="Add an item" list="svc-items" /></td>
@@ -385,7 +385,7 @@ function QuotePanel({ app, act }: { app: any; act: Act }) {
         </datalist>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-xs text-gray-400">Type an item or use “Fill lines”. Amount = Qty × Unit price. Visa prices are set in Admin → Visa prices.</p>
-          <button type="button" className="text-xs font-bold text-[#8a6a14]" onClick={() => setRows([...rows, { label: '', qty: '', unit: '' }, { label: '', qty: '', unit: '' }])}>+ More rows</button>
+          <button type="button" className="text-xs font-bold text-[#8a1418]" onClick={() => setRows([...rows, { label: '', qty: '', unit: '' }, { label: '', qty: '', unit: '' }])}>+ More rows</button>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           <Field label="Extra service fee (AED, before VAT)">
@@ -395,10 +395,10 @@ function QuotePanel({ app, act }: { app: any; act: Act }) {
             <input className="admin-input" value={insurance} onChange={(e) => setInsurance(e.target.value)} placeholder="e.g. Express processing included" />
           </Field>
         </div>
-        <div className="space-y-2 rounded-2xl bg-[#faf6ec] px-4 py-3 text-sm">
+        <div className="space-y-2 rounded-2xl bg-[#f6f0f1] px-4 py-3 text-sm">
           <div className="flex justify-between"><span className="text-gray-500">Government fees</span><b>{fmt(gov)}</b></div>
           <div className="flex justify-between"><span className="text-gray-500">Service fee + {vatPct}% VAT</span><b>{fmt(fee + vat)}</b></div>
-          <div className="flex justify-between border-t border-[#efe3c4] pt-2 text-base"><span className="font-bold">Quote total</span><b className="text-[#8a6a14]">{fmt(gov + fee + vat)}</b></div>
+          <div className="flex justify-between border-t border-[#e8cbcc] pt-2 text-base"><span className="font-bold">Quote total</span><b className="text-[#8a1418]">{fmt(gov + fee + vat)}</b></div>
         </div>
         <div className="flex flex-wrap gap-2">
           <Btn variant="outline" loading={busy === 'save'} onClick={() => save(false)}>Save draft</Btn>
@@ -462,7 +462,7 @@ function PaymentsPanel({ app, act }: { app: any; act: Act }) {
     <Card title="Payments" actions={<Link href="/admin/payments" className={btnSm}>Online payment settings</Link>} className="p-0">
       <div className="space-y-4 p-5">
         {ps.state !== 'none' && (
-          <div className={cn('flex flex-wrap items-center gap-x-10 gap-y-3 rounded-2xl px-4 py-3 ring-1', ps.state === 'paid' ? 'bg-emerald-50/70 ring-emerald-200' : ps.state === 'partial' ? 'bg-[#fdf8ea] ring-[#f0e4c3]' : 'bg-amber-50/60 ring-amber-200')}>
+          <div className={cn('flex flex-wrap items-center gap-x-10 gap-y-3 rounded-2xl px-4 py-3 ring-1', ps.state === 'paid' ? 'bg-emerald-50/70 ring-emerald-200' : ps.state === 'partial' ? 'bg-[#f6f1f1] ring-[#e8cacb]' : 'bg-amber-50/60 ring-amber-200')}>
             {([['Total', ps.total], ['Paid', ps.paid], ['Remaining', ps.remaining]] as [string, number][]).map(([k, v]) => (
               <div key={k}>
                 <small className="block text-[0.68rem] font-bold uppercase tracking-wider text-gray-500">{k}</small>
@@ -473,12 +473,12 @@ function PaymentsPanel({ app, act }: { app: any; act: Act }) {
           </div>
         )}
         {app.payments.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-[#eadfc4] py-6 text-center text-sm text-gray-400">No payment requests yet.</p>
+          <p className="rounded-2xl border border-dashed border-[#e7c7c8] py-6 text-center text-sm text-gray-400">No payment requests yet.</p>
         ) : (
           <div className="space-y-2">
             {app.payments.map((p: any) => (
-              <div key={p.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-white px-3 py-3 ring-1 ring-[#f0e7d2]">
-                <span className="grid h-10 w-10 flex-none place-items-center rounded-xl bg-gradient-to-br from-[#fdf3d6] to-[#f2d27a] text-[0.65rem] font-extrabold text-[#8a6a14]">AED</span>
+              <div key={p.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-white px-3 py-3 ring-1 ring-[#edd5d6]">
+                <span className="grid h-10 w-10 flex-none place-items-center rounded-xl bg-gradient-to-br from-[#eee5e5] to-[#f27a7e] text-[0.65rem] font-extrabold text-[#8a1418]">AED</span>
                 <span className="min-w-0 flex-1">
                   <b className="block text-sm">{p.label}</b>
                   <small className="text-xs text-gray-500">
@@ -509,7 +509,7 @@ function PaymentsPanel({ app, act }: { app: any; act: Act }) {
           </div>
         )}
         <div>
-          <button type="button" className="text-sm font-bold text-[#8a6a14]" onClick={() => setOpen(!open)}>+ Request a payment</button>
+          <button type="button" className="text-sm font-bold text-[#8a1418]" onClick={() => setOpen(!open)}>+ Request a payment</button>
           {open && (
             <div className="mt-3 grid gap-4 md:grid-cols-2">
               <Field label="Description"><input className="admin-input" value={label} onChange={(e) => setLabel(e.target.value)} /></Field>
@@ -581,12 +581,12 @@ function DocumentsPanel({ app, act, reload }: { app: any; act: Act; reload: () =
     <Card title="Documents" actions={<span className="text-xs text-gray-400">{app.documents.length} files</span>} className="p-0">
       <div className="space-y-5 p-5">
         {app.documents.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-[#eadfc4] py-8 text-center text-sm text-gray-400">No documents yet.</p>
+          <p className="rounded-2xl border border-dashed border-[#e7c7c8] py-8 text-center text-sm text-gray-400">No documents yet.</p>
         ) : (
           <div className="space-y-2">
             {app.documents.map((d: any) => (
-              <div key={d.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-white px-3 py-3 ring-1 ring-[#f0e7d2]">
-                <span className="grid h-10 w-10 flex-none place-items-center rounded-xl bg-[#faf6ec] text-[0.62rem] font-extrabold text-[#8a6a14]">{(String(d.name).split('.').pop() || 'FILE').toUpperCase().slice(0, 4)}</span>
+              <div key={d.id} className="flex flex-wrap items-center gap-3 rounded-2xl bg-white px-3 py-3 ring-1 ring-[#edd5d6]">
+                <span className="grid h-10 w-10 flex-none place-items-center rounded-xl bg-[#f6f0f1] text-[0.62rem] font-extrabold text-[#8a1418]">{(String(d.name).split('.').pop() || 'FILE').toUpperCase().slice(0, 4)}</span>
                 <span className="min-w-0 flex-1">
                   <b className="block truncate text-sm">{d.name}</b>
                   <small className="text-xs text-gray-500">{d.uploadedBy === 'admin' ? 'From team' : 'From client'} · {sizeLabel(d.size || 0)} · {formatDateTime(d.createdAt)}</small>
@@ -606,7 +606,7 @@ function DocumentsPanel({ app, act, reload }: { app: any; act: Act; reload: () =
           <div className="space-y-3">
             <span className="admin-label">Upload a document</span>
             <input className="admin-input" value={docName} onChange={(e) => setDocName(e.target.value)} placeholder="Name, e.g. Valuation certificate" />
-            <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-[#e3d4ad] bg-[#fdfaf2] px-3 py-3 text-sm text-gray-600">
+            <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-[#f0a0a3] bg-[#f9f6f6] px-3 py-3 text-sm text-gray-600">
               <Upload className="h-4 w-4 flex-none text-[#b40208]" />
               <input ref={fileRef} type="file" multiple className="min-w-0 flex-1 text-xs" />
             </label>
@@ -672,7 +672,7 @@ export function ClientDetails({ app, reload }: { app: any; reload: () => void })
           <textarea className="admin-input min-h-[80px]" value={f.privateNotes} onChange={up('privateNotes')} />
         </Field>
         {extra.length > 0 && (
-          <dl className="space-y-1.5 rounded-xl bg-[#faf6ec] px-4 py-3 text-xs sm:col-span-2">
+          <dl className="space-y-1.5 rounded-xl bg-[#f6f0f1] px-4 py-3 text-xs sm:col-span-2">
             {extra.map(([k, v]) => (
               <div key={k} className="flex justify-between gap-4"><dt className="text-gray-500">{k}</dt><dd className="whitespace-pre-line text-right font-semibold">{v}</dd></div>
             ))}
@@ -703,7 +703,7 @@ export function PortalAccess({ app, reload, isAdmin }: { app: any; reload: () =>
     <Card title="Portal access" className="p-0">
       <div className="space-y-3 p-5">
         <p className="text-sm text-gray-500">Anyone with the link can open this file. Make a new link if it was shared by mistake.</p>
-        <code className="block break-all rounded-xl bg-[#fbf4df] p-2.5 text-[12.5px]">{link}</code>
+        <code className="block break-all rounded-xl bg-[#f1e9e9] p-2.5 text-[12.5px]">{link}</code>
         <div className="flex flex-wrap gap-2">
           <button type="button" className={btnSm} onClick={() => { navigator.clipboard?.writeText(link); toast('Link copied'); }}><Copy className="h-3.5 w-3.5" /> Copy</button>
           <button type="button" className={btnSm} onClick={() => confirm('Make a new link? The old link stops working.') && act({ action: 'newLink' }, 'New link made')}>Make a new link</button>

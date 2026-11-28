@@ -20,7 +20,7 @@ export function emailHtml(text: string, signOff: string, buttonLabel: string) {
     if (!rows.length) return;
     out.push(
       `<table cellpadding="0" cellspacing="0" style="width:100%;border-collapse:collapse;margin:12px 0 16px;background:#f4f8f5;border:1px solid #e3ece6;border-radius:12px">${rows
-        .map(([k, v]) => `<tr><td style="padding:9px 14px;color:#5d7a6e;font-size:13px;width:38%">${escapeHtml(k)}</td><td style="padding:9px 14px;font-weight:bold;font-size:14px;color:#0a3d2f">${escapeHtml(v)}</td></tr>`)
+        .map(([k, v]) => `<tr><td style="padding:9px 14px;color:#5d7a6e;font-size:13px;width:38%">${escapeHtml(k)}</td><td style="padding:9px 14px;font-weight:bold;font-size:14px;color:#1b1d1d">${escapeHtml(v)}</td></tr>`)
         .join('')}</table>`
     );
     rows = [];
@@ -34,7 +34,7 @@ export function emailHtml(text: string, signOff: string, buttonLabel: string) {
     }
     flush();
     if (/^https?:\/\/\S+$/.test(line)) {
-      out.push(`<p style="margin:18px 0"><a href="${escapeHtml(line)}" style="display:inline-block;background:#0e5c46;background-image:linear-gradient(135deg,#0e5c46,#0a3d2f);color:#ffffff;text-decoration:none;font-weight:bold;padding:13px 26px;border-radius:999px;border-bottom:2px solid #c9a227">${escapeHtml(buttonLabel)}</a></p>`);
+      out.push(`<p style="margin:18px 0"><a href="${escapeHtml(line)}" style="display:inline-block;background:#5f0b0d;background-image:linear-gradient(135deg,#5f0b0d,#1b1d1d);color:#ffffff;text-decoration:none;font-weight:bold;padding:13px 26px;border-radius:999px;border-bottom:2px solid #ce2227">${escapeHtml(buttonLabel)}</a></p>`);
     } else if (line) out.push(`<p style="margin:0 0 10px">${escapeHtml(line)}</p>`);
   }
   flush();

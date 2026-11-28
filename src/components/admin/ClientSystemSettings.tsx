@@ -56,7 +56,7 @@ const PAGES: Record<string, { eyebrow: string; title: string; subtitle: string; 
 /** One part of the client system on its own page (Abu Dhabi Golden Visa admin layout and workflow). */
 export function ClientSystemPage({ page }: { page: keyof typeof PAGES }) {
   const [wa, setWa] = useState<'setup' | 'auto' | 'test' | 'log'>('setup');
-  const tabBtn = (on: boolean) => cn('rounded-xl px-4 py-2 text-sm font-bold ring-1', on ? 'bg-gradient-to-b from-[#e8c766] to-[#c9a032] text-[#ffffff] ring-transparent' : 'bg-white text-gray-700 ring-gray-200');
+  const tabBtn = (on: boolean) => cn('rounded-xl px-4 py-2 text-sm font-bold ring-1', on ? 'bg-gradient-to-b from-[#e8666a] to-[#d82329] text-[#ffffff] ring-transparent' : 'bg-white text-gray-700 ring-gray-200');
   if (page === 'steps') {
     return (
       <div className="space-y-6">
@@ -362,7 +362,7 @@ function WhatsAppTab({ part = 'all' }: { part?: 'all' | 'setup' | 'auto' | 'test
           </div>
           <Field label="Webhook verify token (any text you choose)" hint="Use exactly this word in Meta.">{inp('verifyToken', 'e.g. gvu-2026')}</Field>
           <Field label="Webhook URL (paste in Meta)" hint="Subscribe to “messages”. Client replies then appear in their application.">
-            <code className="block select-all break-all rounded-xl bg-[#fbf4df] px-3 py-2.5 text-[13px]">{site()}/api/whatsapp/webhook</code>
+            <code className="block select-all break-all rounded-xl bg-[#f1e9e9] px-3 py-2.5 text-[13px]">{site()}/api/whatsapp/webhook</code>
           </Field>
           <Field label="App secret" hint="Meta app → Settings → Basic. Checks that incoming messages really come from Meta.">{inp('appSecret', '', true)}</Field>
           <div className="md:col-span-2">
@@ -370,17 +370,17 @@ function WhatsAppTab({ part = 'all' }: { part?: 'all' | 'setup' | 'auto' | 'test
               <textarea className="admin-input min-h-[60px]" value={v.teamNumbers} onChange={(e) => set('teamNumbers', e.target.value)} placeholder="+9715…" />
             </Field>
           </div>
-          <label className="flex cursor-pointer items-start gap-3 rounded-2xl p-4 ring-1 ring-[#f0e7d2] md:col-span-2">
+          <label className="flex cursor-pointer items-start gap-3 rounded-2xl p-4 ring-1 ring-[#edd5d6] md:col-span-2">
             <input type="checkbox" className="mt-1 h-4 w-4 accent-[#b40208]" checked={!!v.copyTeam} onChange={(e) => set('copyTeam', e.target.checked)} />
             <span><b className="block text-sm text-gray-900">Copy client messages to team numbers</b><span className="text-xs text-gray-500">The team numbers above also receive every update sent to a client (welcome, status, quote, payment), exactly as the client sees it.</span></span>
           </label>
-          <fieldset className="space-y-3 rounded-2xl p-4 ring-1 ring-[#f0e7d2] md:col-span-2">
-            <legend className="px-1 text-xs font-extrabold uppercase tracking-[0.12em] text-[#8a6a14]">☆ Google review request</legend>
+          <fieldset className="space-y-3 rounded-2xl p-4 ring-1 ring-[#edd5d6] md:col-span-2">
+            <legend className="px-1 text-xs font-extrabold uppercase tracking-[0.12em] text-[#8a1418]">☆ Google review request</legend>
             <Field label="Your Google review link" hint="Google Business Profile → Ask for reviews → copy the link.">{inp('reviewLink', 'https://g.page/r/…/review')}</Field>
             <Field label="Review message" hint="The link is added at the end.">
               <textarea className="admin-input min-h-[60px]" value={v.reviewText ?? ''} onChange={(e) => set('reviewText', e.target.value)} placeholder="Thank you for choosing us! Your file is complete. Could you spare a minute to leave us a Google review?" />
             </Field>
-            <label className="flex cursor-pointer items-start gap-3 rounded-xl p-3 ring-1 ring-[#f0e7d2]">
+            <label className="flex cursor-pointer items-start gap-3 rounded-xl p-3 ring-1 ring-[#edd5d6]">
               <input type="checkbox" className="mt-1 h-4 w-4 accent-[#b40208]" checked={!!v.reviewAsk} onChange={(e) => set('reviewAsk', e.target.checked)} />
               <span><b className="block text-sm text-gray-900">Ask for a review when a file reaches its last step</b><span className="text-xs text-gray-500">Sent once per file on WhatsApp and email. The team can also send it from the file page.</span></span>
             </label>
@@ -397,7 +397,7 @@ function WhatsAppTab({ part = 'all' }: { part?: 'all' | 'setup' | 'auto' | 'test
               <h3 className="text-lg font-bold text-gray-900">Step messages, one for every step of every service</h3>
               <p className="text-sm text-gray-500">When a file moves to a new step, the client gets that step’s own text. Edit them per service on Application steps.</p>
             </div>
-            <a href="/admin/steps" className="rounded-xl bg-gradient-to-b from-[#e8c766] to-[#b40208] px-4 py-2 text-sm font-bold text-white">Edit step messages</a>
+            <a href="/admin/steps" className="rounded-xl bg-gradient-to-b from-[#e8666a] to-[#b40208] px-4 py-2 text-sm font-bold text-white">Edit step messages</a>
           </div>
         </Card>
         <p className="text-xs text-gray-500">
@@ -406,7 +406,7 @@ function WhatsAppTab({ part = 'all' }: { part?: 'all' | 'setup' | 'auto' | 'test
         {EVENTS.map((e) => (
           <Card key={e.key} className="p-0">
             <div className="space-y-3 p-4">
-              <label className="flex cursor-pointer items-start gap-3 rounded-xl p-3 ring-1 ring-[#f0e7d2]">
+              <label className="flex cursor-pointer items-start gap-3 rounded-xl p-3 ring-1 ring-[#edd5d6]">
                 <input type="checkbox" className="mt-1 h-4 w-4 accent-[#b40208]" checked={v.autos?.[e.key] !== false} onChange={(x) => set('autos', { ...v.autos, [e.key]: x.target.checked })} />
                 <span><b className="block text-sm text-gray-900">{e.label}</b><span className="text-xs text-gray-500">Variables: {e.vars}</span></span>
               </label>
@@ -454,7 +454,7 @@ function WhatsAppTab({ part = 'all' }: { part?: 'all' | 'setup' | 'auto' | 'test
 
 const fmtAed = (n: number) => `AED ${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const fmtWhen = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Dubai' });
-const goldBtn = 'rounded-xl bg-gradient-to-b from-[#e8c766] to-[#c9a032] px-4 py-2 text-sm font-bold text-[#ffffff]';
+const goldBtn = 'rounded-xl bg-gradient-to-b from-[#e8666a] to-[#d82329] px-4 py-2 text-sm font-bold text-[#ffffff]';
 
 function PageHead({ eyebrow, title, badge }: { eyebrow: string; title: React.ReactNode; badge?: React.ReactNode }) {
   return (
@@ -494,8 +494,8 @@ function WaChecklist({ v, reload }: { v: any; reload: () => void }) {
       setBusy('');
     }
   };
-  const gold = 'rounded-xl bg-gradient-to-b from-[#e8c766] to-[#b40208] px-3.5 py-2 text-sm font-bold text-white shadow-sm disabled:opacity-60';
-  const plain = 'rounded-xl bg-white px-3.5 py-2 text-sm font-semibold text-gray-800 ring-1 ring-[#eadfc4] hover:bg-[#fbf6ea]';
+  const gold = 'rounded-xl bg-gradient-to-b from-[#e8666a] to-[#b40208] px-3.5 py-2 text-sm font-bold text-white shadow-sm disabled:opacity-60';
+  const plain = 'rounded-xl bg-white px-3.5 py-2 text-sm font-semibold text-gray-800 ring-1 ring-[#e7c7c8] hover:bg-[#f5f0f0]';
   const items: { ok: boolean; label: string; act?: React.ReactNode }[] = [
     {
       ok: !!(v.phoneNumberId && v.businessId),
@@ -542,7 +542,7 @@ function WaChecklist({ v, reload }: { v: any; reload: () => void }) {
       <ul className="space-y-4 p-5">
         {items.map((x) => (
           <li key={x.label} className="flex items-start gap-3">
-            <span className={cn('mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-bold', x.ok ? 'bg-gradient-to-b from-[#e8c766] to-[#b40208] text-white' : 'bg-gray-100 text-gray-400')}>{x.ok ? '✓' : ''}</span>
+            <span className={cn('mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-bold', x.ok ? 'bg-gradient-to-b from-[#e8666a] to-[#b40208] text-white' : 'bg-gray-100 text-gray-400')}>{x.ok ? '✓' : ''}</span>
             <div className="min-w-0 flex-1">
               <b className="text-[15px] text-gray-900">{x.label}</b>
               {x.act && <div className="mt-2 flex flex-wrap items-start gap-2">{x.act}</div>}
@@ -635,7 +635,7 @@ function PaymentsOverview({ part }: { part: 'kpi' | 'list' | 'hooks' }) {
     return (
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map(([l, v], i) => (
-          <div key={l} className={cn('rounded-2xl p-5 ring-1', i === 3 ? 'bg-gradient-to-br from-[#fbf0c9] to-[#f1d98a] ring-transparent' : 'bg-white ring-gray-100')}>
+          <div key={l} className={cn('rounded-2xl p-5 ring-1', i === 3 ? 'bg-gradient-to-br from-[#eed6d7] to-[#f18a8d] ring-transparent' : 'bg-white ring-gray-100')}>
             <p className="text-xs text-gray-500">{l}</p>
             <b className="mt-1 block font-display text-2xl text-gray-900">{v}</b>
           </div>
@@ -657,7 +657,7 @@ function PaymentsOverview({ part }: { part: 'kpi' | 'list' | 'hooks' }) {
                   <td className="px-3 py-2"><a className="font-mono text-xs font-bold hover:underline" href={`/admin/applications/${r.appId}`}>{r.ref}</a></td>
                   <td className="px-3 py-2 text-gray-600">{r.label}{r.receiptNo ? <span className="block text-xs text-gray-400">Receipt {r.receiptNo}</span> : null}</td>
                   <td className="px-3 py-2 text-right font-semibold">{fmtAed(r.amount)}</td>
-                  <td className="px-3 py-2"><span className={cn('rounded-full px-2.5 py-0.5 text-[0.7rem] font-bold', r.status === 'paid' ? 'bg-emerald-50 text-emerald-700' : r.status === 'checkout' ? 'bg-[#fbf0cf] text-[#8a6a14]' : 'bg-red-50 text-red-700')}>{r.status === 'paid' ? 'Paid' : r.status === 'checkout' ? 'Checkout opened' : 'Due'}</span></td>
+                  <td className="px-3 py-2"><span className={cn('rounded-full px-2.5 py-0.5 text-[0.7rem] font-bold', r.status === 'paid' ? 'bg-emerald-50 text-emerald-700' : r.status === 'checkout' ? 'bg-[#efdbdb] text-[#8a1418]' : 'bg-red-50 text-red-700')}>{r.status === 'paid' ? 'Paid' : r.status === 'checkout' ? 'Checkout opened' : 'Due'}</span></td>
                   <td className="px-3 py-2 text-xs text-gray-500">{r.method || '—'}{r.txn ? <small className="block text-gray-400">{String(r.txn).slice(0, 26)}</small> : null}</td>
                   <td className="px-3 py-2">{r.receipt && <a className="rounded-lg bg-white px-2.5 py-1 text-xs font-bold ring-1 ring-gray-200" href={r.receipt} target="_blank" rel="noopener noreferrer">Receipt</a>}</td>
                 </tr>
@@ -749,7 +749,7 @@ function PdfTab() {
           <input className="admin-input" value={v.receiptTitle} onChange={(e) => set('receiptTitle', e.target.value)} />
         </Field>
         <Field label="Accent colour">
-          <input className="admin-input" value={v.accent} onChange={(e) => set('accent', e.target.value)} placeholder="#b8901f" />
+          <input className="admin-input" value={v.accent} onChange={(e) => set('accent', e.target.value)} placeholder="#b91e23" />
         </Field>
         <div />
         <div className="md:col-span-2">
@@ -837,10 +837,10 @@ function WaBox({ value, onChange, placeholder, preview }: { value: string; onCha
     .replace(/```([\s\S]+?)```/g, '<code>$1</code>')
     .replace(/(^|[\s(])\*([^*\n]+)\*/g, '$1<b>$2</b>').replace(/(^|[\s(])_([^_\n]+)_/g, '$1<i>$2</i>').replace(/(^|[\s(])~([^~\n]+)~/g, '$1<s>$2</s>')
     .replace(/^&gt; ?(.*)$/gm, '<span style="display:block;border-left:3px solid #d1d5db;padding-left:8px;color:#4b5563">$1</span>')
-    .replace(/\{(\w+)\}/g, '<span style="background:#fbecc0;border-radius:4px;padding:0 4px">{$1}</span>')
+    .replace(/\{(\w+)\}/g, '<span style="background:#ebd0d1;border-radius:4px;padding:0 4px">{$1}</span>')
     .replace(/&lt;br&gt;/g, '<br>')
     .replace(/\n/g, '<br>');
-  const tb = 'grid h-8 min-w-8 place-items-center rounded-lg bg-white px-2 text-sm ring-1 ring-gray-200 hover:bg-[#fbf6ea]';
+  const tb = 'grid h-8 min-w-8 place-items-center rounded-lg bg-white px-2 text-sm ring-1 ring-gray-200 hover:bg-[#f5f0f0]';
   return (
     <div className="space-y-2">
       <div className="flex flex-wrap items-center gap-1.5">
@@ -915,9 +915,9 @@ function StepsTab() {
       <h2 className="font-display text-2xl font-semibold text-gray-900">The steps your clients <span className="text-[#b40208]">see and follow.</span></h2>
       <nav className="flex flex-wrap gap-2" aria-label="Service">
         {STEP_SERVICES.map((k) => (
-          <button key={k} type="button" onClick={() => setWhich(k)} className={cn('inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold ring-1', which === k ? 'bg-[#ffffff] text-[#f2d27a] ring-transparent' : 'bg-white text-gray-800 ring-[#eadfc4] hover:bg-[#fbf6ea]')}>
+          <button key={k} type="button" onClick={() => setWhich(k)} className={cn('inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold ring-1', which === k ? 'bg-[#ffffff] text-[#f27a7e] ring-transparent' : 'bg-white text-gray-800 ring-[#e7c7c8] hover:bg-[#f5f0f0]')}>
             {k}
-            {counts?.[k]?.files ? <em className="grid h-5 min-w-5 place-items-center rounded-full bg-[#e8c766] px-1.5 text-[0.65rem] not-italic text-[#ffffff]">{counts[k].files}</em> : null}
+            {counts?.[k]?.files ? <em className="grid h-5 min-w-5 place-items-center rounded-full bg-[#e8666a] px-1.5 text-[0.65rem] not-italic text-[#ffffff]">{counts[k].files}</em> : null}
           </button>
         ))}
       </nav>
@@ -925,7 +925,7 @@ function StepsTab() {
         <div className="space-y-4 p-5">
           <div>
             <h3 className="text-lg font-bold text-gray-900">{label} <small className="font-normal text-gray-400">· {list.length} steps</small></h3>
-            {shared && <p className="mt-1 rounded-lg bg-[#fdf8ea] px-3 py-2 text-xs text-[#6b5a35]">This service group uses the standard list for other services. Change anything and press Save to give {label} its own steps, or restore its standard steps below.</p>}
+            {shared && <p className="mt-1 rounded-lg bg-[#f6f1f1] px-3 py-2 text-xs text-[#8a161a]">This service group uses the standard list for other services. Change anything and press Save to give {label} its own steps, or restore its standard steps below.</p>}
             <p className="mt-1 text-xs text-gray-500">
               Each list has its own steps; a file follows the steps of its service. Rename a step, change the message the client gets, move it up or down, add or remove steps. Untick “Send this message on
               WhatsApp &amp; email” for steps the client does not need to hear about. Keep the steps quote-sent, quote-ok, pay-wait, paid and approved: quotes, payments and decisions move files to them
@@ -938,9 +938,9 @@ function StepsTab() {
               const newGroup = i === 0 || list[i - 1].group !== s.group;
               return (
                 <li key={i}>
-                  {newGroup && s.group && <p className="mb-2 mt-4 text-[0.7rem] font-extrabold uppercase tracking-[0.16em] text-[#8a6a14]">{s.group}</p>}
+                  {newGroup && s.group && <p className="mb-2 mt-4 text-[0.7rem] font-extrabold uppercase tracking-[0.16em] text-[#8a1418]">{s.group}</p>}
                   <div className="grid gap-3 rounded-2xl bg-white p-4 ring-1 ring-gray-200 md:grid-cols-[44px_1fr_auto]">
-                    <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#fbf4dd] font-mono text-sm font-bold text-[#8a6a14]">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="grid h-10 w-10 place-items-center rounded-xl bg-[#f0e8e8] font-mono text-sm font-bold text-[#8a1418]">{String(i + 1).padStart(2, '0')}</span>
                     <div className="min-w-0 space-y-2">
                       <div className="grid gap-2 md:grid-cols-[1fr_200px_150px]">
                         <input className="admin-input" aria-label="Step name" value={s.name} onChange={(e) => upd(i, { name: e.target.value })} placeholder="Step name, e.g. Medical test" />
@@ -950,7 +950,7 @@ function StepsTab() {
                       <WaBox value={s.next || ''} onChange={(x) => upd(i, { next: x })} placeholder="Message the client sees at this step" />
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <label className="flex items-center gap-2 text-sm text-gray-700">
-                          <input type="checkbox" className="accent-[#c9a032]" checked={s.notify !== false} onChange={(e) => upd(i, { notify: e.target.checked })} /> Send this message on WhatsApp &amp; email
+                          <input type="checkbox" className="accent-[#d82329]" checked={s.notify !== false} onChange={(e) => upd(i, { notify: e.target.checked })} /> Send this message on WhatsApp &amp; email
                         </label>
                         {per[s.id] ? <small className="text-xs text-gray-500">{per[s.id]} file(s) on this step now</small> : null}
                       </div>

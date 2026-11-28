@@ -86,20 +86,20 @@ function wrap(body: string, brand: string) {
   const host = site.replace(/^https?:\/\//, '').toUpperCase();
   const name = escapeHtml(brand);
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"></head>
-  <body style="margin:0;padding:0;background:#f3efe4;font-family:'Segoe UI',Helvetica,Arial,sans-serif;color:#1d2b26;-webkit-text-size-adjust:100%">
-  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f3efe4"><tr><td align="center" style="padding:28px 12px">
-  <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #e7dfc9;box-shadow:0 14px 40px rgba(10,61,47,.10)">
-  <tr><td style="background:#0a3d2f;background-image:linear-gradient(135deg,#072a20 0%,#0a3d2f 55%,#0e5c46 100%);padding:22px 28px">
+  <body style="margin:0;padding:0;background:#f0e7e7;font-family:'Segoe UI',Helvetica,Arial,sans-serif;color:#1d2b26;-webkit-text-size-adjust:100%">
+  <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f0e7e7"><tr><td align="center" style="padding:28px 12px">
+  <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="width:100%;max-width:600px;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #e8c8c9;box-shadow:0 14px 40px rgba(10,61,47,.10)">
+  <tr><td style="background:#1b1d1d;background-image:linear-gradient(135deg,#1b1d1d 0%,#1b1d1d 55%,#5f0b0d 100%);padding:22px 28px">
     <table role="presentation" cellpadding="0" cellspacing="0"><tr>
       <td style="padding-right:14px;vertical-align:middle"><img src="${site}/brand/vs-emblem-64.png" width="48" height="48" alt="${name}" style="display:block;border:0;border-radius:50%"></td>
       <td style="vertical-align:middle"><div style="color:#ffffff;font-size:19px;font-weight:700;letter-spacing:.2px;line-height:1.2">${name}</div>
-      <div style="font-size:10.5px;font-weight:700;letter-spacing:2.6px;margin-top:3px"><a href="${site}" style="color:#e8c964;text-decoration:none">${escapeHtml(host)}</a></div></td>
+      <div style="font-size:10.5px;font-weight:700;letter-spacing:2.6px;margin-top:3px"><a href="${site}" style="color:#e86468;text-decoration:none">${escapeHtml(host)}</a></div></td>
     </tr></table>
   </td></tr>
-  <tr><td style="height:3px;line-height:3px;font-size:0;background:#c9a227;background-image:linear-gradient(90deg,#e8c964,#c9a227,#a5811f)">&nbsp;</td></tr>
+  <tr><td style="height:3px;line-height:3px;font-size:0;background:#ce2227;background-image:linear-gradient(90deg,#e86468,#ce2227,#a91b20)">&nbsp;</td></tr>
   <tr><td style="padding:30px 28px 26px;font-size:15px;line-height:1.65;color:#1d2b26">${body}</td></tr>
   <tr><td style="padding:18px 28px;background:#f4f8f5;border-top:1px solid #e3ece6;font-size:12px;line-height:1.6;color:#5d7a6e">
-    <a href="${site}" style="color:#0e5c46;font-weight:700;text-decoration:none">${escapeHtml(host.toLowerCase())}</a> &nbsp;·&nbsp; Secure UAE visa service<br>
+    <a href="${site}" style="color:#5f0b0d;font-weight:700;text-decoration:none">${escapeHtml(host.toLowerCase())}</a> &nbsp;·&nbsp; Secure UAE visa service<br>
     This is an automated message from ${name}. Please do not share your links or codes with anyone.
   </td></tr>
   </table></td></tr></table></body></html>`;
@@ -117,7 +117,7 @@ export function rowsTable(rows: [string, string | null | undefined][]) {
     .filter(([, v]) => v)
     .map(
       ([k, v]) =>
-        `<tr><td style="padding:9px 14px;border-bottom:1px solid #e3ece6;color:#5d7a6e;font-size:13px;width:35%;vertical-align:top">${escapeHtml(k)}</td><td style="padding:9px 14px;border-bottom:1px solid #e3ece6;font-weight:600;color:#0a3d2f;white-space:pre-line">${escapeHtml(String(v))}</td></tr>`
+        `<tr><td style="padding:9px 14px;border-bottom:1px solid #e3ece6;color:#5d7a6e;font-size:13px;width:35%;vertical-align:top">${escapeHtml(k)}</td><td style="padding:9px 14px;border-bottom:1px solid #e3ece6;font-weight:600;color:#1b1d1d;white-space:pre-line">${escapeHtml(String(v))}</td></tr>`
     )
     .join('')}</table>`;
 }

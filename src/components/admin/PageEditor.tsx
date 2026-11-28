@@ -201,7 +201,7 @@ export default function PageEditor({ initial }: { initial: PageData }) {
               <div className="rounded-xl bg-gray-50 p-4">
                 <p className="text-xs text-gray-400">Google preview</p>
                 <p className="mt-1 truncate text-[1.05rem] text-[#1a0dab]">{page.metaTitle || page.title}</p>
-                <p className="truncate text-xs text-[#006621]">
+                <p className="truncate text-xs text-[#5c0a0d]">
                   {process.env.NEXT_PUBLIC_SITE_URL || 'https://yoursite.com'}
                   {url}
                 </p>
