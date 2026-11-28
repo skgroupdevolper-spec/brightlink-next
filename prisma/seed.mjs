@@ -49,6 +49,20 @@ async function main() {
       create: { name: 'Administrator', email, role: 'ADMIN', passwordHash: await bcrypt.hash(password, 10) },
     });
     console.log(process.env.ADMIN_PASSWORD ? `✔ Admin user created: ${email}` : `✔ Admin user created: ${email} (password in ADMIN-LOGIN.txt)`);
+  } else if (process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) {
+    // admin login set in the hosting's environment (ADMIN_EMAIL + ADMIN_PASSWORD): applied on every start
+    const email = process.env.ADMIN_EMAIL.trim().toLowerCase();
+    const u = await prisma.user.findUnique({ where: { email } });
+    const same = u && u.role === 'ADMIN' && u.active !== false && u.passwordHash && (await bcrypt.compare(process.env.ADMIN_PASSWORD, u.passwordHash));
+    if (!same) {
+      const passwordHash = await bcrypt.hash(process.env.ADMIN_PASSWORD, 10);
+      await prisma.user.upsert({ where: { email }, update: { role: 'ADMIN', active: true, passwordHash }, create: { name: 'Administrator', email, role: 'ADMIN', passwordHash } });
+      console.log(`✔ Admin login set from the environment: ${email}`);
+    }
+    // the generated first password is no longer needed
+    const fs = await import('fs');
+    const f = new URL('../ADMIN-LOGIN.txt', import.meta.url);
+    if (fs.existsSync(f)) fs.unlinkSync(f);
   }
 
   // 2) The UAE visas offered in the client dashboard (Admin → Services). The website pages themselves are the
