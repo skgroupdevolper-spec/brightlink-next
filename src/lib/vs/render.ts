@@ -7,7 +7,7 @@ import fs from 'fs';
 import path from 'path';
 import { htmlToRich, richToHtml } from './rich';
 import { applyChrome, applyRules } from './builder';
-import { SITE_LANGS, OWN_LANGS, RTL_LANGS, DEFAULT_LANG, POSTS_BASE, POSTS_DIR, POSTS_INDEX } from './site';
+import { SITE_URL, SITE_LANGS, OWN_LANGS, RTL_LANGS, DEFAULT_LANG, POSTS_BASE, POSTS_DIR, POSTS_INDEX } from './site';
 import { notFoundPage } from './notfound';
 import { buildHtmlPage, buildPost, buildSimplePage, emptyExtra, injectPostCards, setHead, sitemapXml, type SiteExtra } from './pages';
 
@@ -59,8 +59,7 @@ import { escAttr, escText, decEnt } from './esc';
 const TOKEN_RE = /(<!--[\s\S]*?-->|<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]+>)/g;
 
 export function translateHtml(html: string, lang: string, cleanPath: string, edits: Record<string, string>) {
-  const map = Object.assign({}, loadLangMap(lang) || {}, edits || {});
-  if (!Object.keys(map).length) return html;
+  const map: Record<string, string> = Object.assign({}, loadLangMap(lang) || {}, edits || {});
   const tokens = html.split(TOKEN_RE);
   for (let i = 0; i < tokens.length; i++) {
     const tok = tokens[i];
@@ -72,8 +71,8 @@ export function translateHtml(html: string, lang: string, cleanPath: string, edi
         continue;
       }
       // links to English pages stay in the visitor's language
-      if (/^<a\s/i.test(tok)) tokens[i] = tok.replace(/href="\/en(\/|")/, (m, e) => 'href="/' + lang + e);
-      tokens[i] = tok.replace(/\b(alt|title|placeholder|content)="([^"]*)"/g, (m, a, v) => {
+      const t = /^<a\s/i.test(tok) ? tok.replace(/href="\/en(\/|")/, (m, e) => 'href="/' + lang + e) : tok;
+      tokens[i] = t.replace(/\b(alt|title|placeholder|content)="([^"]*)"/g, (m, a, v) => {
         const tr = map[v] || map[decEnt(v)];
         return tr ? a + '="' + escAttr(tr) + '"' : m;
       });
@@ -93,8 +92,9 @@ export function translateHtml(html: string, lang: string, cleanPath: string, edi
 /** hreflang links of a page in every language (Google shows each visitor the page in their language) */
 export function withAlternates(html: string, base: string) {
   if (html.includes('hreflang="x-default"')) return html;
-  const alts = ['<link rel="alternate" hreflang="x-default" href="/' + DEFAULT_LANG + base + '">', '<link rel="alternate" hreflang="' + DEFAULT_LANG + '" href="/' + DEFAULT_LANG + base + '">']
-    .concat(LANG_LIST.map((l) => '<link rel="alternate" hreflang="' + l + '" href="/' + l + base + '">'))
+  const u = (l: string) => SITE_URL + '/' + l + base;
+  const alts = ['<link rel="alternate" hreflang="x-default" href="' + u(DEFAULT_LANG) + '">', '<link rel="alternate" hreflang="' + DEFAULT_LANG + '" href="' + u(DEFAULT_LANG) + '">']
+    .concat(LANG_LIST.map((l) => '<link rel="alternate" hreflang="' + l + '" href="' + u(l) + '">'))
     .join('');
   return html.replace('</head>', alts + '</head>');
 }
