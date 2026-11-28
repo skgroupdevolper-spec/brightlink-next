@@ -66,7 +66,10 @@ jobs:
           curl -s http://localhost:3000/hi | grep -q 'href="/hi/services"'
           curl -s http://localhost:3000/en | grep -q 'hreflang="ar" href="http://localhost:3000/ar"'
           curl -s http://localhost:3000/en | grep -q '/bl-site.js'
-          curl -s http://localhost:3000/en | grep -q '_next/static/chunks/.*\.js' && { echo "::error::the old page engine is still loaded"; exit 1; } || true
+          curl -s http://localhost:3000/en | grep -qE '"[^"]*_next/static/chunks/[^"]*\.js"' && { echo "::error::the old page engine is still loaded"; exit 1; } || true
+          curl -s http://localhost:3000/en/_bl-ui | grep -q 'data-ui="ctl:mobile-nav"'
+          curl -s http://localhost:3000/hi/_bl-ui | grep -q 'data-ui="langs"'
+          check /bl-site.js 200
           css=$(curl -s http://localhost:3000/en | grep -o '/bl/_next/static/[^"]*\.css' | head -1); check "$css" 200
       - name: Website form and admin
         run: |

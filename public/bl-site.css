@@ -1,0 +1,4 @@
+/* brightlink.ae pages: small additions for /bl-site.js (the website's own styles stay as they are) */
+[data-bl-err]{margin-top:.25rem;font-size:.75rem;font-weight:700;color:var(--color-primary,#e31e25)}
+[data-bl-msg]:empty{display:none}
+ul[role="listbox"][aria-label]{scrollbar-width:thin}
