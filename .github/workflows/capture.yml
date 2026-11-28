@@ -1,0 +1,39 @@
+name: Capture website
+# Reads the live brightlink.ae pages (read only) and saves them, with their files, on the "capture" branch.
+on:
+  workflow_dispatch:
+    inputs:
+      langs:
+        description: 'Languages to read (comma separated, or all)'
+        default: 'en'
+  push:
+    branches: [main]
+    paths: ['scripts/capture.mjs', '.github/workflows/capture.yml']
+permissions:
+  contents: write
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Browser
+        run: |
+          mkdir -p /tmp/c && cd /tmp/c && npm init -y >/dev/null && npm i playwright@1.49.1 >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+      - name: Read the website
+        env:
+          SITE: https://brightlink.ae
+          LANGS: ${{ inputs.langs || 'en' }}
+        run: cp scripts/capture.mjs /tmp/c/ && cd /tmp/c && node capture.mjs /tmp/out
+      - name: Save on the capture branch
+        run: |
+          cd /tmp/out
+          git init -q -b capture
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "Website copy $(date -u +%F)" 
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" capture
