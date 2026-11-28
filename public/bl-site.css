@@ -3,7 +3,21 @@
 [data-bl-msg]:empty{display:none}
 ul[role="listbox"][aria-label]{scrollbar-width:thin}
 
-/* header: phone button + Apply now next to the menu button (shown where the full menu is folded away) */
+/* header: phone, account and Apply now (also next to the menu button where the full menu is folded away) */
 .bl-cta-copy{display:none}
 @media (min-width:640px) and (max-width:89.99rem){.bl-cta-copy{display:inline-flex}}
-@media (max-width:639px){.bl-cta-copy{display:inline-flex}.bl-cta-copy a[href="/portal/apply"]{display:none}}
+/* phones: account icon + a highlighted, compact Apply now; smaller icons so the header fits */
+@media (max-width:639px){
+  .bl-cta-copy{display:inline-flex;gap:6px!important}
+  .bl-cta-copy .bl-ic-phone{display:none!important}
+  .bl-cta-copy .bl-ic{width:34px!important;height:34px!important}
+  .bl-cta-copy .bl-ic svg{width:17px;height:17px}
+  .bl-cta-copy .bl-apply{padding:7px 12px!important;font-size:12.5px!important;gap:0!important;animation:bl-pulse 2.2s ease-out infinite}
+  header button[aria-controls="mobile-nav"]{width:36px!important;height:36px!important;padding:0!important}
+  header button[aria-controls="mobile-nav"] svg{width:18px;height:18px}
+  header [role="group"] button[aria-haspopup="listbox"]{padding-left:2px!important;padding-right:2px!important}
+  header [role="group"] button[aria-haspopup="listbox"] span{display:none}
+  header img[src="/Brightlinklogo.png"]{height:2.3rem!important}
+}
+@keyframes bl-pulse{0%{box-shadow:0 0 0 0 rgba(227,30,37,.55)}70%{box-shadow:0 0 0 9px rgba(227,30,37,0)}100%{box-shadow:0 0 0 0 rgba(227,30,37,0)}}
+@media (prefers-reduced-motion:reduce){.bl-cta-copy .bl-apply{animation:none}}

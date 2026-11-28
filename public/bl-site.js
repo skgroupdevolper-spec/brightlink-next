@@ -424,8 +424,28 @@
     if (a) { a.classList.remove('px-6', 'py-3'); a.classList.add('px-5', 'py-2.5'); }
     menuBtn.parentElement.insertBefore(c, menuBtn.parentElement.firstChild);
   }
+  // phones: the AI chat sits just above the calculator button (same side), smaller
+  function chatAboveCalc() {
+    var chat = d.getElementById('chatBtn'), panel = d.getElementById('chatPanel');
+    var calc = d.querySelector('button.fixed[aria-label*="alculator"], button.fixed[aria-label*="calc" i]');
+    if (!chat) return;
+    var place = function () {
+      if (innerWidth > 639 || !calc) { chat.style.removeProperty('bottom'); chat.style.removeProperty('left'); chat.style.removeProperty('right'); return; }
+      var r = calc.getBoundingClientRect();
+      if (!r.height) return;
+      var side = r.left + r.width / 2 < innerWidth / 2 ? 'left' : 'right';
+      chat.style.setProperty('bottom', Math.round(innerHeight - r.top + 10) + 'px', 'important');
+      chat.style.setProperty(side, Math.round(side === 'left' ? r.left + (r.width - 44) / 2 : innerWidth - r.right + (r.width - 44) / 2) + 'px', 'important');
+      chat.style.setProperty(side === 'left' ? 'right' : 'left', 'auto', 'important');
+      if (panel) panel.style.setProperty('bottom', Math.round(innerHeight - r.top + 64) + 'px', 'important');
+    };
+    place();
+    addEventListener('resize', place);
+    setTimeout(place, 1500);
+  }
   function start() {
     ctaCopy();
+    setTimeout(chatAboveCalc, 300);
     learnFaq();
     watch(d);
     cookie();
