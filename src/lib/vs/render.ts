@@ -7,7 +7,7 @@ import fs from 'fs';
 import path from 'path';
 import { htmlToRich, richToHtml } from './rich';
 import { applyChrome, applyRules } from './builder';
-import { SITE_URL, SITE_LANGS, OWN_LANGS, RTL_LANGS, DEFAULT_LANG, POSTS_BASE, POSTS_DIR, POSTS_INDEX } from './site';
+import { WHATSAPP_NUMBER, SITE_URL, SITE_LANGS, OWN_LANGS, RTL_LANGS, DEFAULT_LANG, POSTS_BASE, POSTS_DIR, POSTS_INDEX } from './site';
 import { notFoundPage } from './notfound';
 import { buildHtmlPage, buildPost, buildSimplePage, emptyExtra, injectPostCards, setHead, sitemapXml, type SiteExtra } from './pages';
 
@@ -262,12 +262,16 @@ function withMoreLangs(xml: string): string {
 // The header's "Contact Us" button (phone icon) is "Apply now" and opens the online application
 const APPLY_NOW: Record<string, string> = { en: 'Apply now', ar: 'قدّم الآن', ru: 'Подать заявку', de: 'Jetzt beantragen', es: 'Solicitar ahora', fr: 'Faire une demande', tr: 'Hemen başvur', zh: '立即申请' };
 function withApplyButton(html: string, lang: string) {
-  // every red "Contact Us" button with the phone icon (desktop header and phone menu): same look, new text and address
+  // every red "Contact Us" button with the phone icon (desktop header and phone menu) becomes two:
+  // a round phone button (calls the office) and an "Apply now" button (online application)
   return html.replace(/<a ([^>]*bg-primary[^>]*)href="\/[a-z]{2}\/contact(?:s|-us)(?:#order)?"([^>]*)>([\s\S]*?)<\/a>/g, (m, a1, a2, inner) => {
     if (!inner.includes('M1.885.511')) return m;
     const label = APPLY_NOW[lang] || APPLY_NOW.en;
-    const nin = /<span class="relative">[^<]*<\/span>$/.test(inner) ? inner.replace(/<span class="relative">[^<]*<\/span>$/, '<span class="relative">' + label + '</span>') : inner.replace(/(<\/svg>)[^<]*$/, '$1' + label);
-    return '<a ' + a1 + 'href="/portal/apply"' + a2 + '>' + nin + '</a>';
+    const svg = (inner.match(/<svg[\s\S]*?<\/svg>/) || [''])[0].replace(/ class="[^"]*"/, '');
+    const noIcon = inner.replace(/<svg[\s\S]*?<\/svg>/, '');
+    const nin = /<span class="relative">[^<]*<\/span>$/.test(noIcon) ? noIcon.replace(/<span class="relative">[^<]*<\/span>$/, '<span class="relative">' + label + '</span>') : noIcon.replace(/[^<>]*$/, label);
+    const phone = `<a href="tel:+${WHATSAPP_NUMBER}" aria-label="Call us" title="Call us" class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-primary/30 bg-white text-primary transition-colors hover:bg-primary hover:text-white">${svg}</a>`;
+    return '<span class="inline-flex items-center gap-2">' + phone + '<a ' + a1 + 'href="/portal/apply"' + a2 + '>' + nin + '</a></span>';
   });
 }
 
