@@ -14,6 +14,7 @@ import { syncAutoPosts } from '@/lib/vs/autopost';
 import { chromeParts, hideEl, isHidden, joinPage, pageImages, replaceImage, rootPaths, sectionLabel, showEl, splitPage, textSection, type Rule } from '@/lib/vs/builder';
 import { richToHtml } from '@/lib/vs/rich';
 import { englishPaths, englishExists, readEnglish, stripLang } from '@/lib/vs/files';
+import { OWN_LANGS } from '@/lib/vs/site';
 
 /** The HTML the builder works on: a copied page, or a website page (changed or original) */
 async function currentHtml(p: string): Promise<{ html: string; custom: boolean } | null> {
@@ -76,6 +77,19 @@ export async function GET(req: Request, ctx: { params: Promise<{ action: string 
   const { action } = await ctx.params;
   const url = new URL(req.url);
   switch (action) {
+    case 'lang-stats': {
+      // every language of the website: the website's own translated pages, or texts translated by the engine
+      const content = await getVs('vs.content');
+      const keys = Array.from(siteTexts().keys());
+      const stats = LANG_LIST.map((l) => {
+        if (OWN_LANGS.includes(l)) return { locale: l, own: true, done: keys.length, total: keys.length };
+        const ed = content[l] || {};
+        let done = 0;
+        for (const k of keys) if (translationOf(k, l, ed)) done++;
+        return { locale: l, own: false, done, total: keys.length };
+      });
+      return json(200, { ok: true, stats });
+    }
     case 'engine': {
       const cfg: any = await translationConfig();
       return json(200, { ok: true, provider: cfg.provider, problem: await engineProblem(), langs: LANG_LIST });

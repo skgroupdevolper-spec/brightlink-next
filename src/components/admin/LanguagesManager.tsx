@@ -1,11 +1,17 @@
 'use client';
 import { useCallback, useEffect, useState } from 'react';
 import { Languages, RefreshCw, Save, Sparkles, Zap, CircleCheck } from 'lucide-react';
-import { LOCALES } from '@/lib/i18n/config';
 import { Btn, Card, PageTitle, Spinner, Toggle, api, toast } from './ui';
 import { cn } from '@/lib/utils';
 
-type Stat = { locale: string; name: string; native: string; flag: string; done: number; oldEngine: number; edited: number; outdated: number; total: number };
+type Stat = { locale: string; name: string; native: string; flag: string; done: number; oldEngine: number; edited: number; outdated: number; total: number; own?: boolean };
+
+// brightlink.ae: 8 languages have the website's own translated pages, 13 more are translated by the engine
+const BL_LANGS: Record<string, [string, string, string]> = {
+  ar: ['Arabic', 'العربية', '🇦🇪'], ru: ['Russian', 'Русский', '🇷🇺'], de: ['German', 'Deutsch', '🇩🇪'], es: ['Spanish', 'Español', '🇪🇸'], fr: ['French', 'Français', '🇫🇷'], tr: ['Turkish', 'Türkçe', '🇹🇷'], zh: ['Chinese', '中文', '🇨🇳'],
+  hi: ['Hindi', 'हिन्दी', '🇮🇳'], ur: ['Urdu', 'اردو', '🇵🇰'], fa: ['Persian', 'فارسی', '🇮🇷'], it: ['Italian', 'Italiano', '🇮🇹'], pt: ['Portuguese', 'Português', '🇵🇹'], nl: ['Dutch', 'Nederlands', '🇳🇱'], pl: ['Polish', 'Polski', '🇵🇱'],
+  id: ['Indonesian', 'Bahasa Indonesia', '🇮🇩'], ja: ['Japanese', '日本語', '🇯🇵'], ko: ['Korean', '한국어', '🇰🇷'], bn: ['Bengali', 'বাংলা', '🇧🇩'], uk: ['Ukrainian', 'Українська', '🇺🇦'], kk: ['Kazakh', 'Қазақша', '🇰🇿'],
+};
 
 export default function LanguagesManager({ isAdmin }: { isAdmin: boolean }) {
   const [cfg, setCfg] = useState<any>(null);
@@ -17,16 +23,14 @@ export default function LanguagesManager({ isAdmin }: { isAdmin: boolean }) {
   const [paused, setPaused] = useState('');
 
   const load = useCallback(async () => {
-    const d = await api<{ stats: Stat[]; queue: any; paused: string }>('/api/admin/translations');
-    setStats(d.stats);
-    setQueue(d.queue);
-    setPaused(d.paused || '');
+    const d = await api<{ stats: { locale: string; own: boolean; done: number; total: number }[] }>('/api/admin/vs-content/lang-stats');
+    setStats(d.stats.map((x) => { const n = BL_LANGS[x.locale] || [x.locale, x.locale, '🌐']; return { locale: x.locale, name: n[0], native: n[1], flag: n[2], done: x.done, total: x.total, own: x.own, oldEngine: 0, edited: 0, outdated: 0 }; }));
   }, []);
 
   useEffect(() => {
     if (isAdmin) api<{ value: any }>('/api/admin/settings/translation').then((d) => setCfg(d.value)).catch((e) => toast(e.message, 'error'));
     load();
-    const t = setInterval(load, 5000);
+    const t = setInterval(load, 20000);
     return () => clearInterval(t);
   }, [load, isAdmin]);
 
@@ -43,17 +47,28 @@ export default function LanguagesManager({ isAdmin }: { isAdmin: boolean }) {
     }
   }
 
+  // every engine-translated language in turn, a part of the website's texts per call, until nothing is missing
   async function translateAll(force: boolean) {
-    if (force && !confirm('Re-translate EVERYTHING in all languages? Manual edits will be replaced.')) return;
-    setBusy(force ? 'force' : 'all');
+    void force;
+    setBusy('all');
     try {
-      await api('/api/admin/translations', 'POST', { action: 'all', force });
-      toast('Translation started — it runs in the background');
-      load();
+      const todo = stats.filter((x) => !x.own).map((x) => x.locale);
+      for (const lang of todo) {
+        for (let i = 0; i < 400; i++) {
+          setQueue({ running: true, current: (BL_LANGS[lang] || [lang])[0], pending: todo.length - todo.indexOf(lang) - 1 });
+          const r = await api<{ ok: boolean; remaining?: number; error?: string }>('/api/admin/vs-content/translate', 'POST', { kind: 'missing', lang });
+          if (!r.ok) throw new Error(r.error || 'Translation failed');
+          if (!r.remaining) break;
+          if (i % 3 === 2) load();
+        }
+      }
+      toast('All languages are translated ✔');
     } catch (e: any) {
       toast(e.message, 'error');
     } finally {
+      setQueue(null);
       setBusy('');
+      load();
     }
   }
 
@@ -77,17 +92,13 @@ export default function LanguagesManager({ isAdmin }: { isAdmin: boolean }) {
     <div className="space-y-6">
       <PageTitle
         title="Languages & translation"
-        subtitle="Your website is available in 10 languages. Everything you write in English (pages, blog posts, FAQs, services, menu, footer) is translated automatically."
+        subtitle="Your website is in 21 languages: 8 with the website\u2019s own translated pages (English, Arabic, Russian, German, Spanish, French, Turkish, Chinese) and 13 more translated automatically by the engine below. Texts you change in English are translated too."
         actions={
           <>
             <Btn variant="outline" onClick={() => translateAll(false)} loading={busy === 'all'}>
               <Zap className="h-4 w-4" /> Translate missing now
             </Btn>
-            {isAdmin && (
-              <Btn variant="ghost" onClick={() => translateAll(true)} loading={busy === 'force'}>
-                <RefreshCw className="h-4 w-4" /> Re-translate everything
-              </Btn>
-            )}
+
           </>
         }
       />
@@ -123,7 +134,7 @@ export default function LanguagesManager({ isAdmin }: { isAdmin: boolean }) {
                 </div>
                 <p className="mt-2 flex items-center gap-1 text-xs text-gray-500">
                   {pct === 100 && <CircleCheck className="h-3.5 w-3.5 text-emerald-500" />}
-                  {s.done}/{s.total} items · {pct}%{s.edited ? ` · ${s.edited} edited by hand` : ''}
+                  {s.own ? 'Website\u2019s own translated pages' : `${s.done}/${s.total} texts · ${pct}%`}{s.edited ? ` · ${s.edited} edited by hand` : ''}
                   {s.oldEngine ? <span className="text-amber-600"> · {s.oldEngine} from old engine</span> : ''}
                   {s.outdated ? <span className="text-amber-600"> · {s.outdated} need update</span> : ''}
                 </p>
@@ -207,26 +218,17 @@ export default function LanguagesManager({ isAdmin }: { isAdmin: boolean }) {
               <div>
                 <label className="admin-label">Languages shown on the website</label>
                 <div className="grid grid-cols-2 gap-2">
-                  {LOCALES.map((l) => {
-                    const on = cfg.enabled.includes(l.code);
-                    return (
-                      <button
-                        key={l.code}
-                        type="button"
-                        disabled={l.code === 'en'}
-                        onClick={() => setCfg({ ...cfg, enabled: on ? cfg.enabled.filter((x: string) => x !== l.code) : [...cfg.enabled, l.code] })}
-                        className={cn('flex items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm ring-1 transition', on ? 'bg-gold/10 ring-gold font-bold' : 'ring-gray-200 text-gray-500')}
-                      >
-                        <span className="text-lg">{l.flag}</span>
-                        {l.name}
-                        <span className="ml-auto text-xs">{on ? '✓' : ''}</span>
-                      </button>
-                    );
-                  })}
+                  {[['en', ['English', 'English', '🇬🇧']] as const, ...Object.entries(BL_LANGS)].map(([code, n]) => (
+                    <div key={code} className="flex items-center gap-2 rounded-xl bg-gold/10 px-3 py-2.5 text-left text-sm font-bold ring-1 ring-gold">
+                      <span className="text-lg">{n[2]}</span>
+                      {n[0]}
+                      <span className="ml-auto text-xs">✓</span>
+                    </div>
+                  ))}
                 </div>
                 <p className="mt-3 text-xs text-gray-400">
                   <Languages className="mr-1 inline h-3.5 w-3.5" />
-                  Website addresses: English at <code>/</code>, others like <code>/ar</code>, <code>/ru/about-us</code>. Google sees every language (hreflang + sitemap).
+                  Website addresses: <code>/en</code>, <code>/ar</code>, <code>/hi/about-us</code>… Google sees every language (hreflang + sitemap).
                 </p>
               </div>
             </div>
