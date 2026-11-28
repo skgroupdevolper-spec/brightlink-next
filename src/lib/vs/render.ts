@@ -262,7 +262,13 @@ function withMoreLangs(xml: string): string {
 // The header's "Contact Us" button (phone icon) is "Apply now" and opens the online application
 const APPLY_NOW: Record<string, string> = { en: 'Apply now', ar: 'قدّم الآن', ru: 'Подать заявку', de: 'Jetzt beantragen', es: 'Solicitar ahora', fr: 'Faire une demande', tr: 'Hemen başvur', zh: '立即申请' };
 function withApplyButton(html: string, lang: string) {
-  return html.replace(/(<a [^>]*min-w-max[^>]*href=")\/[a-z]{2}\/contact-us#order("[^>]*>[\s\S]*?<span class="relative">)[^<]*(<\/span><\/a>)/g, (m, a, b, c) => a + '/portal/apply' + b + (APPLY_NOW[lang] || APPLY_NOW.en) + c);
+  // every red "Contact Us" button with the phone icon (desktop header and phone menu): same look, new text and address
+  return html.replace(/<a ([^>]*bg-primary[^>]*)href="\/[a-z]{2}\/contact(?:s|-us)(?:#order)?"([^>]*)>([\s\S]*?)<\/a>/g, (m, a1, a2, inner) => {
+    if (!inner.includes('M1.885.511')) return m;
+    const label = APPLY_NOW[lang] || APPLY_NOW.en;
+    const nin = /<span class="relative">[^<]*<\/span>$/.test(inner) ? inner.replace(/<span class="relative">[^<]*<\/span>$/, '<span class="relative">' + label + '</span>') : inner.replace(/(<\/svg>)[^<]*$/, '$1' + label);
+    return '<a ' + a1 + 'href="/portal/apply"' + a2 + '>' + nin + '</a>';
+  });
 }
 
 /** Resolves a request path exactly like the old server.js (language prefix, .html → clean URL, <path>.html / <path>/index.html, branded 404) */

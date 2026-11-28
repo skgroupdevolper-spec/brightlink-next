@@ -76,6 +76,7 @@ jobs:
           check /bl-site.js 200
           curl -s http://localhost:3000/en | grep -q 'id="chatBtn"'
           curl -s http://localhost:3000/en | grep -q 'href="/portal/apply"'
+          curl -s http://localhost:3000/en/_bl-ui | grep -q 'href="/portal/apply"'
           curl -s http://localhost:3000/ar | grep -q 'قدّم الآن'
           css=$(curl -s http://localhost:3000/en | grep -o '/bl/_next/static/[^"]*\.css' | head -1); check "$css" 200
       - name: Website form and admin
