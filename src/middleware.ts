@@ -65,8 +65,9 @@ export async function middleware(req: NextRequest) {
     return NextResponse.redirect(app + (raw === '/portal' ? '/' : '/login') + req.nextUrl.search, 307);
   }
   // the website's own client portal pages (signed-in check and login links: app/api/site-page)
-  if (!onPortal && ['/portal', '/portal-login', '/portal-reset'].includes(raw) && ['GET', 'HEAD'].includes(req.method)) {
-    return NextResponse.rewrite(new URL('/api/site-page/' + raw.slice(1) + req.nextUrl.search, req.url));
+  // (brightlink.ae has no website pages of its own for the client area: /portal is the client dashboard itself)
+  if (!onPortal && (raw === '/portal-login' || raw === '/portal-reset') && ['GET', 'HEAD'].includes(req.method)) {
+    return NextResponse.redirect(new URL((raw === '/portal-login' ? '/portal/login' : '/portal/forgot') + req.nextUrl.search, req.url), 307);
   }
   // Customers use the dashboard address (app.brightlink.ae): the client pages of the main address send them there.
   // Requests that arrive through the dashboard address are marked onPortal above, so this never loops.
