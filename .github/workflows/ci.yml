@@ -1,0 +1,83 @@
+name: Build & test
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['scripts/capture*.mjs', '.github/workflows/capture*.yml']
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATABASE_URL: file:./ci.db
+      JWT_SECRET: ci-secret-ci-secret-ci-secret-ci-secret-1234
+      NEXT_PUBLIC_SITE_URL: http://localhost:3000
+      ADMIN_EMAIL: admin@example.com
+      ADMIN_PASSWORD: CiPassword123
+      UPLOAD_DIR: uploads
+      CHATBOT_FAKE_AI: '1'
+      PORTAL_ON_MAIN: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install
+        run: npm install --no-audit --no-fund
+      - name: Type check (information)
+        run: npx prisma generate >/dev/null 2>&1; npx tsc --noEmit -p . 2>&1 | tee tsc.log | tail -60 || true
+      - name: Build
+        run: |
+          set -o pipefail
+          npm run build 2>&1 | tee build.log || {
+            msg=$(grep -v '^\s*$' build.log | tail -n 60 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}')
+            echo "::error title=Build failed::$msg"
+            exit 1
+          }
+      - name: Start the app
+        run: |
+          npm start > server.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3000/api/auth/me >/dev/null && break; sleep 2; done
+      - name: Pages, files and redirects
+        run: |
+          set -e
+          trap 'echo "::error title=Check failed::$BASH_COMMAND"; tail -40 server.log' ERR
+          check() { code=$(curl -s -o /dev/null -w "%{http_code}" "http://localhost:3000$1"); echo "$1 -> $code"; [ "$code" = "$2" ]; }
+          loc() { l=$(curl -s -o /dev/null -w "%{redirect_url}" "http://localhost:3000$1"); echo "$1 => $l"; [ "$l" = "http://localhost:3000$2" ]; }
+          check / 308; loc / /en
+          check /services 308; loc /services /en/services
+          check /en 200
+          check /en/services 200
+          check /en/uae-golden-visa 200
+          check /ar 200
+          check /ar/services 200
+          check /zh/contact-us 200
+          check /hi 200
+          check /hi/services 200
+          check /en/does-not-exist 404
+          check /Brightlinklogo.png 200
+          check /sitemap.xml 200
+          check /robots.txt 200
+          check /admin/login 200
+          curl -s http://localhost:3000/ar | grep -q 'dir="rtl"'
+          curl -s http://localhost:3000/hi | grep -q 'lang="hi"'
+          curl -s http://localhost:3000/hi | grep -q 'href="/hi/services"'
+          curl -s http://localhost:3000/en | grep -q 'hreflang="ar"'
+          curl -s http://localhost:3000/en | grep -q '/bl-site.js'
+          curl -s http://localhost:3000/en | grep -q '_next/static/chunks/.*\.js' && { echo "::error::the old page engine is still loaded"; exit 1; } || true
+          css=$(curl -s http://localhost:3000/en | grep -o '/bl/_next/static/[^"]*\.css' | head -1); check "$css" 200
+      - name: Website form and admin
+        run: |
+          set -e
+          trap 'echo "::error title=Check failed::$BASH_COMMAND"; tail -40 server.log' ERR
+          curl -sf -X POST http://localhost:3000/api/leads -H 'Content-Type: application/json' -d '{"name":"Test Client","contact":"+971 50 000 0000","service":"Business setup","message":"Email: test@example.com","consent":true,"company":"","pageUrl":"http://localhost:3000/en/contact-us","formId":"consultation-cta","locale":"en"}' | grep -q '"ok":true'
+          curl -sf -X POST http://localhost:3000/api/leads -H 'Content-Type: application/json' -d '{"name":"Robot","contact":"123456789","company":"spam"}' | grep -q '"ok":true'
+          curl -sf -c cookies.txt -X POST http://localhost:3000/api/auth/login -H 'Content-Type: application/json' -d '{"email":"admin@example.com","password":"CiPassword123","admin":true}' >/dev/null
+          for pth in /admin /admin/leads /admin/applications /admin/steps /admin/payments /admin/whatsapp /admin/site-pages /admin/site-texts /admin/site-posts /admin/site-styling /admin/site-layout /admin/settings /admin/chatbot /admin/autopublisher; do code=$(curl -s -o /dev/null -w "%{http_code}" -b cookies.txt http://localhost:3000$pth); echo "$pth -> $code"; [ "$code" = "200" ]; done
+          curl -sf -b cookies.txt http://localhost:3000/api/admin/leads-board | grep -q 'Test Client'
+          curl -sf -b cookies.txt http://localhost:3000/api/admin/leads-board | grep -q 'Robot' && { echo "::error::the spam form was saved"; exit 1; } || true
+      - name: Server log
+        if: always()
+        run: tail -60 server.log || true
