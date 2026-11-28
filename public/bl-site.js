@@ -55,6 +55,7 @@
 
   // ---- open / close
   var open = null; // { btn, el, close }
+  var finePointer = !!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches);
   function closeOpen() { if (open) { var o = open; open = null; o.close(); } }
   function toggleCtl(btn) {
     var id = btn.getAttribute('aria-controls');
@@ -382,12 +383,31 @@
     var ctl = b.getAttribute('aria-controls') || '';
     if (b.getAttribute('aria-haspopup') === 'listbox' && b.closest('[role="group"]')) { e.preventDefault(); langList(b); return; }
     if (/-a-\d+$/.test(ctl)) { e.preventDefault(); faq(b); return; }
-    if (ctl && (ctl === 'mobile-nav' || /^_R_[a-z0-9]+_$/i.test(ctl))) { e.preventDefault(); toggleCtl(b); return; }
+    if (ctl && (ctl === 'mobile-nav' || /^_R_[a-z0-9]+_$/i.test(ctl))) {
+      e.preventDefault();
+      // with a mouse the menu is already open from hovering: a click keeps it open
+      if (finePointer && ctl !== 'mobile-nav' && open && open.btn === b) return;
+      toggleCtl(b);
+      return;
+    }
     var al = (b.getAttribute('aria-label') || '').toLowerCase();
     if (b.getAttribute('role') === 'tab' && tabPress(b)) { e.preventDefault(); return; }
     if (!ctl && !b.getAttribute('aria-haspopup') && !b.closest('form') && b.type !== 'submit' && b.closest('section') && !b.closest('[role="dialog"]')) { sectionPress(b); return; }
     if (b.classList.contains('fixed') && /calculator|калькулятор|حاسب|rechner|calculadora|calculatrice|hesap|计算/.test(al)) { e.preventDefault(); dialog('calc', b); return; }
   });
+  // desktop menus open when the mouse is over them (as on the website) and close when it leaves
+  var hoverT = null;
+  if (finePointer) {
+    d.addEventListener('mouseover', function (e) {
+      var b = e.target.closest && e.target.closest('header button[aria-controls^="_R_"]');
+      var inOpen = open && open.btn.getAttribute('aria-controls') !== 'mobile-nav' && (open.el.contains(e.target) || open.btn.parentElement.contains(e.target));
+      if (inOpen) { clearTimeout(hoverT); hoverT = null; }
+      if (b && (!open || open.btn !== b)) { clearTimeout(hoverT); toggleCtl(b); return; }
+      if (!inOpen && open && open.btn.getAttribute('aria-controls') !== 'mobile-nav' && /^_R_/.test(open.btn.getAttribute('aria-controls') || '') && !hoverT) {
+        hoverT = setTimeout(function () { hoverT = null; if (open && /^_R_/.test(open.btn.getAttribute('aria-controls') || '')) closeOpen(); }, 250);
+      }
+    });
+  }
   d.addEventListener('submit', function (e) { var f = e.target; if (f && f.tagName === 'FORM' && !f.closest('[data-vs-own]')) submitForm(f, e); }, true);
   d.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeOpen(); });
   // the header's look when the page scrolls is kept by the website's CSS; menus close on page scroll like before
