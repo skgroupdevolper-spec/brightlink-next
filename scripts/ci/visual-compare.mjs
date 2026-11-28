@@ -82,7 +82,7 @@ for (const [view, vp] of Object.entries(VIEWS)) {
       for (const c of await f.locator('input[type=checkbox]').all()) await c.evaluate((x) => { if (!x.checked) (x.closest('label') || x).click(); });
       await page.waitForTimeout(300);
       await f.screenshot({ path: path.join(dir, `${name(p)}-form${i}-filled.png`) }).catch(() => {});
-      await f.locator('button[type="submit"]').click({ timeout: 3000 }).catch(() => {});
+      await f.locator('button[type="submit"]').evaluate((b) => b.click()).catch(() => {});
       await page.waitForTimeout(1500);
       const sec = page.locator('section').filter({ has: page.locator('form').nth(i) });
       await page.screenshot({ path: path.join(dir, `${name(p)}-form${i}-sent.png`) });
@@ -94,13 +94,13 @@ for (const [view, vp] of Object.entries(VIEWS)) {
   const page = await ctx.newPage();
   await page.goto(OURS + '/en/uae-golden-visa/family-visa', { waitUntil: 'networkidle' }); await settle(page);
   const tab = page.locator('section button').filter({ hasText: 'Children' }).first();
-  if (await tab.count()) { await tab.click(); await page.waitForTimeout(800); await tab.screenshot({ path: path.join(dir, 'tab-before.png') }).catch(() => {}); await page.locator('section').first().screenshot({ path: path.join(dir, 'tab-children.png') }).catch(() => {}); }
+  if (await tab.count()) { await tab.evaluate((b) => b.click()); await page.waitForTimeout(1200); await tab.screenshot({ path: path.join(dir, 'tab-before.png') }).catch(() => {}); await page.locator('section').first().screenshot({ path: path.join(dir, 'tab-children.png') }).catch(() => {}); }
   await ctx.close();
   const m = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const mp = await m.newPage();
   await mp.goto(OURS + '/en', { waitUntil: 'networkidle' });
-  await mp.locator('button[aria-controls="mobile-nav"]').click(); await mp.waitForTimeout(800);
-  await mp.locator('#mobile-nav button').first().click(); await mp.waitForTimeout(800);
+  await mp.locator('button[aria-controls="mobile-nav"]').evaluate((b) => b.click()); await mp.waitForTimeout(1500);
+  await mp.locator('#mobile-nav button').first().evaluate((b) => b.click()).catch(() => {}); await mp.waitForTimeout(800);
   await mp.screenshot({ path: path.join(dir, 'mobile-services.png') });
   await m.close();
 }
