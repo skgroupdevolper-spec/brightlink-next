@@ -1,5 +1,7 @@
 User-Agent: *
 Allow: /
 Disallow: /api/
+Disallow: /admin
+Disallow: /portal
 
 Sitemap: https://brightlink.ae/sitemap.xml

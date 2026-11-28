@@ -241,6 +241,23 @@ export type RenderSources = {
   visual?: () => Promise<Record<string, PageVisual>>;
 };
 
+/** The sitemap also lists every page in the 13 translated languages (each /en/... page as /<lang>/...) */
+function withMoreLangs(xml: string): string {
+  const more = SITE_LANGS.filter((l) => !OWN_LANGS.includes(l));
+  if (!more.length) return xml;
+  const extra: string[] = [];
+  const out = xml.replace(/<url>[\s\S]*?<\/url>/g, (u) => {
+    const loc = (u.match(/<loc>([^<]*)<\/loc>/) || [])[1] || '';
+    const m = loc.match(/^(https?:\/\/[^/]+)\/en(\/.*)?$/);
+    if (!m) return u;
+    const links = more.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${m[1]}/${l}${m[2] || ''}" />`).join('\n');
+    const nu = u.replace('</url>', links + '\n</url>');
+    for (const l of more) extra.push(nu.replace(/<loc>[^<]*<\/loc>/, `<loc>${m[1]}/${l}${m[2] || ''}</loc>`));
+    return nu;
+  });
+  return out.replace('</urlset>', extra.join('\n') + '\n</urlset>');
+}
+
 /** Resolves a request path exactly like the old server.js (language prefix, .html → clean URL, <path>.html / <path>/index.html, branded 404) */
 export async function renderPage(pathname: string, search: string, src: RenderSources): Promise<PageResult> {
   let p = pathname;
@@ -273,9 +290,10 @@ export async function renderPage(pathname: string, search: string, src: RenderSo
   // old links of news posts (/blog-post?slug=...) open the post
   if (changed && ex.meta[p]?.hidden) return notFound(reqLang);
   const govs = await src.guides();
-  if (p === '/sitemap.xml' && (changed || Object.values(govs).some((g) => g.published === false))) {
-    const xml = sitemapXml(fs.readFileSync(path.join(SITE_ROOT, 'sitemap.xml'), 'utf8'), ex, Object.keys(govs).filter((k) => govs[k].published === false));
-    return { kind: 'html', status: 200, body: xml, mime: 'application/xml' };
+  if (p === '/sitemap.xml') {
+    let xml = fs.readFileSync(path.join(SITE_ROOT, 'sitemap.xml'), 'utf8');
+    if (changed || Object.values(govs).some((g) => g.published === false)) xml = sitemapXml(xml, ex, Object.keys(govs).filter((k) => govs[k].published === false));
+    return { kind: 'html', status: 200, body: withMoreLangs(xml), mime: 'application/xml' };
   }
   // a page or post made in the admin
   let html: string | null = null;
