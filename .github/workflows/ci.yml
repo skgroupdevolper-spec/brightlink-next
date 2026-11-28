@@ -61,6 +61,10 @@ jobs:
           check /sitemap.xml 200
           check /robots.txt 200
           check /admin/login 200
+          loc /en/golden-visa /en/uae-golden-visa
+          loc /hi/contacts /hi/contact-us
+          curl -s http://localhost:3000/en/_bl-ui/p/uae-golden-visa/family-visa | grep -q 'data-ui="sec:'
+          curl -s http://localhost:3000/en/_bl-ui | grep -q 'data-ui="mob:0"'
           curl -s http://localhost:3000/ar | grep -q 'dir="rtl"'
           curl -s http://localhost:3000/hi | grep -q 'lang="hi"'
           curl -s http://localhost:3000/hi | grep -q 'href="/hi/services"'

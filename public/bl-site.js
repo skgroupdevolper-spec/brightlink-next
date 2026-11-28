@@ -115,6 +115,49 @@
     });
   }
 
+  // ---- page sections: a tab or choice shows the section as the website shows it after that press
+  var pagePromise = null, pageParts = {};
+  function pageUi() {
+    if (!pagePromise) pagePromise = fetch('/' + lang + '/_bl-ui/p' + (rest === '/' ? '' : rest.replace(/\/+$/, '')), { credentials: 'same-origin' })
+      .then(function (r) { return r.ok ? r.text() : ''; })
+      .then(function (t) { new DOMParser().parseFromString(t, 'text/html').querySelectorAll('template[data-ui]').forEach(function (tp) { pageParts[tp.getAttribute('data-ui')] = tp.innerHTML; }); })
+      .catch(function () {});
+    return pagePromise;
+  }
+  function norm(x) { return (x || '').split(/\s+/).join(' ').trim().slice(0, 60); }
+  function sectionPress(b) {
+    var sec = b.closest('section');
+    if (!sec) return false;
+    var si = [].indexOf.call(d.querySelectorAll('section'), sec);
+    var key = 'sec:' + si + ':' + norm(b.innerText || b.getAttribute('aria-label'));
+    pageUi().then(function () {
+      var h = pageParts[key];
+      if (!h) return;
+      var n = el(h);
+      var y = window.scrollY;
+      sec.replaceWith(n);
+      n.querySelectorAll('[class*="opacity-0"]').forEach(function (e) { if (isReveal(e)) reveal(e); });
+      window.scrollTo(0, y);
+    });
+    return true;
+  }
+
+  // ---- phone menu: Services, Business Setup and Golden Visa open their own list; "Back" returns
+  function mobilePress(b) {
+    var nav = b.closest('#mobile-nav');
+    if (!nav || !open) return false;
+    var i = [].indexOf.call(nav.querySelectorAll('button'), b);
+    var sub = nav.getAttribute('data-bl-sub');
+    var h = sub ? (i === 0 ? parts['ctl:mobile-nav'] : null) : parts['mob:' + i];
+    if (!h) return false;
+    var n = el(h);
+    if (!sub) n.setAttribute('data-bl-sub', String(i));
+    nav.replaceWith(n);
+    open.el = n;
+    open.close = (function (btn) { return function () { n.remove(); btn.setAttribute('aria-expanded', 'false'); }; })(open.btn);
+    return true;
+  }
+
   // ---- FAQ (one answer open at a time, like the website)
   var ICON_ON = ['rotate-45', 'bg-primary', 'text-white'], ICON_OFF = ['bg-ink/5', 'text-ink'];
   var CARD_ON = ['border-primary/30', 'shadow-lg', 'shadow-primary/5'], CARD_OFF = ['border-line-soft/60'];
@@ -256,11 +299,13 @@
       closeOpen();
     }
     if (!b) return;
+    if (b.closest('#mobile-nav') && !b.getAttribute('aria-controls')) { if (mobilePress(b)) e.preventDefault(); return; }
     var ctl = b.getAttribute('aria-controls') || '';
     if (b.getAttribute('aria-haspopup') === 'listbox' && b.closest('[role="group"]')) { e.preventDefault(); langList(b); return; }
     if (/-a-\d+$/.test(ctl)) { e.preventDefault(); faq(b); return; }
     if (ctl && (ctl === 'mobile-nav' || /^_R_[a-z0-9]+_$/i.test(ctl))) { e.preventDefault(); toggleCtl(b); return; }
     var al = (b.getAttribute('aria-label') || '').toLowerCase();
+    if (!ctl && !b.getAttribute('aria-haspopup') && !b.closest('form') && b.type !== 'submit' && b.closest('section') && !b.closest('[role="dialog"]')) { sectionPress(b); return; }
     if (b.classList.contains('fixed') && /calculator|калькулятор|حاسب|rechner|calculadora|calculatrice|hesap|计算/.test(al)) { e.preventDefault(); dialog('calc', b); return; }
   });
   d.addEventListener('submit', function (e) { var f = e.target; if (f && f.tagName === 'FORM' && !f.closest('[data-vs-own]')) submitForm(f, e); }, true);

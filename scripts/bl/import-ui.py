@@ -6,12 +6,16 @@ and, when there, the capture-forms folder (forms.json). The page holds <template
 visitor opens a menu or popup, so they look exactly like the website's own. Added languages get the English page,
 translated by the server like every other page.
 
-Usage: python3 -I scripts/bl/import-ui.py <capture-ui> <capture> <site/public> [<capture-forms>]
+Usage: python3 -I scripts/bl/import-ui.py <capture-ui> <capture> <site/public> [<capture-forms>] [<sections folder>] [<capture-mobile>]
+(sections folder: <lang>.json from the capture-sections-<lang> branches; each page's parts go to /<lang>/_bl-ui/p/<page>)
 """
 import html as H, json, os, re, sys, urllib.parse
 
 ui_dir, cap_dir, out = sys.argv[1], sys.argv[2], sys.argv[3]
 forms_dir = sys.argv[4] if len(sys.argv) > 4 else ''
+sec_dir = sys.argv[5] if len(sys.argv) > 5 else ''
+mob_dir = sys.argv[6] if len(sys.argv) > 6 else ''
+norm = lambda t: ' '.join((t or '').split())[:60]
 LANGS = ['en', 'ar', 'ru', 'de', 'es', 'fr', 'tr', 'zh']
 # texts the script needs (form messages, cookie notice, language list)
 NS = ['leadForm', 'consultationBanner', 'consultationCta', 'cookieBanner', 'localeSwitch', 'contact', 'feedbackPopup', 'faq', 'calculatorLauncher']
@@ -93,6 +97,23 @@ for lang in LANGS:
                 parts.setdefault(f'form:{key}:{fr["form"]}:{st}', h)
         if fr.get('picker'):
             parts.setdefault('picker', fr['picker'])
+    if mob_dir and os.path.exists(os.path.join(mob_dir, 'mobile.json')):
+        for r in json.load(open(os.path.join(mob_dir, 'mobile.json'), encoding='utf-8')):
+            if r.get('lang') == lang and r.get('step') == 'sub' and r.get('html'):
+                parts['mob:' + str(r['button'])] = r['html']
+    # page sections after a tab or choice is pressed: one small page per website page
+    if sec_dir and os.path.exists(os.path.join(sec_dir, lang + '.json')):
+        per = {}
+        for r in json.load(open(os.path.join(sec_dir, lang + '.json'), encoding='utf-8')):
+            if 'html' not in r:
+                continue
+            key = re.sub(r'^/' + lang, '', r['page']) or ''
+            per.setdefault(key, {}).setdefault(f'sec:{r["section"]}:{norm(r["text"])}', r['html'])
+        for key, ps in per.items():
+            b2 = ''.join(f'<template data-ui="{H.escape(k)}">{clean(v)}</template>' for k, v in sorted(ps.items()))
+            dst = os.path.join(out, lang, '_bl-ui', 'p' + key, 'index.html')
+            os.makedirs(os.path.dirname(dst), exist_ok=True)
+            open(dst, 'w', encoding='utf-8').write(f'<!DOCTYPE html><html lang="{lang}"><head><meta charset="utf-8"><meta name="robots" content="noindex"><title>ui</title></head><body>{b2}</body></html>')
     msg = messages(lang)
     texts = ''.join(f'<i data-k="{H.escape(k)}">{H.escape(v)}</i>' for ns in NS if ns in msg for k, v in flat(msg[ns], ns + '.'))
     body = ''.join(f'<template data-ui="{H.escape(k)}">{clean(v)}</template>' for k, v in sorted(parts.items()))

@@ -26,6 +26,15 @@ const nextConfig = {
   async headers() {
     return [{ source: '/:path*', has: [{ type: 'host', value: '(staging\\..*|.*\\.1wp\\.site)' }], headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] }];
   },
+  // brightlink.ae's own short links, as on the website (308 to the page)
+  async redirects() {
+    const L = ':lang(en|ar|ru|de|es|fr|tr|zh|hi|ur|fa|it|pt|nl|pl|id|ja|ko|bn|uk|kk)';
+    return [
+      { source: `/${L}/golden-visa`, destination: '/:lang/uae-golden-visa', permanent: true },
+      { source: `/${L}/dubai-golden-visa`, destination: '/:lang/uae-golden-visa', permanent: true },
+      { source: `/${L}/contacts`, destination: '/:lang/contact-us', permanent: true },
+    ];
+  },
   // Let's Encrypt SSL check files (free https certificate on xCloud / VPS)
   async rewrites() {
     return { beforeFiles: [{ source: '/.well-known/acme-challenge/:token', destination: '/api/acme-challenge/:token' }] };
