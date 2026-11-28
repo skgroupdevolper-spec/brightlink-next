@@ -18,7 +18,7 @@ mob_dir = sys.argv[6] if len(sys.argv) > 6 else ''
 norm = lambda t: ' '.join((t or '').split())[:60]
 LANGS = ['en', 'ar', 'ru', 'de', 'es', 'fr', 'tr', 'zh']
 # texts the script needs (form messages, cookie notice, language list)
-NS = ['leadForm', 'consultationBanner', 'consultationCta', 'cookieBanner', 'localeSwitch', 'contact', 'feedbackPopup', 'faq', 'calculatorLauncher']
+NS = ['leadForm', 'consultationBanner', 'consultationCta', 'cookieBanner', 'localeSwitch', 'contact', 'feedbackPopup', 'faq', 'calculatorLauncher', 'guidance']
 
 def unimg(m):
     q = urllib.parse.parse_qs(urllib.parse.urlparse(m.group(0).replace('&amp;', '&')).query)
@@ -70,6 +70,14 @@ def flat(o, pre=''):
         elif isinstance(v, str):
             yield key, v
 
+def form_sig(h):
+    m = re.search(r'<form([^>]*)>([\s\S]*?)</form>', h)
+    if not m:
+        return ''
+    c = re.search(r'class="([^"]*)"', m.group(1))
+    n = len(re.findall(r'<input(?![^>]*type="hidden")', m.group(2))) + len(re.findall(r'<(?:select|textarea)\b', m.group(2)))
+    return H.unescape(c.group(1) if c else '') + '|' + str(n)
+
 ui = json.load(open(os.path.join(ui_dir, 'ui.json'), encoding='utf-8'))
 forms = json.load(open(os.path.join(forms_dir, 'forms.json'), encoding='utf-8')) if forms_dir and os.path.exists(os.path.join(forms_dir, 'forms.json')) else []
 for lang in LANGS:
@@ -88,15 +96,16 @@ for lang in LANGS:
                 parts.setdefault('calc', p['html'])
             elif p['how'] == 'dialog' and 'calculator' not in p['html'][:300] and x['view'] == 'desktop' and 'fb-title' in p['html'][:400]:
                 parts.setdefault('feedback', p['html'])
+    # forms: how each kind of form looks with missing fields, sending, sent and failed (the whole section)
     for fr in forms:
         if fr.get('lang') != lang or 'states' not in fr:
             continue
-        key = re.sub(r'^/' + lang, '', fr['page']) or '/'
+        sig = form_sig(fr['states'].get('start', ''))
+        if not sig:
+            continue
         for st, h in fr['states'].items():
-            if h:
-                parts.setdefault(f'form:{key}:{fr["form"]}:{st}', h)
-        if fr.get('picker'):
-            parts.setdefault('picker', fr['picker'])
+            if h and st in ('missing', 'sending', 'sent', 'failed') and h != fr['states'].get('start'):
+                parts.setdefault(f'form:{sig}:{st}', h)
     if mob_dir and os.path.exists(os.path.join(mob_dir, 'mobile.json')):
         for r in json.load(open(os.path.join(mob_dir, 'mobile.json'), encoding='utf-8')):
             if r.get('lang') == lang and r.get('step') == 'sub' and r.get('html'):

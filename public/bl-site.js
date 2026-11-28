@@ -216,80 +216,137 @@
     });
   }
 
-  // ---- forms: sent to our /api/leads, showing the website's own messages
-  function formKind(f) {
-    if (f.querySelector('input[name="email"]') && f.querySelector('input[name="phone"]')) return 'lead';
-    if (f.querySelector('input[name="phone"]') && f.querySelector('input[name="company"]')) return 'about';
+  // ---- forms: sent to our /api/leads; missing fields, "sending", "sent" and "failed" look as on the website
+  function sig(f) { return (f.getAttribute('class') || '') + '|' + f.querySelectorAll('input:not([type="hidden"]),select,textarea').length; }
+  function fields(f) { return [].slice.call(f.querySelectorAll('input:not([type="hidden"]),select,textarea')); }
+  function tpl(f, st) { var h = parts['form:' + sig(f) + ':' + st]; if (!h) return null; var n = el(h); return n ? { sec: n, form: n.tagName === 'FORM' ? n : n.querySelector('form') } : null; }
+  function kindOf(f) {
+    var dial = [].some.call(f.querySelectorAll('select'), function (s) { return s.options.length && /^\+\d/.test((s.options[0].textContent || '').trim().split(/\s+/).pop()); });
+    if (dial || f.querySelector('select option[value="01"]')) return 'guidance';
+    if (f.querySelector('input[type="email"]') && f.querySelector('select[name="service"]')) return 'cta';
     return 'banner';
   }
-  function fieldVal(f, sel) { var i = f.querySelector(sel); return i ? (i.value || '').trim() : ''; }
-  function setErr(f, input, msg) {
-    if (!input) return;
-    var wrap = input.closest('div') || input.parentElement;
-    var p = wrap.querySelector('[data-bl-err]');
-    if (!msg) { if (p) p.remove(); input.removeAttribute('aria-invalid'); return; }
-    if (!p) { p = d.createElement('p'); p.setAttribute('data-bl-err', ''); p.setAttribute('role', 'alert'); p.className = 'mt-1 text-12 font-bold text-primary'; wrap.appendChild(p); }
-    p.textContent = msg; input.setAttribute('aria-invalid', 'true');
+  var RULES = {
+    guidance: { id: 'home-personal-guidance', ns: 'guidance.validation.', phone: 6, emailRequired: true, err: 'mt-1 text-13 text-red-300' },
+    cta: { id: 'consultation-cta', ns: 'consultationCta.form.', phone: 7, emailRequired: false, service: true, err: 'mt-1 px-1 text-12 text-red-600' },
+    banner: { id: 'about-page-banner', ns: 'consultationBanner.validation.', phone: 7, emailRequired: false, err: 'mt-1.5 text-[13px] text-red-300' }
+  };
+  function pick(f) {
+    var fs = fields(f);
+    var by = function (fn) { return fs.filter(fn)[0] || null; };
+    var dial = by(function (x) { return x.tagName === 'SELECT' && x.options.length && /^\+\d/.test((x.value || '')); });
+    return {
+      name: by(function (x) { return x.name === 'name' || x.getAttribute('autocomplete') === 'name'; }) || by(function (x) { return x.tagName === 'INPUT' && (x.type === 'text' || !x.getAttribute('type')) && x.name !== 'company'; }),
+      phone: by(function (x) { return x.type === 'tel' || x.name === 'phone'; }),
+      email: by(function (x) { return x.type === 'email' || x.name === 'email'; }),
+      dial: dial,
+      service: by(function (x) { return x.tagName === 'SELECT' && x !== dial; }),
+      details: by(function (x) { return x.tagName === 'TEXTAREA'; }),
+      agree: by(function (x) { return x.type === 'checkbox' && !/offer|news|marketing/i.test((x.closest('label') || {}).textContent || ''); }),
+      honey: by(function (x) { return x.name === 'company' || x.name === 'website'; })
+    };
+  }
+  // where the website puts the message of a field: learned from its "missing fields" look, else under the field
+  function errSpot(f, field, t, rule) {
+    if (t && t.form) {
+      var tf = fields(t.form)[fields(f).indexOf(field)];
+      if (tf) {
+        var all = [].slice.call(t.form.querySelectorAll('p'));
+        var mine = all.filter(function (p) { return /text-red/.test(p.className) && (tf.compareDocumentPosition(p) & 4); })[0];
+        var nextField = fields(t.form)[fields(f).indexOf(field) + 1];
+        if (mine && (!nextField || (mine.compareDocumentPosition(nextField) & 4))) {
+          var up = 0, a = tf;
+          while (a && a.parentElement !== mine.parentElement) { a = a.parentElement; up++; }
+          if (a) { var b = field; for (var k = 0; k < up && b.parentElement; k++) b = b.parentElement; return { after: b, cls: mine.className, id: mine.id }; }
+        }
+      }
+    }
+    var w = field.type === 'checkbox' ? (field.closest('label') || field) : (field.parentElement && field.parentElement.parentElement && field.parentElement.parentElement !== f ? field.parentElement.parentElement : field.parentElement);
+    return { inside: w, cls: rule.err };
+  }
+  function showErr(f, field, msg, t, rule) {
+    field.setAttribute('aria-invalid', 'true');
+    var s = errSpot(f, field, t, rule), p = d.createElement('p');
+    p.className = s.cls; p.setAttribute('data-bl-err', ''); p.textContent = msg;
+    if (s.id) { p.id = s.id; field.setAttribute('aria-describedby', s.id); }
+    if (s.after) s.after.insertAdjacentElement('afterend', p); else if (field.type === 'checkbox') s.inside.insertAdjacentElement('afterend', p); else s.inside.appendChild(p);
+  }
+  function clearErr(f) {
+    f.querySelectorAll('[data-bl-err]').forEach(function (p) { p.remove(); });
+    fields(f).forEach(function (x) { if (x.getAttribute('aria-invalid') === 'true') x.setAttribute('aria-invalid', 'false'); });
+  }
+  function personal(n, name) {
+    var first = (name.split(/\s+/)[0] || name);
+    var w = d.createTreeWalker(n, NodeFilter.SHOW_TEXT), x;
+    while ((x = w.nextNode())) x.nodeValue = x.nodeValue.replace(/\bTest Client\b/g, name).replace(/\bTest\b/g, first);
   }
   function submitForm(f, e) {
     e.preventDefault();
     if (f.getAttribute('data-bl-busy')) return;
-    var kind = formKind(f);
-    var inputs = f.querySelectorAll('input:not([type="hidden"]):not([type="checkbox"]), textarea');
-    var nameI = f.querySelector('input[name="name"]') || inputs[0];
-    var phoneI = f.querySelector('input[name="phone"]') || inputs[1];
-    var emailI = f.querySelector('input[name="email"]');
-    var svc = f.querySelector('input[name="service"], select[name="service"]');
-    var agree = f.querySelector('input[type="checkbox"]:not([name^="consent-"])');
-    var honey = fieldVal(f, 'input[name="company"]') || fieldVal(f, 'input[name="website"]'); // hidden field: only robots fill it
-    var name = nameI ? nameI.value.trim() : '', phone = phoneI ? phoneI.value.trim() : '', email = emailI ? emailI.value.trim() : '';
-    var bad = false;
     ui().then(function () {
-      var V = kind === 'lead' ? 'leadForm.validation.' : 'consultationBanner.validation.';
-      setErr(f, nameI, name.length < 2 ? (bad = true, t(V + 'name', 'Please enter your name')) : '');
-      setErr(f, phoneI, phone.replace(/\D/g, '').length < 7 ? (bad = true, t(kind === 'lead' ? V + 'contact' : V + 'phone', 'Please enter a valid phone number.')) : '');
-      if (emailI) setErr(f, emailI, email && !/^\S+@\S+\.\S+$/.test(email) ? (bad = true, t('leadForm.validation.invalidContact', 'Invalid phone or email')) : '');
-      if (agree) setErr(f, agree, !agree.checked ? (bad = true, t(kind === 'lead' ? 'leadForm.validation.consent' : 'consultationBanner.validation.agree', 'Please accept to continue.')) : '');
-      if (bad) return;
-      if (honey && kind !== 'lead') { done(f, kind, true); return; }
+      var kind = kindOf(f), rule = RULES[kind], x = pick(f), V = rule.ns;
+      var name = x.name ? x.name.value.trim() : '', phone = x.phone ? x.phone.value.trim() : '', email = x.email ? x.email.value.trim() : '';
+      var miss = tpl(f, 'missing');
+      clearErr(f);
+      var bad = [];
+      if (x.name && name.length < 2) bad.push([x.name, t(V + (kind === 'cta' ? 'nameError' : 'name'), 'Please enter your name')]);
+      if (x.email && ((rule.emailRequired || email) && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) bad.push([x.email, t(V + (kind === 'cta' ? 'emailError' : 'email'), 'Please enter a valid email address.')]);
+      if (x.phone && phone.replace(/\D/g, '').length < rule.phone) bad.push([x.phone, t(V + (kind === 'cta' ? 'phoneError' : 'phone'), 'Please enter a valid phone number.')]);
+      if (rule.service && x.service && !x.service.value) bad.push([x.service, t(V + 'serviceError', 'Please choose a service')]);
+      if (kind !== 'cta' && x.agree && !x.agree.checked) bad.push([x.agree, t(V + 'agree', 'Please accept to continue.')]);
+      bad.forEach(function (b) { showErr(f, b[0], b[1], miss, rule); });
+      if (bad.length) { bad[0][0].focus && bad[0][0].focus(); return; }
+      var honey = x.honey ? x.honey.value.trim() : '';
+      var sec = f.closest('section') || f.parentElement;
+      var sent = function () {
+        var s = tpl(f, 'sent');
+        if (s && s.sec) { personal(s.sec, name); sec.replaceWith(s.sec); s.sec.querySelectorAll('[class*="opacity-0"]').forEach(function (e) { if (isReveal(e)) reveal(e); }); return; }
+        var m = d.createElement('p'); m.setAttribute('role', 'status'); m.className = 'mt-3 text-center text-14 font-bold'; m.textContent = t('leadForm.success.title', 'Thank you!'); f.appendChild(m); f.reset();
+      };
+      if (honey && kind !== 'cta') { sent(); return; }
       var btn = f.querySelector('button[type="submit"]') || f.querySelector('button:not([type="button"])');
       var label = btn ? btn.innerHTML : '';
+      var sending = tpl(f, 'sending'), sb = sending && sending.form && (sending.form.querySelector('button[type="submit"]') || sending.form.querySelector('button:not([type="button"])'));
       f.setAttribute('data-bl-busy', '1');
-      if (btn) { btn.disabled = true; btn.textContent = t(kind === 'lead' ? 'leadForm.sending' : 'consultationBanner.form.sending', 'Sending...'); }
-      var formId = kind === 'lead' ? 'consultation-cta' : 'about-page-banner';
+      if (btn) { btn.disabled = true; if (sb && sb.innerHTML !== label) btn.innerHTML = sb.innerHTML; }
+      var svc = x.service && x.service.value ? (x.service.options[x.service.selectedIndex] || {}).text : undefined;
+      var details = x.details && x.details.value.trim();
+      var contact = (x.dial ? x.dial.value + ' ' : '') + phone;
       fetch('/api/leads', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: name, contact: phone, service: svc ? svc.value || undefined : undefined, message: email ? 'Email: ' + email : undefined, consent: true, company: honey, pageUrl: location.href, formId: formId, locale: lang })
-      }).then(function (r) { return r.ok ? r.json().catch(function () { return {}; }) : Promise.reject(r.status); })
-        .then(function () { done(f, kind, true); }, function () { done(f, kind, false); if (btn) { btn.disabled = false; btn.innerHTML = label; } })
-        .then(function () { f.removeAttribute('data-bl-busy'); });
+        body: JSON.stringify({ name: name, contact: contact, service: svc, message: email ? 'Email: ' + email + (details ? '\nDetails: ' + details : '') : (details || undefined), consent: true, company: honey, pageUrl: location.href, formId: rule.id, locale: lang })
+      }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || j.ok === false) throw 0; }); })
+        .then(sent, function () {
+          f.removeAttribute('data-bl-busy');
+          if (btn) { btn.disabled = false; btn.innerHTML = label; }
+          var fl = tpl(f, 'failed'), al = fl && fl.form && (fl.form.querySelector('[role="alert"]') || [].slice.call(fl.form.querySelectorAll('p')).filter(function (p) { return /text-red/.test(p.className); }).pop());
+          var p = d.createElement('p'); p.setAttribute('data-bl-err', ''); p.setAttribute('role', 'alert');
+          p.className = al ? al.className : 'mt-3 text-center text-14 text-red-600';
+          p.textContent = al ? al.textContent : t('leadForm.errors.submission', 'Submission failed. Please reach out via WhatsApp.');
+          if (btn) (btn.closest('div') && btn.closest('div') !== f ? btn.closest('div') : btn).insertAdjacentElement('afterend', p); else f.appendChild(p);
+        });
     });
   }
-  function done(f, kind, ok) {
-    var key = Object.keys(parts).filter(function (k) { return k.indexOf('form:') === 0 && /:(sent|failed)$/.test(k); });
-    // the website's own "sent" / "failed" look, when it was captured
-    var pg = rest || '/';
-    var want = key.filter(function (k) { return k.endsWith(ok ? ':sent' : ':failed') && (k.indexOf('form:' + pg + ':') === 0); })[0] || key.filter(function (k) { return k.endsWith(ok ? ':sent' : ':failed'); })[0];
-    var wrap = f.parentElement && f.parentElement.parentElement || f.parentElement;
-    if (want && kind === 'lead' && ok) { var n = el(parts[want]); if (n) { wrap.replaceWith(n); watch(n); bindAgain(n); return; } }
-    var msgBox = f.querySelector('[data-bl-msg]');
-    if (!msgBox) { msgBox = d.createElement('div'); msgBox.setAttribute('data-bl-msg', ''); msgBox.setAttribute('role', 'status'); f.appendChild(msgBox); }
-    if (ok) {
-      var title = kind === 'lead' ? t('leadForm.success.title', 'Thank you for reaching out!') : t('consultationBanner.success.title', 'Thank you');
-      var text = kind === 'lead' ? t('leadForm.success.message', '') : t('consultationBanner.success.message', 'Your request has been received.');
-      msgBox.className = 'mt-4 rounded-2xl border border-primary/20 bg-primary/5 p-4 text-14';
-      msgBox.innerHTML = '';
-      var b = d.createElement('p'); b.className = 'font-display text-16 font-bold text-ink'; b.textContent = title;
-      var p = d.createElement('p'); p.className = 'mt-1 text-muted'; p.textContent = text;
-      msgBox.appendChild(b); msgBox.appendChild(p);
-      f.reset && f.reset();
-      var btn = f.querySelector('button[type="submit"]'); if (btn) btn.disabled = true;
-    } else {
-      msgBox.className = 'mt-4 rounded-2xl border border-primary/30 bg-primary/5 p-4 text-14 font-bold text-primary';
-      msgBox.textContent = kind === 'lead' ? t('leadForm.errors.submission', 'Submission failed. Please reach out via WhatsApp.') : t('consultationBanner.form.error', 'Something went wrong. Please try again or contact us on WhatsApp.');
-    }
-  }
-  function bindAgain(root) { root.querySelectorAll && root.querySelectorAll('form').forEach(function (f) { f.setAttribute('novalidate', ''); }); }
+  // a form whose button waits for the consent box (as on the website)
+  d.addEventListener('change', function (e) {
+    var c = e.target;
+    if (!c || c.type !== 'checkbox') return;
+    var f = c.closest('form');
+    if (!f) return;
+    // the website's own ticked look of the box (learned from its "sending" look, where the box is ticked)
+    var lab = c.closest('label'), box = lab && lab.querySelector('span[aria-hidden="true"]');
+    if (box) ui().then(function () {
+      var tt = tpl(f, 'sending'), tc = tt && tt.form && fields(tt.form)[fields(f).indexOf(c)];
+      var tbox = tc && tc.closest('label') && tc.closest('label').querySelector('span[aria-hidden="true"]');
+      if (!tbox) return;
+      if (!box.hasAttribute('data-bl-off')) { box.setAttribute('data-bl-off', box.className); var sv = box.querySelector('svg'); if (sv) sv.setAttribute('data-bl-off', sv.getAttribute('class') || ''); }
+      box.className = c.checked ? tbox.className : box.getAttribute('data-bl-off');
+      var s1 = box.querySelector('svg'), s2 = tbox.querySelector('svg');
+      if (s1 && s2) s1.setAttribute('class', c.checked ? (s2.getAttribute('class') || '') : s1.getAttribute('data-bl-off'));
+    });
+    var b = f.querySelector('button[type="submit"]');
+    if (b && (b.hasAttribute('data-bl-wait') || (b.disabled && !f.getAttribute('data-bl-busy')))) { b.setAttribute('data-bl-wait', ''); b.disabled = !c.checked; }
+  });
 
   // ---- one listener for the whole page
   d.addEventListener('click', function (e) {
