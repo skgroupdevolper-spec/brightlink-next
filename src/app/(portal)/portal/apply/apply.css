@@ -1,6 +1,6 @@
 /* Online application styles for the client portal (copied from the website styles). */
 .papply { --navy: #1b1d1d; --navy-soft: #4a4a4a; }
-.papply .btn-red { background: linear-gradient(135deg, #ee9598, #e31e25); color: #9a0e22; border: 0; }
+.papply .btn-red { background: linear-gradient(135deg, #e31e25, #b40208); color: #fff; border: 0; }
 .papply .btn-glass { background: #fff; border: 1px solid #ebd1d2; }
 .papply .glass { background: #fff; border: 1px solid #e9cccd; border-radius: 20px; }
 .wstep{ animation: wzin 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -11,7 +11,7 @@ html[dir='rtl'] .wstep{ animation-name: wzin-rtl; }
 .apply-steps li{ display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px 8px 8px; border-radius: 999px; background: #fff; border: 1px solid #e6c5c6; font: 600 13.5px var(--body); color: var(--navy-soft); }
 .apply-steps li span{ width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #efdadb; color: var(--gold-deep); font-weight: 700; font-size: 13px; }
 .apply-steps li.on{ color: var(--navy); border-color: var(--gold); box-shadow: inset 0 0 0 1px var(--gold); }
-.apply-steps li.on span{ background: linear-gradient(135deg, var(--gold-light), var(--gold)); color: var(--navy); }
+.apply-steps li.on span{ background: linear-gradient(135deg, #e31e25, #b40208); color: var(--navy); }
 .apply-steps li.done span{ background: var(--navy); color: var(--gold-light); }
 .apply-body{ display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 20px; align-items: start; }
 @media (max-width: 980px){.apply-body{ grid-template-columns: minmax(0, 1fr); }}
@@ -87,7 +87,7 @@ html[dir='rtl'] .wstep{ animation-name: wzin-rtl; }
 .aw-tx small{ display: block; margin-top: 3px; font-size: 13px; color: var(--navy-soft); }
 .aw-ok{ position: absolute; top: 10px; inset-inline-end: 10px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--navy); color: var(--gold-light); opacity: 0; transform: scale(0.6); transition: opacity 0.2s, transform 0.2s; }
 .aw-card[aria-pressed='true']{ border-color: var(--gold); box-shadow: inset 0 0 0 1.5px var(--gold), 0 18px 36px -26px rgba(160, 120, 10, 0.7); background: #faf8f8; }
-.aw-card[aria-pressed='true'] .aw-ic{ background: linear-gradient(135deg, var(--gold-light), var(--gold)); color: var(--navy); }
+.aw-card[aria-pressed='true'] .aw-ic{ background: linear-gradient(135deg, #e31e25, #b40208); color: var(--navy); }
 .aw-card[aria-pressed='true'] .aw-ok, .elig-opts .opt[aria-pressed='true'] .aw-ok{ opacity: 1; transform: none; }
 .apply-nav{ position: sticky; bottom: 0; background: #fff; margin-inline: calc(-1 * clamp(20px, 3.4vw, 44px)); padding: 16px clamp(20px, 3.4vw, 44px); border-radius: 0 0 34px 34px; z-index: 2; }
 @media (max-width: 980px){.apply-nav{ bottom: 70px; }}
