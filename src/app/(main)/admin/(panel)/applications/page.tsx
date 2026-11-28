@@ -76,7 +76,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
     const s = u.toString();
     return `/admin/applications${s ? `?${s}` : ''}`;
   };
-  const chip = (on: boolean) => `rounded-xl px-3 py-1.5 text-xs font-bold ring-1 transition ${on ? 'bg-gradient-to-b from-[#e8c766] to-[#c9a032] text-[#1a1406] ring-transparent' : 'bg-white text-gray-700 ring-gray-200 hover:ring-[#c9a032]'}`;
+  const chip = (on: boolean) => `rounded-xl px-3 py-1.5 text-xs font-bold ring-1 transition ${on ? 'bg-gradient-to-b from-[#e8c766] to-[#c9a032] text-[#ffffff] ring-transparent' : 'bg-white text-gray-700 ring-gray-200 hover:ring-[#c9a032]'}`;
 
   return (
     <div className="space-y-5">
@@ -91,7 +91,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
           <input name="q" defaultValue={sp.q || ''} placeholder="Search ref, name, phone" className="admin-input w-56" />
           <button className="rounded-xl bg-white px-4 py-2 text-sm font-bold ring-1 ring-gray-200">Search</button>
           <a href="/api/admin/export?type=applications" className="rounded-xl bg-white px-4 py-2 text-sm font-bold ring-1 ring-gray-200">Export CSV</a>
-          <Link href="/admin/applications/new" className="rounded-xl bg-gradient-to-b from-[#e8c766] to-[#c9a032] px-4 py-2 text-sm font-bold text-[#1a1406]">New application</Link>
+          <Link href="/admin/applications/new" className="rounded-xl bg-gradient-to-b from-[#e8c766] to-[#c9a032] px-4 py-2 text-sm font-bold text-[#ffffff]">New application</Link>
         </form>
       </div>
 
@@ -154,7 +154,7 @@ export default async function ApplicationsPage({ searchParams }: { searchParams:
                         )}
                       </p>
                       <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-gray-100">
-                        <span className="block h-full rounded-full bg-gradient-to-r from-[#e8c766] to-[#b8862f]" style={{ width: `${pct}%` }} />
+                        <span className="block h-full rounded-full bg-gradient-to-r from-[#e8c766] to-[#b40208]" style={{ width: `${pct}%` }} />
                       </span>
                     </td>
                     <td className="hidden px-3 py-4 lg:table-cell">

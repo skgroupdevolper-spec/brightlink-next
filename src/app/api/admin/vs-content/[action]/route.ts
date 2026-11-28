@@ -612,6 +612,17 @@ export async function POST(req: Request, ctx: { params: Promise<{ action: string
           const n = await ensureStrings(strings, lang, force);
           return json(200, { ok: true, translated: n });
         }
+        if (b.kind === 'page-texts') {
+          // every text of a website page (English file + changes) into this language
+          const p = String(b.path || '');
+          const [htmlOv, content] = await Promise.all([getVs('vs.html'), getVs('vs.content')]);
+          const h = htmlOv[p] || readBuilt(p);
+          if (!h) return json(404, { ok: false, error: 'Page not found' });
+          const ed = content[lang] || {};
+          const strings = pageTexts(h).filter((t) => force || !translationOf(t, lang, ed));
+          const n = strings.length ? await ensureStrings(strings, lang, !!force) : 0;
+          return json(200, { ok: true, translated: n });
+        }
         if (b.kind === 'chrome') {
           // new texts of the header, menu and footer
           const c = await getVs('vs.chrome');

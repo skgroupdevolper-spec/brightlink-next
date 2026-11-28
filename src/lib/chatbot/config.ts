@@ -44,7 +44,7 @@ export const DEFAULT_CHAT: ChatConfig = {
   role: 'UAE visa helper',
   avatar: '',
   greetings: GREETINGS,
-  color: '#0a5c36',
+  color: '#e31e25',
   position: 'end',
   whatsapp: '',
   handover: { apply: true, quote: true, unknown: true, human: true, askContact: true },

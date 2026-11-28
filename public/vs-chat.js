@@ -34,7 +34,7 @@
   };
   var t = T[LANG] || T.en;
   var STORE = 'vsa-ai-chat-v1';
-  var color = CFG.color || '#0a5c36';
+  var color = CFG.color || '#e31e25';
 
   /* ---------- styles (scoped to the chat panel) ---------- */
   var css =

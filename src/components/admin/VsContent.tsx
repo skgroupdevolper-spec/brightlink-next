@@ -7,6 +7,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  FileText,
+  Home,
+  Pencil,
   Bold,
   Copy,
   ExternalLink,
@@ -715,6 +718,27 @@ function PostEditor({ kind, slug, cats, engine, onClose }: { kind: 'post' | 'gui
 
 /* ================================================================ PAGES */
 type BuiltRow = { path: string; title: string; hidden: boolean; deleted?: boolean; seo: boolean; html: boolean; styled: boolean };
+type LangStat = { locale: string; own: boolean; done: number; total: number };
+const LANG_FLAG: Record<string, string> = { en: 'GB', ar: 'AE', ru: 'RU', de: 'DE', es: 'ES', fr: 'FR', tr: 'TR', zh: 'CN', hi: 'IN', ur: 'PK', fa: 'IR', it: 'IT', pt: 'PT', nl: 'NL', pl: 'PL', id: 'ID', ja: 'JP', ko: 'KR', bn: 'BD', uk: 'UA', kk: 'KZ' };
+/** a page's address in one language (every language has its own: /en/…, /ar/…) */
+const langUrl = (lang: string, p: string) => '/' + lang + (p === '/' ? '' : p);
+/** the languages of a page as small chips (like goldenvisauae.ai): open the page in that language; the dot shows translation */
+function LangChips({ path, stats }: { path: string; stats: LangStat[] }) {
+  return (
+    <div className="hidden max-w-[520px] flex-wrap justify-end gap-1 lg:flex">
+      {[{ locale: 'en', own: true, done: 1, total: 1 }, ...stats].map((s) => {
+        const ok = s.own || (s.total > 0 && s.done >= s.total);
+        return (
+          <a key={s.locale} href={langUrl(s.locale, path)} target="_blank" rel="noopener noreferrer" title={s.own ? 'Website\u2019s own page' : `${s.done}/${s.total} texts translated`} className="inline-flex items-center gap-1 rounded-md bg-gray-100 px-1.5 py-0.5 text-[10px] font-bold text-gray-700 hover:bg-[#fdeeee]">
+            <span className="text-[8px] text-gray-400">{LANG_FLAG[s.locale] || ''}</span>
+            {s.locale.toUpperCase()}
+            {s.locale !== 'en' && <span className={cn('h-1.5 w-1.5 rounded-full', ok ? 'bg-emerald-500' : 'bg-amber-400')} />}
+          </a>
+        );
+      })}
+    </div>
+  );
+}
 type CustomRow = { slug: string; path: string; title: string; mode: 'simple' | 'html'; published: boolean; langs: number };
 
 export function PagesAdmin() {
@@ -724,7 +748,31 @@ export function PagesAdmin() {
   const [open, setOpen] = useState<string | null>(null);
   const [create, setCreate] = useState(false);
   const { engine, reload } = useEngine();
-  const load = useCallback(() => api(`${C}/pages`).then(setD), []);
+  const [langs, setLangs] = useState<LangStat[]>([]);
+  const [busyPage, setBusyPage] = useState('');
+  const load = useCallback(() => {
+    api(`${C}/lang-stats`).then((r) => setLangs(r.stats || [])).catch(() => {});
+    return api(`${C}/pages`).then(setD);
+  }, []);
+  // one page into every engine-translated language (the 8 own languages have their own pages)
+  async function translatePage(p: string) {
+    setBusyPage(p);
+    try {
+      const todo = langs.filter((x) => !x.own).map((x) => x.locale);
+      let n = 0;
+      for (const lang of todo) {
+        const r = await api(`${C}/translate`, 'POST', { kind: 'page-texts', path: p, lang });
+        if (!r.ok) throw new Error(r.error || 'Translation failed');
+        n += r.translated || 0;
+      }
+      toast(n ? `Translated: ${n} texts in ${todo.length} languages` : 'This page is already translated in every language');
+      load();
+    } catch (e: any) {
+      toast(e.message, 'error');
+    } finally {
+      setBusyPage('');
+    }
+  }
   useEffect(() => {
     load();
   }, [load]);
@@ -744,7 +792,7 @@ export function PagesAdmin() {
   const ql = q.toLowerCase();
   const built = (d?.built || []).filter((p) => (tab === 'deleted' ? p.deleted : !p.deleted) && (!q || (p.path + ' ' + p.title).toLowerCase().includes(ql)));
   async function setDeleted(p: BuiltRow, deleted: boolean) {
-    if (deleted && !(await confirmDialog(`Delete the page ${p.path}? It leaves the website (all 10 languages) and the sitemap. You can restore it from "Deleted".`))) return;
+    if (deleted && !(await confirmDialog(`Delete the page ${p.path}? It leaves the website (all 21 languages) and the sitemap. You can restore it from "Deleted".`))) return;
     await api(`${C}/page-meta`, 'POST', { path: p.path, deleted });
     toast(deleted ? 'Page deleted (can be restored)' : 'Page restored: back on the website');
     load();
@@ -781,16 +829,20 @@ export function PagesAdmin() {
           ) : (
           <div className="max-h-[70vh] divide-y divide-gray-100 overflow-auto">
             {built.map((p) => (
-              <div key={p.path} className="flex items-center gap-3 px-4 py-2.5">
+              <div key={p.path} className="flex items-center gap-3 px-4 py-3 transition hover:bg-[#fffafa]">
+                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#fdeeee] text-[#c4161c]">
+                  {p.path === '/' ? <Home className="h-4 w-4" /> : <FileText className="h-4 w-4" />}
+                </span>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-semibold">{p.title}</p>
-                  <p className="truncate font-mono text-[11px] text-gray-400">{p.path}</p>
+                  <p className="truncate text-sm font-bold">{p.title}</p>
+                  <p className="truncate text-[11px] text-gray-400">{p.path} · 21 languages</p>
                 </div>
+                <LangChips path={p.path} stats={langs} />
                 {p.hidden && !p.deleted && <span className="rounded-full bg-gray-200 px-2 py-0.5 text-[10px] font-bold text-gray-600">hidden</span>}
                 {p.seo && <span className="rounded-full bg-sky-100 px-2 py-0.5 text-[10px] font-bold text-sky-800">title changed</span>}
                 {p.html && <span className="rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-bold text-amber-800">HTML changed</span>}
                 {p.styled && <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[10px] font-bold text-violet-800">styled</span>}
-                <a href={p.path} target="_blank" rel="noopener noreferrer" className="p-1 text-gray-400 hover:text-gray-700">
+                <a href={langUrl('en', p.path)} target="_blank" rel="noopener noreferrer" className="p-1 text-gray-400 hover:text-gray-700">
                   <ExternalLink className="h-4 w-4" />
                 </a>
                 {p.deleted ? (
@@ -799,8 +851,11 @@ export function PagesAdmin() {
                   </Btn>
                 ) : (
                   <>
-                    <Btn size="sm" variant="outline" onClick={() => setOpen(p.path)}>
-                      Edit
+                    <Btn size="sm" variant="outline" title="Translate this page into every language" loading={busyPage === p.path} onClick={() => translatePage(p.path)}>
+                      <Languages className="h-3.5 w-3.5" />
+                    </Btn>
+                    <Btn size="sm" onClick={() => setOpen(p.path)}>
+                      <Pencil className="h-3.5 w-3.5" /> Edit
                     </Btn>
                     {p.path !== '/' && (
                       <Btn size="sm" variant="danger" title="Delete" onClick={() => setDeleted(p, true)}>

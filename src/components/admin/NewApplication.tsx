@@ -31,7 +31,7 @@ export default function NewApplication({ services, lead }: { services: string[];
     <div className="space-y-5">
       <div>
         <p className="text-[0.7rem] font-extrabold uppercase tracking-[0.18em] text-gray-400">New application</p>
-        <h1 className="font-display text-3xl font-semibold text-gray-900">Open a <span className="text-[#b8862f]">client file.</span></h1>
+        <h1 className="font-display text-3xl font-semibold text-gray-900">Open a <span className="text-[#b40208]">client file.</span></h1>
         {lead && <p className="mt-1 text-sm text-gray-500">From the enquiry of {lead.name}. The enquiry moves to “Converted” and links to this file.</p>}
       </div>
       <Card className="max-w-3xl p-0">
@@ -47,7 +47,7 @@ export default function NewApplication({ services, lead }: { services: string[];
           {F({ label: 'Preferred language', children: <input className="admin-input" value={f.language} onChange={up('language')} /> })}
           {F({ label: 'Private notes', full: true, children: <textarea className="admin-input min-h-[80px]" value={f.notes} onChange={up('notes')} /> })}
           <label className="flex items-center gap-2 text-sm text-gray-700 md:col-span-2">
-            <input type="checkbox" className="h-4 w-4 accent-[#b8862f]" checked={f.notify} onChange={(e) => setF({ ...f, notify: e.target.checked })} /> Send the client the welcome message with their file link (WhatsApp and email)
+            <input type="checkbox" className="h-4 w-4 accent-[#b40208]" checked={f.notify} onChange={(e) => setF({ ...f, notify: e.target.checked })} /> Send the client the welcome message with their file link (WhatsApp and email)
           </label>
           <div className="md:col-span-2">
             <Btn loading={busy} onClick={create}>Create application</Btn>

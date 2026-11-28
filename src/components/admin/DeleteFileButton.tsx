@@ -30,11 +30,11 @@ export function BulkCheck({ id, all, form }: { id?: string; all?: boolean; form?
       <input
         type="checkbox"
         aria-label="Select all files"
-        className="h-4 w-4 accent-[#b8862f]"
+        className="h-4 w-4 accent-[#b40208]"
         onChange={(e) => document.querySelectorAll<HTMLInputElement>(`#${form} input[name="sel"]`).forEach((x) => (x.checked = e.target.checked))}
       />
     );
-  return <input type="checkbox" name="sel" value={id} aria-label="Select file" className="h-4 w-4 accent-[#b8862f]" />;
+  return <input type="checkbox" name="sel" value={id} aria-label="Select file" className="h-4 w-4 accent-[#b40208]" />;
 }
 
 /** Deletes the ticked files (asks first). */

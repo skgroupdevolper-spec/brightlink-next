@@ -418,7 +418,7 @@ main .box table tbody tr:nth-child(even) { background: #fafbfd; }
    ===================================================================== */
 .hx-stars { position: absolute; inset: 0; pointer-events: none; z-index: 0; opacity: 0; animation: stars-on 1.6s ease 1.2s forwards; }
 .hx-stars i {
-  position: absolute; border-radius: 50%; background: #fff3cf;
+  position: absolute; border-radius: 50%; background: #fff0f0;
   box-shadow: 0 0 6px 1px color-mix(in oklab, var(--brand-gold-light) 80%, transparent), 0 0 14px 3px color-mix(in oklab, var(--brand-gold) 35%, transparent);
   opacity: .15; animation: star-twinkle 4.2s ease-in-out infinite;
 }

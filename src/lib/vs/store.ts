@@ -64,20 +64,20 @@ export const DEFAULT_STYLING: Styling = { css: '', pages: {} };
 /** Admin → Page styling: website colour variables, Google fonts, CSS for all pages and per page */
 export type StylingStore = Styling & { vars?: Record<string, string>; googleFonts?: string[] };
 export const STYLE_VARS: { key: string; label: string; def: string; kind: 'color' | 'text' }[] = [
-  { key: '--green', label: 'Main green', def: '#0a5c36', kind: 'color' },
-  { key: '--green-2', label: 'Green (hover)', def: '#0e7a47', kind: 'color' },
-  { key: '--green-deep', label: 'Deep green', def: '#063f24', kind: 'color' },
-  { key: '--green-ink', label: 'Headings / dark green', def: '#032115', kind: 'color' },
-  { key: '--gold', label: 'Gold', def: '#c19a3d', kind: 'color' },
-  { key: '--gold-2', label: 'Gold (light)', def: '#dcb95f', kind: 'color' },
-  { key: '--sand', label: 'Sand background', def: '#f7f2e7', kind: 'color' },
-  { key: '--sand-2', label: 'Sand (darker)', def: '#efe6d2', kind: 'color' },
-  { key: '--ink', label: 'Text', def: '#152219', kind: 'color' },
-  { key: '--muted', label: 'Soft text', def: '#5a6b60', kind: 'color' },
-  { key: '--line', label: 'Lines / borders', def: '#e3ddcb', kind: 'color' },
-  { key: '--radius', label: 'Corner roundness', def: '18px', kind: 'text' },
-  { key: '--font-body', label: 'Body font', def: "'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif", kind: 'text' },
-  { key: '--font-display', label: 'Heading font', def: "'Marcellus',Georgia,'Times New Roman',serif", kind: 'text' },
+  // brightlink.ae's own colour variables (from its stylesheet)
+  { key: '--color-primary', label: 'Main red', def: '#e31e25', kind: 'color' },
+  { key: '--color-primary-hover', label: 'Red (hover)', def: '#b40208', kind: 'color' },
+  { key: '--color-primary-active', label: 'Deep red (pressed)', def: '#9a0e22', kind: 'color' },
+  { key: '--color-accent', label: 'Accent', def: '#b40208', kind: 'color' },
+  { key: '--color-ink', label: 'Text / headings', def: '#1b1d1d', kind: 'color' },
+  { key: '--color-ink-deep', label: 'Dark sections', def: '#1b1d1d', kind: 'color' },
+  { key: '--color-muted', label: 'Soft text', def: '#6b6b6b', kind: 'color' },
+  { key: '--color-surface-soft', label: 'Light grey background', def: '#f4f4f4', kind: 'color' },
+  { key: '--color-canvas', label: 'Page background', def: '#ffffff', kind: 'color' },
+  { key: '--color-line', label: 'Lines / borders', def: '#eeeeee', kind: 'color' },
+  { key: '--color-line-soft', label: 'Soft borders', def: '#d4d4d4', kind: 'color' },
+  { key: '--font-body', label: 'Body font', def: '"Actay", "Space Grotesk", system-ui, sans-serif', kind: 'text' },
+  { key: '--font-display', label: 'Heading font', def: '"Actay Wide", "Actay", "Space Grotesk", system-ui, sans-serif', kind: 'text' },
 ];
 
 type Stores = {

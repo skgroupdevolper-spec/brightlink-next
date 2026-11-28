@@ -255,7 +255,7 @@ export default function ChatWidget({ cfg }: { cfg: ChatWidgetConfig }) {
           </button>
         </div>
       )}
-      <button type="button" onClick={() => (open ? setOpen(false) : openChat())} aria-expanded={open} aria-label={open ? t('Close') : `${t('Chat with')} ${cfg.botName}`} className="relative grid h-[60px] w-[60px] place-items-center rounded-full p-[3px] text-white shadow-[0_14px_34px_-10px_rgba(0,0,0,.55)] transition-transform hover:scale-105 active:scale-95" style={{ background: 'linear-gradient(140deg, #e9d5a6, #c8a255 55%, #8a6b2e)', animation: 'pop .35s cubic-bezier(.2,.8,.2,1) both' }}>
+      <button type="button" onClick={() => (open ? setOpen(false) : openChat())} aria-expanded={open} aria-label={open ? t('Close') : `${t('Chat with')} ${cfg.botName}`} className="relative grid h-[60px] w-[60px] place-items-center rounded-full p-[3px] text-white shadow-[0_14px_34px_-10px_rgba(0,0,0,.55)] transition-transform hover:scale-105 active:scale-95" style={{ background: 'linear-gradient(140deg, #e9d5a6, #e31e25 55%, #8a6b2e)', animation: 'pop .35s cubic-bezier(.2,.8,.2,1) both' }}>
         {open ? (
           <span className="grid h-full w-full place-items-center rounded-full" style={{ background: cfg.color }}>
             <X className="h-6 w-6" />

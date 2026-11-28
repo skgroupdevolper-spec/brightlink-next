@@ -85,7 +85,7 @@ export async function sendResetCode(_: State, f: FormData): Promise<State> {
     await sendMail({
       to: user.email,
       subject: 'Reset your password',
-      html: `<p>Hello ${escapeHtml(user.name)},</p><p>Click the button below to set a new password. This link is valid for 1 hour.</p><p><a href="${link}" style="display:inline-block;background:#c8a255;color:#0a1222;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">Reset password</a></p><p>If you did not request this, you can ignore this email.</p>`,
+      html: `<p>Hello ${escapeHtml(user.name)},</p><p>Click the button below to set a new password. This link is valid for 1 hour.</p><p><a href="${link}" style="display:inline-block;background:#e31e25;color:#0a1222;padding:12px 22px;border-radius:999px;text-decoration:none;font-weight:bold">Reset password</a></p><p>If you did not request this, you can ignore this email.</p>`,
     }).catch(() => null);
   }
   return { ok: d.codeSent };

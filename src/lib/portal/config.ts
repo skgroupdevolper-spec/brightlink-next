@@ -188,7 +188,7 @@ export const defaultPdf: PdfSettings = {
   receiptLabel: 'PAYMENT RECEIPT',
   showCompany: false,
   company: '',
-  accent: '#c19a3d',
+  accent: '#e31e25',
   quoteTitle: 'UAE visa quotation',
   receiptTitle: 'Payment receipt',
   intro: '',

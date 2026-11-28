@@ -102,7 +102,7 @@ export function FieldInput({ field, value, onChange }: { field: Field; value: an
             <input
               type="color"
               className="h-10 w-12 shrink-0 cursor-pointer rounded-lg border border-gray-200 bg-white p-1"
-              value={/^#[0-9a-f]{6}$/i.test(value || '') ? value : '#c8a255'}
+              value={/^#[0-9a-f]{6}$/i.test(value || '') ? value : '#e31e25'}
               onChange={(e) => onChange(e.target.value)}
             />
             <input className="admin-input font-mono" value={value ?? ''} placeholder="Default" onChange={(e) => onChange(e.target.value)} />
@@ -131,7 +131,7 @@ export function FieldInput({ field, value, onChange }: { field: Field; value: an
           </label>
           <input
             type="range"
-            className={cn('w-full accent-[#C8A255]', !has && 'opacity-40')}
+            className={cn('w-full accent-[#e31e25]', !has && 'opacity-40')}
             min={field.min ?? 0}
             max={field.max ?? 100}
             step={field.step ?? 1}

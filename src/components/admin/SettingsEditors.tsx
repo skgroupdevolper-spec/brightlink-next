@@ -350,7 +350,7 @@ export function SiteSettingsEditor() {
               </div>
               <Btn
                 variant="outline"
-                onClick={() => setValue({ ...value, colors: { gold: '#C8A255', goldLight: '#E9D5A6', ink: '#0A1222', sand: '#F7F2E9' } })}
+                onClick={() => setValue({ ...value, colors: { gold: '#e31e25', goldLight: '#E9D5A6', ink: '#0A1222', sand: '#F7F2E9' } })}
               >
                 Reset to default colours
               </Btn>

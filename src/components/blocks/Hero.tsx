@@ -85,7 +85,7 @@ function VisaCard({ title, subtitle }: { title?: string; subtitle?: string }) {
             </svg>
           </div>
           <div className="flex items-center gap-4">
-            <div className="h-10 w-14 rounded-md bg-gradient-to-br from-[#fff3cf] to-[#b8913f] ring-1 ring-black/10 grid grid-cols-3 gap-px p-1">
+            <div className="h-10 w-14 rounded-md bg-gradient-to-br from-[#fff0f0] to-[#b8913f] ring-1 ring-black/10 grid grid-cols-3 gap-px p-1">
               {Array.from({ length: 6 }).map((_, i) => (
                 <span key={i} className="rounded-[2px] bg-black/10" />
               ))}

@@ -55,7 +55,7 @@ const Field = ({ label, full, children, help }: { label: string; full?: boolean;
 );
 const Check = ({ checked, onChange, children }: { checked: boolean; onChange: (v: boolean) => void; children: React.ReactNode }) => (
   <label className="flex cursor-pointer items-center gap-2 text-sm text-gray-700">
-    <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="h-4 w-4 accent-[#b8862f]" />
+    <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="h-4 w-4 accent-[#b40208]" />
     {children}
   </label>
 );
@@ -124,7 +124,7 @@ function StatusPanel({ app, act }: { app: any; act: Act }) {
     <Card title="Status" actions={<Pill tone="gold">Step {curIdx + 1} of {steps.length}</Pill>} className="p-0">
       <div className="space-y-4 p-5">
         <span className="block h-2 overflow-hidden rounded-full bg-[#f1e9d6]">
-          <span className="block h-full rounded-full bg-gradient-to-r from-[#f2d27a] to-[#b8862f]" style={{ width: `${steps.length ? ((curIdx + 1) / steps.length) * 100 : 0}%` }} />
+          <span className="block h-full rounded-full bg-gradient-to-r from-[#f2d27a] to-[#b40208]" style={{ width: `${steps.length ? ((curIdx + 1) / steps.length) * 100 : 0}%` }} />
         </span>
         {curIdx === steps.length - 1 && (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#fdf8ea] px-4 py-3 text-sm ring-1 ring-[#f0e4c3]">
@@ -196,8 +196,8 @@ function StatusPanel({ app, act }: { app: any; act: Act }) {
                 <span
                   className={cn(
                     'relative z-[1] grid h-8 w-8 flex-none place-items-center rounded-full border-2 text-[13px] font-bold',
-                    st === 'done' && 'border-[#b8862f] bg-gradient-to-br from-[#f2d27a] to-[#b8862f] text-white',
-                    st === 'progress' && 'border-[#b8862f] bg-white text-[#8a6a14] shadow-[0_0_0_6px_rgba(242,210,122,0.35)]',
+                    st === 'done' && 'border-[#b40208] bg-gradient-to-br from-[#f2d27a] to-[#b40208] text-white',
+                    st === 'progress' && 'border-[#b40208] bg-white text-[#8a6a14] shadow-[0_0_0_6px_rgba(242,210,122,0.35)]',
                     (st === 'hold' || st === 'action') && 'border-amber-400 bg-amber-50 text-amber-700',
                     (st === 'pending' || st === 'na') && 'border-[#ecdcb2] bg-white text-gray-400',
                   )}
@@ -270,7 +270,7 @@ function DecisionPanel({ app, act }: { app: any; act: Act }) {
               {DECISIONS.map(([k, v]) => (
                 <label key={k} className="flex cursor-pointer flex-col items-center gap-1.5 text-sm font-semibold text-gray-700">
                   <input type="radio" name={`dec-${app.id}`} value={k} checked={result === k} onChange={() => setResult(k)} className="peer sr-only" />
-                  <span className="grid h-10 w-10 place-items-center rounded-full border-2 border-[#d9cba6] bg-white text-white peer-checked:border-[#b8862f] peer-checked:bg-gradient-to-br peer-checked:from-[#f2d27a] peer-checked:to-[#b8862f] peer-focus-visible:ring-2 peer-focus-visible:ring-[#f2d27a]">
+                  <span className="grid h-10 w-10 place-items-center rounded-full border-2 border-[#d9cba6] bg-white text-white peer-checked:border-[#b40208] peer-checked:bg-gradient-to-br peer-checked:from-[#f2d27a] peer-checked:to-[#b40208] peer-focus-visible:ring-2 peer-focus-visible:ring-[#f2d27a]">
                     {result === k ? '✓' : ''}
                   </span>
                   {v}
@@ -607,7 +607,7 @@ function DocumentsPanel({ app, act, reload }: { app: any; act: Act; reload: () =
             <span className="admin-label">Upload a document</span>
             <input className="admin-input" value={docName} onChange={(e) => setDocName(e.target.value)} placeholder="Name, e.g. Valuation certificate" />
             <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-dashed border-[#e3d4ad] bg-[#fdfaf2] px-3 py-3 text-sm text-gray-600">
-              <Upload className="h-4 w-4 flex-none text-[#b8862f]" />
+              <Upload className="h-4 w-4 flex-none text-[#b40208]" />
               <input ref={fileRef} type="file" multiple className="min-w-0 flex-1 text-xs" />
             </label>
             <Check checked={share} onChange={setShare}>Share with the client</Check>

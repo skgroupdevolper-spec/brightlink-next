@@ -56,7 +56,7 @@ const PAGES: Record<string, { eyebrow: string; title: string; subtitle: string; 
 /** One part of the client system on its own page (Abu Dhabi Golden Visa admin layout and workflow). */
 export function ClientSystemPage({ page }: { page: keyof typeof PAGES }) {
   const [wa, setWa] = useState<'setup' | 'auto' | 'test' | 'log'>('setup');
-  const tabBtn = (on: boolean) => cn('rounded-xl px-4 py-2 text-sm font-bold ring-1', on ? 'bg-gradient-to-b from-[#e8c766] to-[#c9a032] text-[#1a1406] ring-transparent' : 'bg-white text-gray-700 ring-gray-200');
+  const tabBtn = (on: boolean) => cn('rounded-xl px-4 py-2 text-sm font-bold ring-1', on ? 'bg-gradient-to-b from-[#e8c766] to-[#c9a032] text-[#ffffff] ring-transparent' : 'bg-white text-gray-700 ring-gray-200');
   if (page === 'steps') {
     return (
       <div className="space-y-6">
@@ -356,7 +356,7 @@ function WhatsAppTab({ part = 'all' }: { part?: 'all' | 'setup' | 'auto' | 'test
             <Field label="Permanent access token" hint={v.accessToken ? 'Saved. Leave it as it is to keep it, or paste a new token.' : 'System user token from Meta Business Settings (does not expire).'}>
               <div className="relative">
                 <input className="admin-input pr-11" type={showTok ? 'text' : 'password'} autoComplete="off" value={v.accessToken ?? ''} onChange={(e) => set('accessToken', e.target.value)} />
-                <button type="button" onClick={() => setShowTok(!showTok)} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#b8862f]" aria-label={showTok ? 'Hide token' : 'Show token'}>{showTok ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>
+                <button type="button" onClick={() => setShowTok(!showTok)} className="absolute right-3 top-1/2 -translate-y-1/2 text-[#b40208]" aria-label={showTok ? 'Hide token' : 'Show token'}>{showTok ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}</button>
               </div>
             </Field>
           </div>
@@ -371,7 +371,7 @@ function WhatsAppTab({ part = 'all' }: { part?: 'all' | 'setup' | 'auto' | 'test
             </Field>
           </div>
           <label className="flex cursor-pointer items-start gap-3 rounded-2xl p-4 ring-1 ring-[#f0e7d2] md:col-span-2">
-            <input type="checkbox" className="mt-1 h-4 w-4 accent-[#b8862f]" checked={!!v.copyTeam} onChange={(e) => set('copyTeam', e.target.checked)} />
+            <input type="checkbox" className="mt-1 h-4 w-4 accent-[#b40208]" checked={!!v.copyTeam} onChange={(e) => set('copyTeam', e.target.checked)} />
             <span><b className="block text-sm text-gray-900">Copy client messages to team numbers</b><span className="text-xs text-gray-500">The team numbers above also receive every update sent to a client (welcome, status, quote, payment), exactly as the client sees it.</span></span>
           </label>
           <fieldset className="space-y-3 rounded-2xl p-4 ring-1 ring-[#f0e7d2] md:col-span-2">
@@ -381,7 +381,7 @@ function WhatsAppTab({ part = 'all' }: { part?: 'all' | 'setup' | 'auto' | 'test
               <textarea className="admin-input min-h-[60px]" value={v.reviewText ?? ''} onChange={(e) => set('reviewText', e.target.value)} placeholder="Thank you for choosing us! Your file is complete. Could you spare a minute to leave us a Google review?" />
             </Field>
             <label className="flex cursor-pointer items-start gap-3 rounded-xl p-3 ring-1 ring-[#f0e7d2]">
-              <input type="checkbox" className="mt-1 h-4 w-4 accent-[#b8862f]" checked={!!v.reviewAsk} onChange={(e) => set('reviewAsk', e.target.checked)} />
+              <input type="checkbox" className="mt-1 h-4 w-4 accent-[#b40208]" checked={!!v.reviewAsk} onChange={(e) => set('reviewAsk', e.target.checked)} />
               <span><b className="block text-sm text-gray-900">Ask for a review when a file reaches its last step</b><span className="text-xs text-gray-500">Sent once per file on WhatsApp and email. The team can also send it from the file page.</span></span>
             </label>
           </fieldset>
@@ -397,7 +397,7 @@ function WhatsAppTab({ part = 'all' }: { part?: 'all' | 'setup' | 'auto' | 'test
               <h3 className="text-lg font-bold text-gray-900">Step messages, one for every step of every service</h3>
               <p className="text-sm text-gray-500">When a file moves to a new step, the client gets that step’s own text. Edit them per service on Application steps.</p>
             </div>
-            <a href="/admin/steps" className="rounded-xl bg-gradient-to-b from-[#e8c766] to-[#b8862f] px-4 py-2 text-sm font-bold text-white">Edit step messages</a>
+            <a href="/admin/steps" className="rounded-xl bg-gradient-to-b from-[#e8c766] to-[#b40208] px-4 py-2 text-sm font-bold text-white">Edit step messages</a>
           </div>
         </Card>
         <p className="text-xs text-gray-500">
@@ -407,7 +407,7 @@ function WhatsAppTab({ part = 'all' }: { part?: 'all' | 'setup' | 'auto' | 'test
           <Card key={e.key} className="p-0">
             <div className="space-y-3 p-4">
               <label className="flex cursor-pointer items-start gap-3 rounded-xl p-3 ring-1 ring-[#f0e7d2]">
-                <input type="checkbox" className="mt-1 h-4 w-4 accent-[#b8862f]" checked={v.autos?.[e.key] !== false} onChange={(x) => set('autos', { ...v.autos, [e.key]: x.target.checked })} />
+                <input type="checkbox" className="mt-1 h-4 w-4 accent-[#b40208]" checked={v.autos?.[e.key] !== false} onChange={(x) => set('autos', { ...v.autos, [e.key]: x.target.checked })} />
                 <span><b className="block text-sm text-gray-900">{e.label}</b><span className="text-xs text-gray-500">Variables: {e.vars}</span></span>
               </label>
               <Field label="Message text">
@@ -437,8 +437,8 @@ function WhatsAppTab({ part = 'all' }: { part?: 'all' | 'setup' | 'auto' | 'test
             </Field>
           </div>
           <div className="w-full space-y-1.5 text-sm text-gray-700">
-            <label className="flex items-center gap-2"><input type="radio" className="accent-[#b8862f]" checked={testMode === 'template'} onChange={() => setTestMode('template')} /> Approved template (works any time, like real client updates)</label>
-            <label className="flex items-center gap-2"><input type="radio" className="accent-[#b8862f]" checked={testMode === 'plain'} onChange={() => setTestMode('plain')} /> Plain text (only if they wrote to you in the last 24 h)</label>
+            <label className="flex items-center gap-2"><input type="radio" className="accent-[#b40208]" checked={testMode === 'template'} onChange={() => setTestMode('template')} /> Approved template (works any time, like real client updates)</label>
+            <label className="flex items-center gap-2"><input type="radio" className="accent-[#b40208]" checked={testMode === 'plain'} onChange={() => setTestMode('plain')} /> Plain text (only if they wrote to you in the last 24 h)</label>
           </div>
           <Btn variant="dark" loading={testing} onClick={test}>
             <Send className="h-4 w-4" /> Send test
@@ -454,7 +454,7 @@ function WhatsAppTab({ part = 'all' }: { part?: 'all' | 'setup' | 'auto' | 'test
 
 const fmtAed = (n: number) => `AED ${Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const fmtWhen = (iso: string) => new Date(iso).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Dubai' });
-const goldBtn = 'rounded-xl bg-gradient-to-b from-[#e8c766] to-[#c9a032] px-4 py-2 text-sm font-bold text-[#1a1406]';
+const goldBtn = 'rounded-xl bg-gradient-to-b from-[#e8c766] to-[#c9a032] px-4 py-2 text-sm font-bold text-[#ffffff]';
 
 function PageHead({ eyebrow, title, badge }: { eyebrow: string; title: React.ReactNode; badge?: React.ReactNode }) {
   return (
@@ -494,7 +494,7 @@ function WaChecklist({ v, reload }: { v: any; reload: () => void }) {
       setBusy('');
     }
   };
-  const gold = 'rounded-xl bg-gradient-to-b from-[#e8c766] to-[#b8862f] px-3.5 py-2 text-sm font-bold text-white shadow-sm disabled:opacity-60';
+  const gold = 'rounded-xl bg-gradient-to-b from-[#e8c766] to-[#b40208] px-3.5 py-2 text-sm font-bold text-white shadow-sm disabled:opacity-60';
   const plain = 'rounded-xl bg-white px-3.5 py-2 text-sm font-semibold text-gray-800 ring-1 ring-[#eadfc4] hover:bg-[#fbf6ea]';
   const items: { ok: boolean; label: string; act?: React.ReactNode }[] = [
     {
@@ -542,7 +542,7 @@ function WaChecklist({ v, reload }: { v: any; reload: () => void }) {
       <ul className="space-y-4 p-5">
         {items.map((x) => (
           <li key={x.label} className="flex items-start gap-3">
-            <span className={cn('mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-bold', x.ok ? 'bg-gradient-to-b from-[#e8c766] to-[#b8862f] text-white' : 'bg-gray-100 text-gray-400')}>{x.ok ? '✓' : ''}</span>
+            <span className={cn('mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-bold', x.ok ? 'bg-gradient-to-b from-[#e8c766] to-[#b40208] text-white' : 'bg-gray-100 text-gray-400')}>{x.ok ? '✓' : ''}</span>
             <div className="min-w-0 flex-1">
               <b className="text-[15px] text-gray-900">{x.label}</b>
               {x.act && <div className="mt-2 flex flex-wrap items-start gap-2">{x.act}</div>}
@@ -912,12 +912,12 @@ function StepsTab() {
   const KEEP = ['quote-sent', 'quote-ok', 'pay-wait', 'paid', 'approved'];
   return (
     <div className="space-y-5">
-      <h2 className="font-display text-2xl font-semibold text-gray-900">The steps your clients <span className="text-[#b8862f]">see and follow.</span></h2>
+      <h2 className="font-display text-2xl font-semibold text-gray-900">The steps your clients <span className="text-[#b40208]">see and follow.</span></h2>
       <nav className="flex flex-wrap gap-2" aria-label="Service">
         {STEP_SERVICES.map((k) => (
-          <button key={k} type="button" onClick={() => setWhich(k)} className={cn('inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold ring-1', which === k ? 'bg-[#1a1406] text-[#f2d27a] ring-transparent' : 'bg-white text-gray-800 ring-[#eadfc4] hover:bg-[#fbf6ea]')}>
+          <button key={k} type="button" onClick={() => setWhich(k)} className={cn('inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-bold ring-1', which === k ? 'bg-[#ffffff] text-[#f2d27a] ring-transparent' : 'bg-white text-gray-800 ring-[#eadfc4] hover:bg-[#fbf6ea]')}>
             {k}
-            {counts?.[k]?.files ? <em className="grid h-5 min-w-5 place-items-center rounded-full bg-[#e8c766] px-1.5 text-[0.65rem] not-italic text-[#1a1406]">{counts[k].files}</em> : null}
+            {counts?.[k]?.files ? <em className="grid h-5 min-w-5 place-items-center rounded-full bg-[#e8c766] px-1.5 text-[0.65rem] not-italic text-[#ffffff]">{counts[k].files}</em> : null}
           </button>
         ))}
       </nav>

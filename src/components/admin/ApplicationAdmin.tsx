@@ -122,7 +122,7 @@ export default function ApplicationAdmin({ id, isAdmin }: { id: string; isAdmin:
               {steps.length > 0 && <span className="rounded-full bg-[#fbf4dd] px-2 py-0.5 font-bold text-[#8a6a14]">Step {ci + 1} of {steps.length}: {steps[ci]?.name}</span>}
             </p>
             <div className="flex flex-wrap gap-2">
-              {app.phone && <a href={wa} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-gradient-to-b from-[#e8c766] to-[#c9a032] px-4 py-2 text-sm font-bold text-[#1a1406]">Send portal link on WhatsApp</a>}
+              {app.phone && <a href={wa} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-gradient-to-b from-[#e8c766] to-[#c9a032] px-4 py-2 text-sm font-bold text-[#ffffff]">Send portal link on WhatsApp</a>}
               <button type="button" onClick={() => { navigator.clipboard?.writeText(link); toast('Link copied'); }} className="rounded-xl bg-white px-4 py-2 text-sm font-bold ring-1 ring-gray-200">Copy portal link</button>
               <a href={link} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-white px-4 py-2 text-sm font-bold ring-1 ring-gray-200">Open client view ↗</a>
             </div>

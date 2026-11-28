@@ -1,6 +1,6 @@
 /* Online application styles for the client portal (copied from the website styles). */
-.papply { --navy: #032115; --navy-soft: #4a4a4a; }
-.papply .btn-red { background: linear-gradient(135deg, #e8d39b, #c19a3d); color: #063f24; border: 0; }
+.papply { --navy: #1b1d1d; --navy-soft: #4a4a4a; }
+.papply .btn-red { background: linear-gradient(135deg, #e8d39b, #e31e25); color: #9a0e22; border: 0; }
 .papply .btn-glass { background: #fff; border: 1px solid #ece4d0; }
 .papply .glass { background: #fff; border: 1px solid #efe5c6; border-radius: 20px; }
 .wstep{ animation: wzin 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
@@ -108,11 +108,11 @@ html[dir='rtl'] .wstep{ animation-name: wzin-rtl; }
 .papply .apply-done .wa-optin { width: min(520px, 100%); background: #fff; border: 1px solid rgba(212, 175, 55, .55); border-radius: 18px; padding: 18px; display: grid; gap: 12px; justify-items: center; box-shadow: 0 10px 30px rgba(20, 16, 6, .08); box-sizing: border-box; }
 .papply .apply-done .wa-optin p { margin: 0; font-size: 15px; line-height: 1.5; }
 .papply .apply-done .wa-optin .btn, .papply .apply-done .row-actions .btn { width: 100%; max-width: 100%; min-width: 0; white-space: normal; text-align: center; justify-content: center; line-height: 1.25; padding: 12px 18px; min-height: 52px; height: auto; font-size: 15px; box-sizing: border-box; }
-.papply .apply-done .btn-wa { background: #063f24; color: #e8d39b; border: 1px solid #063f24; font-weight: 700; }
+.papply .apply-done .btn-wa { background: #9a0e22; color: #e8d39b; border: 1px solid #9a0e22; font-weight: 700; }
 .papply .apply-done .btn-wa svg { color: #25d366; }
-.papply .apply-done .wa-optin .btn-glass { background: #fffaf0; border: 1px solid rgba(212, 175, 55, .45); color: #032115; font-weight: 600; font-size: 14px; min-height: 44px; }
+.papply .apply-done .wa-optin .btn-glass { background: #fffaf0; border: 1px solid rgba(212, 175, 55, .45); color: #1b1d1d; font-weight: 600; font-size: 14px; min-height: 44px; }
 .papply .apply-done .row-actions { width: min(520px, 100%); display: grid; gap: 10px; }
-.papply .apply-done .row-actions .btn-glass { background: #fff; border: 1px solid rgba(212, 175, 55, .45); color: #032115; }
+.papply .apply-done .row-actions .btn-glass { background: #fff; border: 1px solid rgba(212, 175, 55, .45); color: #1b1d1d; }
 @media (max-width: 760px) {
   .papply .apply-done { padding: 26px 16px 30px; border-radius: 24px; }
   .papply .apply-done h2 { font-size: 26px; }
