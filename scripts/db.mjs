@@ -24,6 +24,17 @@ for (const name of ['.env.local', '.env']) {
   }
 }
 
+// The admin login set in the hosting's environment file is taken exactly as written there (a password with $ or #
+// can reach the app changed when the panel passes it through a shell)
+for (const name of ['.env', '.env.local']) {
+  const envFile = path.join(root, name);
+  if (!existsSync(envFile)) continue;
+  for (const line of readFileSync(envFile, 'utf8').split(/\r?\n/)) {
+    const m = line.match(/^\s*(ADMIN_EMAIL|ADMIN_PASSWORD)\s*=(.*)$/);
+    if (m) process.env[m[1]] = m[2].trim().replace(/^(['"])([\s\S]*)\1$/, '$2');
+  }
+}
+
 // Own hosting (xCloud, VPS…) without a JWT_SECRET: create a strong one once and keep it in
 // .env.local (not in git), so logins are secure without typing a secret into the hosting panel.
 if (!process.env.JWT_SECRET && !process.env.VERCEL && process.argv[2] === 'prepare') {
