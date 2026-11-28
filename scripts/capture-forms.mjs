@@ -7,7 +7,7 @@ import path from 'node:path';
 const SITE = 'https://brightlink.ae';
 const OUT = process.argv[2] || 'out';
 const LANGS = (process.env.LANGS || 'en').split(',');
-const PAGES = ['/', '/about-us', '/contact-us'];
+const PAGES = (process.env.PAGES || '/,/about-us,/contact-us,/services,/uae-golden-visa').split(',');
 const save = (rel, data) => { const f = path.join(OUT, rel); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, data); };
 const result = [];
 const browser = await chromium.launch();
@@ -33,7 +33,10 @@ for (const lang of LANGS) {
       const n = await page.$$eval('form', (f) => f.length);
       for (let i = 0; i < n; i++) {
         const rec = { lang, page: p, form: i, states: {} };
-        const grab = () => page.evaluate((i) => { const f = document.querySelectorAll('form')[i]; const w = f ? (f.parentElement?.parentElement || f) : null; return w ? w.outerHTML : (document.querySelectorAll('[data-form-state]')[0]?.outerHTML || ''); }, i);
+        // the whole section around the form (after sending, the form itself is replaced by a message)
+        const sec = await page.evaluate((i) => { const f = document.querySelectorAll('form')[i]; const s = f.closest('section') || f.parentElement; return [...document.querySelectorAll('section')].indexOf(s); }, i);
+        rec.section = sec;
+        const grab = () => page.evaluate(({ i, sec }) => { const s = sec >= 0 ? document.querySelectorAll('section')[sec] : document.querySelectorAll('form')[i]?.parentElement; return s ? s.outerHTML : ''; }, { i, sec });
         const fresh = async () => { await page.goto(SITE + p, { waitUntil: 'networkidle' }); await page.waitForTimeout(600); };
         const submit = () => page.evaluate((i) => { const f = document.querySelectorAll('form')[i]; f.scrollIntoView(); const b = f.querySelector('button[type="submit"],button:not([type="button"])'); if (b) b.click(); else f.requestSubmit(); }, i);
         const fill = async () => {
@@ -44,7 +47,9 @@ for (const lang of LANGS) {
             const v = /mail/i.test(t) ? 'test@example.com' : /phone|tel|contact|whats|номер|телефон|هاتف|電話|电话|telefon|teléfono|téléphone/i.test(t) ? '+971501234567' : 'Test Client';
             await f.fill(v).catch(() => {});
           }
-          for (const c of await ins.$$('input[type="checkbox"]')) await c.check({ force: true }).catch(() => {});
+          // tick boxes the way a visitor does: on their label
+          await page.evaluate((i) => { document.querySelectorAll('form')[i].querySelectorAll('input[type="checkbox"]').forEach((c) => { if (!c.checked) { const l = c.closest('label') || (c.id && document.querySelector('label[for="' + c.id + '"]')); (l || c).click(); } }); }, i);
+          await page.waitForTimeout(150);
           for (const s of await ins.$$('select')) await s.selectOption({ index: 1 }).catch(() => {});
           // a service picker made of buttons
           const pick = await ins.$('[aria-haspopup="listbox"]');
