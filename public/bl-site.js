@@ -82,7 +82,7 @@
       d.querySelectorAll(CX).forEach(function (e) { if (e.getBoundingClientRect().top < h) { cxShow(e); if (cio) cio.unobserve(e); } });
     }, 150);
   }, { passive: true });
-  function showAll(n) { n.querySelectorAll(VIS).forEach(show); n.querySelectorAll(CX).forEach(cxShow); }
+  function showAll(n) { n.querySelectorAll(VIS).forEach(show); n.querySelectorAll(CX).forEach(cxShow); setTimeout(timelines, 0); }
 
   // ---- open / close
   var open = null; // { btn, el, close }
@@ -403,6 +403,27 @@
   });
 
   // ---- one listener for the whole page
+  // a card that names a choice further down the page (Dubai Golden Visa: "Fixed deposit … Requirements"):
+  // that choice is selected and the page moves to it, as on the website
+  function routeCard(b) {
+    var h = b.querySelector('h3');
+    if (!h || b.hasAttribute('aria-pressed') || b.getAttribute('role') === 'tab') return false;
+    var name = h.textContent.trim(), here = b.closest('section');
+    if (!name || !here) return false;
+    var target = [].filter.call(d.querySelectorAll('button[aria-pressed], button[role="tab"]'), function (x) {
+      return x !== b && x.closest('section') !== here && x.textContent.trim().indexOf(name) === 0;
+    })[0];
+    if (!target) return false;
+    if (target.getAttribute('aria-pressed') !== 'true' && target.getAttribute('aria-selected') !== 'true') target.click();
+    setTimeout(function () {
+      var t = d.querySelector('button[aria-pressed="true"], button[aria-selected="true"]');
+      var sec = (target.isConnected ? target : t || target).closest('section') || target;
+      var head = d.querySelector('header');
+      var y = sec.getBoundingClientRect().top + scrollY - (head ? head.getBoundingClientRect().height : 0) - 8;
+      scrollTo({ top: y, behavior: 'smooth' });
+    }, 60);
+    return true;
+  }
   d.addEventListener('click', function (e) {
     var b = e.target.closest('button');
     if (open && !open.el.contains(e.target) && (!b || b !== open.btn)) {
@@ -423,6 +444,7 @@
     }
     var al = (b.getAttribute('aria-label') || '').toLowerCase();
     if (b.getAttribute('role') === 'tab' && tabPress(b)) { e.preventDefault(); return; }
+    if (routeCard(b)) { e.preventDefault(); return; }
     if (!ctl && !b.getAttribute('aria-haspopup') && !b.closest('form') && b.type !== 'submit' && b.closest('section') && !b.closest('[role="dialog"]')) { sectionPress(b); return; }
     if (b.classList.contains('fixed') && /calculator|калькулятор|حاسب|rechner|calculadora|calculatrice|hesap|计算/.test(al)) { e.preventDefault(); dialog('calc', b); return; }
   });
@@ -587,8 +609,62 @@
     var t = e.target;
     if (t && t.type === 'checkbox' && t.closest('label')) tickBox(t);
   });
+  // ---- step timelines ("step by step"): while scrolling, passed steps get a tick, the line and the ring fill, "4/10"
+  var STEP_ON = 'background: var(--a); border-color: var(--a); color: rgb(255, 255, 255);';
+  var TICK = '<svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"></path></svg>';
+  var lines = [];
+  function timelines() {
+    lines = [];
+    d.querySelectorAll('ol').forEach(function (ol) {
+      var line = [].filter.call(ol.children, function (c) { return c.tagName === 'SPAN' && /transition-\[height\]/.test(c.className); })[0];
+      if (!line) return;
+      var items = [].filter.call(ol.children, function (c) { return c.tagName === 'LI'; }).map(function (li) {
+        var c = [].filter.call(li.children, function (x) { return x.tagName === 'SPAN' && /rounded-full/.test(x.className); })[0];
+        var card = [].filter.call(li.children, function (x) { return /rounded-2xl/.test(x.className); })[0];
+        return c ? { c: c, card: card, off: c.getAttribute('style') || '', num: c.innerHTML, on: null } : null;
+      }).filter(Boolean);
+      var sec = ol.closest('section') || ol.parentElement;
+      var ring = sec.querySelector('circle[class*="stroke-dasharray"]');
+      var cnt = [].filter.call(sec.querySelectorAll('span.tabular-nums'), function (x) { return /^\s*\d+\s*\/\s*\d+\s*$/.test(x.textContent); })[0];
+      lines.push({ ol: ol, line: line, items: items, ring: ring, cnt: cnt });
+    });
+    if (lines.length) stepScroll();
+  }
+  var stepQueued = false;
+  function stepScroll() {
+    if (stepQueued) return;
+    stepQueued = true;
+    requestAnimationFrame(function () {
+      stepQueued = false;
+      var mark = innerHeight * 0.6;
+      lines.forEach(function (t) {
+        if (!t.ol.isConnected) return;
+        var r = t.ol.getBoundingClientRect();
+        var p = Math.max(0, Math.min(1, (mark - r.top) / (r.height || 1)));
+        t.line.style.height = 'calc((100% - 2rem) * ' + p.toFixed(4) + ')';
+        if (t.ring) t.ring.setAttribute('stroke-dasharray', (p * 97.4).toFixed(2) + ' 97.4');
+        var k = 0;
+        t.items.forEach(function (it) {
+          var on = it.c.getBoundingClientRect().top <= mark;
+          if (on) k++;
+          if (on === it.on) return;
+          it.on = on;
+          it.c.setAttribute('style', on ? STEP_ON : it.off);
+          it.c.innerHTML = on ? TICK : it.num;
+          if (it.card) {
+            it.card.classList.toggle('border-line/40', !on); it.card.classList.toggle('opacity-70', !on);
+            it.card.classList.toggle('border-line/60', on); it.card.classList.toggle('shadow-md', on);
+          }
+        });
+        if (t.cnt && t.cnt.firstChild && t.cnt.firstChild.nodeType === 3) t.cnt.firstChild.textContent = String(Math.max(1, k));
+      });
+    });
+  }
+  addEventListener('scroll', function () { if (lines.length) stepScroll(); }, { passive: true });
+  addEventListener('resize', function () { if (lines.length) stepScroll(); });
   function start() {
     propertySlider();
+    timelines();
     // menus and popups loaded in the background as soon as the page is shown, so they open at once
     var pre = function () { ui().then(function () {
       // the pictures of the menus too, so a menu opens with its pictures
