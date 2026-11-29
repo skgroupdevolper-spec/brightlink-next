@@ -55,11 +55,23 @@
   var vio = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
     es.forEach(function (x) { if (x.isIntersecting) { show(x.target); vio.unobserve(x.target); } });
   }, { rootMargin: '0px 0px -5% 0px', threshold: 0.01 }) : null;
+  // animated rows written in with style="opacity:0" (class cx-anim): faded in one after the other
+  var CX = '.cx-anim[style*="opacity:0"], .cx-anim[style*="opacity: 0"]';
+  function cxShow(e) {
+    var sib = e.parentElement ? [].indexOf.call(e.parentElement.querySelectorAll(':scope > .cx-anim'), e) : 0;
+    e.style.transition = 'opacity .6s ease, transform .6s ease';
+    e.style.transitionDelay = Math.max(0, sib) * 0.08 + 's';
+    e.style.opacity = '1';
+  }
+  var cio = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+    es.forEach(function (x) { if (x.isIntersecting) { cxShow(x.target); cio.unobserve(x.target); } });
+  }, { threshold: 0.01 }) : null;
   function watch(root) {
     (root || d).querySelectorAll('[class*="opacity-0"]').forEach(function (e) { if (isReveal(e)) io ? io.observe(e) : reveal(e); });
     (root || d).querySelectorAll(VIS).forEach(function (e) { vio ? vio.observe(e) : show(e); });
+    (root || d).querySelectorAll(CX).forEach(function (e) { cio ? cio.observe(e) : cxShow(e); });
   }
-  function showAll(n) { n.querySelectorAll(VIS).forEach(show); }
+  function showAll(n) { n.querySelectorAll(VIS).forEach(show); n.querySelectorAll(CX).forEach(cxShow); }
 
   // ---- open / close
   var open = null; // { btn, el, close }

@@ -61,7 +61,20 @@ async function look(url) {
         }
         return true;
       }).map((e) => norm(e.innerText).slice(0, 70));
-      return { heads, hidden, h: document.documentElement.scrollHeight };
+      // every visible piece of text (outside the menus), to compare with brightlink.ae
+      const texts = [];
+      const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      for (let n = tw.nextNode(); n; n = tw.nextNode()) {
+        const t = norm(n.textContent);
+        if (t.length < 4 || !/[\p{L}\d]/u.test(t)) continue;
+        const e = n.parentElement;
+        if (!e || e.closest('script,style,noscript,header,nav,[role=dialog]')) continue;
+        if (shown(e)) texts.push(t.slice(0, 90));
+      }
+      // pictures: the ones that fail to load, and how many are shown
+      const imgs = [...document.querySelectorAll('img')].filter((im) => !im.closest('header,nav,template,[role=dialog]') && shown(im));
+      const broken = imgs.filter((im) => im.complete && im.naturalWidth === 0).map((im) => (im.currentSrc || im.src || '').replace(location.origin, '').slice(0, 90));
+      return { heads, hidden, texts: [...new Set(texts)], broken, imgCount: imgs.length, h: document.documentElement.scrollHeight };
     });
     return { status: res ? res.status() : 0, ...data };
   } catch (e) {
@@ -84,11 +97,18 @@ async function worker() {
       if (ours.status !== 200) problems.push('status ' + ours.status);
       for (const t of ours.hidden) problems.push('hidden: ' + t);
       for (const h of ours.heads.filter((x) => !x.v)) problems.push('heading hidden: ' + h.t);
+      for (const b of ours.broken) problems.push('picture does not load: ' + b);
       if (OWN.includes(lang) && LIVE) {
         const live = await look(LIVE + p);
         if (!live.error && live.status === 200) {
           const mine = new Set(ours.heads.filter((x) => x.v).map((x) => x.t));
           for (const h of live.heads.filter((x) => x.v && !mine.has(x.t))) problems.push('on brightlink.ae, missing here: ' + h.t);
+          // text shown on brightlink.ae but not on our page (texts are compared without spaces and case)
+          const key = (t) => t.toLowerCase().replace(/[^\p{L}\d]+/gu, '');
+          const ourText = new Set(ours.texts.map(key));
+          const missing = live.texts.filter((t) => !ourText.has(key(t)));
+          if (missing.length) problems.push(`${missing.length} texts shown on brightlink.ae are not shown here: ` + missing.slice(0, 8).map((t) => '“' + t + '”').join(', '));
+          if (live.imgCount > ours.imgCount) problems.push(`pictures: ${live.imgCount} on brightlink.ae, ${ours.imgCount} here`);
         }
       }
     }
