@@ -464,6 +464,14 @@
     setTimeout(place, 1500);
   }
   function start() {
+    // menus and popups loaded in the background as soon as the page is shown, so they open at once
+    var pre = function () { ui().then(function () {
+      // the pictures of the menus too, so a menu opens with its pictures
+      var seen = {};
+      Object.keys(parts).forEach(function (k) { if (!/^ctl:|^mob:/.test(k)) return; (parts[k].match(/(?:src|srcset|srcSet)="(\/[^" ]+)/g) || []).forEach(function (m) { var u = m.replace(/^[^"]*"/, ''); if (!seen[u]) { seen[u] = 1; var im = new Image(); im.src = u; } }); });
+    }); };
+    if ('requestIdleCallback' in window) requestIdleCallback(pre, { timeout: 2500 }); else setTimeout(pre, 1200);
+    ['pointerover', 'touchstart', 'focusin'].forEach(function (ev) { var h = d.querySelector('header'); if (h) h.addEventListener(ev, function () { ui(); }, { once: true, passive: true }); });
     ctaCopy();
     setTimeout(chatAboveCalc, 300);
     learnFaq();
