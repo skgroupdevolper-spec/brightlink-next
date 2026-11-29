@@ -3,7 +3,8 @@ import fs from 'fs';
 import path from 'path';
 import { renderPage, NOT_FOUND_HTML, I18N_DIR, MIME, SITE_ROOT, LANG_LIST } from '@/lib/vs/render';
 import { readStored } from '@/lib/upload';
-import { editsFor, getVs, stylingCss } from '@/lib/vs/store';
+import { editsFor, getVs, stylingCss, contentVersion } from '@/lib/vs/store';
+import crypto from 'crypto';
 import { logView } from '@/lib/vs/apps';
 import { payReturn } from '@/lib/vs/pay';
 import { siteSources } from '@/lib/vs/sources';
@@ -12,6 +13,29 @@ import { siteSitemap } from '@/lib/vs/header-core';
 import { cookies } from 'next/headers';
 import { SESSION_COOKIE, verifySession } from '@/lib/jwt';
 import { getChatConfig, widgetConfig } from '@/lib/chatbot/config';
+
+// Finished pages kept in memory for a short time: a page is built once and then sent straight away.
+// Any change saved in the admin builds it again at once; other changes (translations) show within a minute.
+const PAGE_TTL = 60_000;
+const pages = new Map<string, { at: number; ver: number; body: string; etag: string; status: number; mime?: string }>();
+function remember(key: string, v: { body: string; status: number; mime?: string }) {
+  const etag = 'W/"' + crypto.createHash('sha1').update(v.body).digest('base64url').slice(0, 20) + '"';
+  if (pages.size > 200) pages.delete(pages.keys().next().value as string);
+  const e = { ...v, etag, at: Date.now(), ver: contentVersion() };
+  pages.set(key, e);
+  return e;
+}
+function sendPage(req: Request, e: { body: string; etag: string; status: number; mime?: string }) {
+  const h: Record<string, string> = { 'Content-Type': e.mime || 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' };
+  if (e.etag) h.ETag = e.etag;
+  if (e.etag && e.status === 200 && req.headers.get('if-none-match') === e.etag) return new Response(null, { status: 304, headers: h });
+  return new Response(e.body, { status: e.status, headers: h });
+}
+/** how long browsers keep a website file: files whose name changes with every new version for a year, others a week */
+function fileCache(p: string) {
+  if (/^\/(bl\/_next\/static|_next\/static|fonts)\//.test(p)) return 'public, max-age=31536000, immutable';
+  return 'public, max-age=604800, stale-while-revalidate=86400';
+}
 
 // The AI assistant (Admin → Website chat): only when switched on, its script takes over the site's own chat panel
 const chatCache: { at: number; on: boolean; cfg: Awaited<ReturnType<typeof getChatConfig>> | null } = { at: 0, on: false, cfg: null };
@@ -74,6 +98,13 @@ async function handle(req: Request) {
     const txt = `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /portal\nDisallow: /portal-login\nDisallow: /portal-reset\n\nSitemap: ${site}/sitemap.xml\n`;
     return new Response(txt, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
   }
+  const editing = url.searchParams.get('vs-edit') === '1';
+  const key = pathname + url.search;
+  const hit = !editing && req.method !== 'POST' ? pages.get(key) : undefined;
+  if (hit && Date.now() - hit.at < PAGE_TTL && hit.ver === contentVersion()) {
+    if (hit.status === 200 && req.method === 'GET' && !hit.mime) logView(pathname).catch(() => {});
+    return sendPage(req, hit);
+  }
   try {
     const r = await renderPage(pathname, url.search, sources);
     if (r.kind === 'redirect') return new Response(null, { status: r.status, headers: { Location: r.location } });
@@ -84,7 +115,7 @@ async function handle(req: Request) {
     }
     if (r.kind === 'file') {
       const body = fs.readFileSync(r.path);
-      return new Response(new Uint8Array(body), { status: 200, headers: { 'Content-Type': r.mime, 'Cache-Control': r.cache } });
+      return new Response(new Uint8Array(body), { status: 200, headers: { 'Content-Type': r.mime, 'Cache-Control': fileCache(pathname) } });
     }
     if (r.status === 200 && req.method === 'GET') logView(pathname).catch(() => {});
     if (r.status === 200 && !r.mime) r.body = await withChat(r.body, pathname);
@@ -99,7 +130,10 @@ async function handle(req: Request) {
         return new Response(body, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
       }
     }
-    return new Response(r.body, { status: r.status, headers: { 'Content-Type': r.mime || 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' } });
+    if (editing) return new Response(r.body, { status: r.status, headers: { 'Content-Type': r.mime || 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
+    // pages that depend on the address's query (?x=…) are not kept, so the memory stays small
+    const e = { body: r.body, status: r.status, mime: r.mime };
+    return sendPage(req, url.search && r.status === 200 ? { ...e, etag: '' } : remember(key, e));
   } catch (e) {
     console.error('[page]', pathname, (e as Error).message);
     return new Response(NOT_FOUND_HTML, { status: 500, headers: { 'Content-Type': 'text/html; charset=utf-8' } });

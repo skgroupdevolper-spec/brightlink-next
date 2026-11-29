@@ -143,7 +143,11 @@ export async function saveVs<K extends keyof Stores>(key: K, value: Stores[K]) {
   const json = JSON.stringify(value);
   await prisma.setting.upsert({ where: { key }, update: { value: json }, create: { key, value: json } });
   cache.delete(key);
+  contentVer++;
 }
+/** goes up on every website change saved in the admin (finished pages kept in memory are then built again) */
+let contentVer = 0;
+export function contentVersion() { return contentVer; }
 
 /** The text edits for one language (Admin → Website texts) */
 export async function editsFor(lang: string) {

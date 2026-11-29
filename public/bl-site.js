@@ -49,9 +49,17 @@
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
     es.forEach(function (x) { if (x.isIntersecting) { reveal(x.target); io.unobserve(x.target); } });
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 }) : null;
+  // sections with class "reveal" and the footer fade in once they get the class "is-visible" (as on brightlink.ae)
+  var VIS = '.reveal:not(.is-visible), footer.footer-glow-band:not(.is-visible)';
+  function show(e) { e.classList.add('is-visible'); }
+  var vio = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+    es.forEach(function (x) { if (x.isIntersecting) { show(x.target); vio.unobserve(x.target); } });
+  }, { rootMargin: '0px 0px -5% 0px', threshold: 0.01 }) : null;
   function watch(root) {
     (root || d).querySelectorAll('[class*="opacity-0"]').forEach(function (e) { if (isReveal(e)) io ? io.observe(e) : reveal(e); });
+    (root || d).querySelectorAll(VIS).forEach(function (e) { vio ? vio.observe(e) : show(e); });
   }
+  function showAll(n) { n.querySelectorAll(VIS).forEach(show); }
 
   // ---- open / close
   var open = null; // { btn, el, close }
@@ -137,7 +145,7 @@
       var n = el(h);
       var y = window.scrollY;
       sec.replaceWith(n);
-      n.querySelectorAll('[class*="opacity-0"]').forEach(function (e) { if (isReveal(e)) reveal(e); });
+      n.querySelectorAll('[class*="opacity-0"]').forEach(function (e) { if (isReveal(e)) reveal(e); }); showAll(n);
       window.scrollTo(0, y);
     });
     return true;
@@ -158,7 +166,7 @@
       if (!n) return;
       var y = window.scrollY;
       a.replaceWith(n);
-      n.querySelectorAll('[class*="opacity-0"]').forEach(function (e) { if (isReveal(e)) reveal(e); });
+      n.querySelectorAll('[class*="opacity-0"]').forEach(function (e) { if (isReveal(e)) reveal(e); }); showAll(n);
       learnFaq();
       window.scrollTo(0, y);
     });
@@ -323,7 +331,7 @@
       var sec = f.closest('section') || f.parentElement;
       var sent = function () {
         var s = tpl(f, 'sent');
-        if (s && s.sec) { personal(s.sec, name); sec.replaceWith(s.sec); s.sec.querySelectorAll('[class*="opacity-0"]').forEach(function (e) { if (isReveal(e)) reveal(e); }); return; }
+        if (s && s.sec) { personal(s.sec, name); sec.replaceWith(s.sec); s.sec.querySelectorAll('[class*="opacity-0"]').forEach(function (e) { if (isReveal(e)) reveal(e); }); showAll(s.sec); return; }
         var m = d.createElement('p'); m.setAttribute('role', 'status'); m.className = 'mt-3 text-center text-14 font-bold'; m.textContent = t('leadForm.success.title', 'Thank you!'); f.appendChild(m); f.reset();
       };
       if (honey && kind !== 'cta') { sent(); return; }
