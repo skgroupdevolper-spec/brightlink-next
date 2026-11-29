@@ -37,6 +37,11 @@ for (const [view, vp] of Object.entries(VIEWS)) {
         await page.screenshot({ path: path.join(dir, `${name(p)}-${who}.png`), fullPage: true });
         const info = await page.evaluate(() => ({ h: document.body.scrollHeight, links: document.querySelectorAll('a[href]').length, imgs: [...document.images].filter((i) => i.complete && !i.naturalWidth).map((i) => i.src).slice(0, 10), hidden: [...document.querySelectorAll('[class*="opacity-0"]')].filter((e) => getComputedStyle(e).opacity === '0' && e.getBoundingClientRect().height > 40).length }));
         sum.push({ view, who, page: p, status: r?.status(), ...info, errors });
+        if (p === PAGES[0] && view === 'mobile') {
+          await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(400);
+          await page.screenshot({ path: path.join(dir, `header-${who}.png`), clip: { x: 0, y: 0, width: vp.width, height: 120 } });
+          await page.screenshot({ path: path.join(dir, `screen-${who}.png`) });
+        }
         if (p === PAGES[0]) {
           // the menus
           const shots = view === 'desktop' ? ['Toggle Services menu', 'Toggle Golden Visa menu', 'Toggle Business Setup menu', 'Toggle About menu'] : ['Open menu'];
