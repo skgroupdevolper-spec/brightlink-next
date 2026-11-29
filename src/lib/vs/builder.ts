@@ -137,13 +137,14 @@ export type Chrome = { header?: string; footer?: string; rules?: Rule[] };
 
 /** the header (top strip + header with the menu) and the footer of a page */
 export function chromeParts(html: string) {
-  const a = html.indexOf('<div class="topstrip">');
+  // brightlink.ae: <header …>…</header> and <footer …>…</footer> (older sites: the top strip and footer.site)
+  const old = html.indexOf('<div class="topstrip">') >= 0;
+  const a = old ? html.indexOf('<div class="topstrip">') : html.search(/<header[\s>]/);
   const hb = html.indexOf('</header>');
-  const f = html.indexOf('<footer class="site">');
-  const g = html.indexOf('</footer>', f);
-  // the footer part also holds what follows it on every page: WhatsApp and chat buttons, the chat panel,
-  // the offer pop-up and the cookie bar (up to the page's script)
-  const sc = g >= 0 ? html.indexOf('<script', g) : -1;
+  const f = old ? html.indexOf('<footer class="site">') : html.search(/<footer[\s>]/);
+  const g = f >= 0 ? html.indexOf('</footer>', f) : -1;
+  // older sites: the footer part also holds what follows it (WhatsApp and chat buttons, pop-ups) up to the page's script
+  const sc = old && g >= 0 ? html.indexOf('<script', g) : -1;
   const end = sc > g ? sc : g + 9;
   return {
     header: a >= 0 && hb > a ? { a, b: hb + 9 } : null,

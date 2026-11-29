@@ -68,8 +68,6 @@ const NAV = [
       { href: '/admin/site-styling', label: 'Page styling', icon: Palette, adminOnly: true },
       { href: '/admin/chatbot', label: 'Website chat (AI)', icon: Bot, adminOnly: true },
       { href: '/admin/autopublisher', label: 'Auto Publisher (AI)', icon: Sparkles, adminOnly: true },
-      { href: '/admin/reviews', label: 'Reviews', icon: MessageSquareQuote, adminOnly: true },
-      { href: '/admin/prices', label: 'Visa prices', icon: BadgeCheck, adminOnly: true },
       { href: '/admin/media', label: 'Media library', icon: ImageIcon },
       { href: '/admin/site-stats', label: 'Website stats', icon: Calculator },
     ],

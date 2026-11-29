@@ -107,6 +107,18 @@ jobs:
           node -e "process.stdout.write(JSON.stringify({src:process.argv[1],values:{en:'CI CHANGED TEXT'}}))" "$src" > body.json
           curl -sf -b cookies.txt -X POST http://localhost:3000/api/admin/vs-content/text -H 'Content-Type: application/json' -H 'Origin: http://localhost:3000' --data @body.json | grep -q '"ok":true'
           curl -s http://localhost:3000/en/privacy-policy | grep -q 'CI CHANGED TEXT'
+      - name: Every admin and client page
+        run: |
+          set -e
+          fail=0
+          for pth in $(find "src/app/(main)/admin/(panel)" -name page.tsx | sed 's#src/app/(main)/admin/(panel)#/admin#;s#/page.tsx##' | grep -v '\[') /portal /portal/account /portal/apply /portal/files /portal/invoices /portal/requests /portal/services; do
+            code=$(curl -s -o page.html -w "%{http_code}" -b cookies.txt "http://localhost:3000$pth")
+            if [ "$code" != 200 ]; then echo "::error::$pth -> $code"; fail=1; fi
+            if grep -qiE 'Dubai Visa Portal|dubaivisaportal' page.html; then echo "::error::old name on $pth"; fail=1; fi
+          done
+          curl -sf -b cookies.txt http://localhost:3000/api/admin/vs-content/chrome | grep -q '<header'
+          for pth in /portal/login /portal/register /portal/forgot; do code=$(curl -s -o /dev/null -w "%{http_code}" "http://localhost:3000$pth"); echo "$pth -> $code"; [ "$code" = 200 ] || fail=1; done
+          exit $fail
       - name: Every page, link and picture
         run: node scripts/ci/site-check.mjs http://localhost:3000
       - name: Server log
