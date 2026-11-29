@@ -674,8 +674,36 @@
   }
   addEventListener('scroll', function () { if (lines.length) stepScroll(); }, { passive: true });
   addEventListener('resize', function () { if (lines.length) stepScroll(); });
+  // ---- numbers that count up when they come into view (data-bl-count), like on the website
+  function counters() {
+    var els = d.querySelectorAll('[data-bl-count]');
+    if (!els.length) return;
+    var run = function (e) {
+      var tn = null;
+      for (var w = d.createTreeWalker(e, NodeFilter.SHOW_TEXT), n = w.nextNode(); n; n = w.nextNode()) if (/\d/.test(n.textContent)) { tn = n; break; }
+      if (!tn) return;
+      var full = tn.textContent, m = full.match(/\d[\d,.\s\u00a0\u202f]*\d|\d/);
+      if (!m) return;
+      var sep = (m[0].match(/[,.\s\u00a0\u202f](?=\d{3}(\D|$))/) || [''])[0];
+      var target = +m[0].replace(/[^\d]/g, '');
+      if (!target) return;
+      var t0 = null, dur = 1600;
+      var fmt = function (v) { return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, sep); };
+      var step = function (ts) {
+        if (!t0) t0 = ts;
+        var k = Math.min(1, (ts - t0) / dur), ease = 1 - Math.pow(1 - k, 3);
+        tn.textContent = full.slice(0, m.index) + fmt(Math.round(target * ease)) + full.slice(m.index + m[0].length);
+        if (k < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+    };
+    if (!('IntersectionObserver' in window)) return;
+    var co = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { co.unobserve(x.target); run(x.target); } }); }, { threshold: 0.3 });
+    els.forEach(function (e) { co.observe(e); });
+  }
   function start() {
     propertySlider();
+    counters();
     timelines();
     // menus and popups loaded in the background as soon as the page is shown, so they open at once
     var pre = function () { ui().then(function () {
