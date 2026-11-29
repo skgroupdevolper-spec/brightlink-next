@@ -110,7 +110,7 @@ export async function startCheckout(a: App, p: Payment, returnUrl: string, cance
         method: 'POST',
         headers: { Authorization: ziinaAuth(c), 'Content-Type': 'application/json' },
         // Ziina refuses long messages: file number and a short label only
-        body: JSON.stringify({ amount: fils(total), currency_code: cur, message: `${a.refNo} ${p.label}`.replace(/\s+/g, ' ').trim().slice(0, 40).trim(), success_url: returnUrl, cancel_url: cancelUrl, failure_url: `${returnUrl}&failed=1`, test: c.test }),
+        body: JSON.stringify({ amount: fils(total), currency_code: cur, message: ziinaMessage(a.refNo, p.label), success_url: returnUrl, cancel_url: cancelUrl, failure_url: `${returnUrl}&failed=1`, test: c.test }),
       });
       return { url: j.redirect_url, providerId: j.id, providerRef: ref, provider: 'ziina' };
     }
@@ -314,4 +314,15 @@ export async function orderPayment(a: Pick<Application, 'id' | 'quote' | 'servic
   const any = await prisma.payment.count({ where: { applicationId: a.id } });
   const p = await prisma.payment.create({ data: { applicationId: a.id, label: `${a.service} · ${any ? 'balance' : 'full payment'}`, amount: bal } });
   return p.id;
+}
+
+/** Ziina shows the message in one short line: the file number and the service in a few whole words (no "(…)" details) */
+export function ziinaMessage(ref: string, label: string) {
+  const short = String(label || '').replace(/\([^)]*\)?/g, ' ').replace(/[–—-]\s*$/, '').replace(/\s+/g, ' ').trim();
+  let out = ref;
+  for (const w of short.split(' ')) {
+    if ((out + ' ' + w).length > 30) break;
+    out += ' ' + w;
+  }
+  return out.replace(/\s+[–—-]\s*\S{0,3}$/, '').trim();
 }

@@ -1,3 +1,4 @@
+import { ziinaMessage } from '@/lib/portal/payments';
 // Ziina pay-after-apply for the three priced visas, exactly as before (same account as Brightlink).
 // Ziina allows ONE webhook per account: brightlink.ae/api/ziina/webhook (registered once; never registered again from here).
 // A payment is confirmed by re-reading the intent from Ziina (return page, tracking page, admin "Check payment").
@@ -68,7 +69,7 @@ export async function createIntent(app: AppRow, price: { amount: number; currenc
   const z = await ziina('POST', '/api/payment_intent', {
     amount: Math.round(price.amount * 100),
     currency_code: price.currency,
-    message: 'Brightlink - ' + (vs.visa || 'visa application') + ' - ' + app.refNo,
+    message: ziinaMessage(app.refNo, vs.visa || 'Visa application'),
     success_url: base + prefix + '/pay/success?ref=' + encodeURIComponent(app.refNo) + '&intent_id={PAYMENT_INTENT_ID}',
     cancel_url: base + prefix + '/pay/cancel?ref=' + encodeURIComponent(app.refNo),
     failure_url: base + prefix + '/pay/cancel?ref=' + encodeURIComponent(app.refNo),
