@@ -701,8 +701,78 @@
     var co = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { co.unobserve(x.target); run(x.target); } }); }, { threshold: 0.3 });
     els.forEach(function (e) { co.observe(e); });
   }
+  // ---- office hours, live in Dubai time (Mon – Sat 9:00 AM – 6:00 PM, Sunday closed), as on the website:
+  // the Contact page box (Open / Closing soon / Closed, countdown, next opening) and the "Open now" badges
+  var HOURS_T = {"en": {"closed": "Closed", "closesIn": "Closes in", "closingSoon": "Closing soon", "open": "Open", "reopensIn": "Reopens in", "openTodayUntil": "Open today until {time}", "opensTodayAt": "Opens today at {time}", "opensTomorrowAt": "Opens tomorrow at {time}", "opensDayAt": "Opens {day} at {time}", "days": ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], "openNow": "Open now", "closedNow": "Closed now"}, "ar": {"closed": "مغلق", "closesIn": "يغلق خلال", "closingSoon": "سيغلق قريباً", "open": "مفتوح", "reopensIn": "يعاد فتحه خلال", "openTodayUntil": "مفتوح اليوم حتى {time}", "opensTodayAt": "يفتح اليوم في {time}", "opensTomorrowAt": "يفتح غدًا في {time}", "opensDayAt": "يفتح {day} في {time}", "days": ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"], "openNow": "مفتوح الآن", "closedNow": "مغلق الآن"}, "ru": {"closed": "Закрыто", "closesIn": "Закрывается через", "closingSoon": "Скоро закроется", "open": "Открыто", "reopensIn": "Откроется через", "openTodayUntil": "Открыто сегодня до {time}", "opensTodayAt": "Откроется сегодня в {time}", "opensTomorrowAt": "Откроется завтра в {time}", "opensDayAt": "Откроется {day} в {time}", "days": ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"], "openNow": "Сейчас открыто", "closedNow": "Сейчас закрыто"}, "de": {"closed": "Geschlossen", "closesIn": "Schließt in", "closingSoon": "Schließt bald", "open": "Geöffnet", "reopensIn": "Öffnet wieder in", "openTodayUntil": "Heute geöffnet bis {time}", "opensTodayAt": "Öffnet heute um {time}", "opensTomorrowAt": "Öffnet morgen um {time}", "opensDayAt": "Öffnet {day} um {time}", "days": ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"], "openNow": "Jetzt geöffnet", "closedNow": "Jetzt geschlossen"}, "es": {"closed": "Cerrado", "closesIn": "Cierra en", "closingSoon": "Cierra pronto", "open": "Abierto", "reopensIn": "Vuelve a abrir en", "openTodayUntil": "Abierto hoy hasta las {time}", "opensTodayAt": "Abre hoy a las {time}", "opensTomorrowAt": "Abre mañana a las {time}", "opensDayAt": "Abre el {day} a las {time}", "days": ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"], "openNow": "Abierto ahora", "closedNow": "Cerrado ahora"}, "fr": {"closed": "Fermé", "closesIn": "Ferme dans", "closingSoon": "Fermeture prochaine", "open": "Ouvert", "reopensIn": "Rouvre dans", "openTodayUntil": "Ouvert aujourd'hui jusqu'à {time}", "opensTodayAt": "Ouvre aujourd'hui à {time}", "opensTomorrowAt": "Ouvre demain à {time}", "opensDayAt": "Ouvre {day} à {time}", "days": ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"], "openNow": "Ouvert actuellement", "closedNow": "Fermé actuellement"}, "tr": {"closed": "Kapalı", "closesIn": "Kapanmasına", "closingSoon": "Yakında kapanıyor", "open": "Açık", "reopensIn": "Yeniden açılmasına", "openTodayUntil": "Bugün {time} saatine kadar açık", "opensTodayAt": "Bugün {time} saatinde açılıyor", "opensTomorrowAt": "Yarın {time} saatinde açılıyor", "opensDayAt": "{day} günü {time} saatinde açılıyor", "days": ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"], "openNow": "Şu anda açık", "closedNow": "Şu anda kapalı"}, "zh": {"closed": "关闭", "closesIn": "将在以下时间关闭", "closingSoon": "即将关闭", "open": "营业中", "reopensIn": "将在以下时间重新开放", "openTodayUntil": "今天营业至 {time}", "opensTodayAt": "今天 {time} 开门", "opensTomorrowAt": "明天 {time} 开门", "opensDayAt": "{day} {time} 开门", "days": ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"], "openNow": "目前营业", "closedNow": "目前关闭"}};
+  var OPEN_S = 9 * 3600, CLOSE_S = 18 * 3600, OPEN_DAYS = [1, 2, 3, 4, 5, 6];
+  var dubaiFmt = null;
+  function dubaiNow() {
+    try {
+      dubaiFmt = dubaiFmt || new Intl.DateTimeFormat('en-US', { timeZone: 'Asia/Dubai', weekday: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' });
+      var parts = dubaiFmt.formatToParts(new Date()), g = function (t) { return parts.filter(function (x) { return x.type === t; })[0].value; };
+      return { day: { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[g('weekday')], sec: 3600 * +g('hour') + 60 * +g('minute') + +g('second') };
+    } catch (e) { var n = new Date(Date.now() + 4 * 3600e3); return { day: n.getUTCDay(), sec: n.getUTCHours() * 3600 + n.getUTCMinutes() * 60 + n.getUTCSeconds() }; }
+  }
+  function clock(x) { var h = Math.floor(x / 3600), m = Math.floor(x % 3600 / 60); return (h % 12 === 0 ? 12 : h % 12) + ':' + (m < 10 ? '0' : '') + m + ' ' + (h >= 12 ? 'PM' : 'AM'); }
+  function officeState() {
+    var n = dubaiNow(), isOpen = OPEN_DAYS.indexOf(n.day) >= 0;
+    if (isOpen && n.sec >= OPEN_S && n.sec < CLOSE_S) { var r = CLOSE_S - n.sec; return { state: r <= 3600 ? 'closing' : 'open', remaining: r, day: n.day, sec: n.sec }; }
+    if (isOpen && n.sec < OPEN_S) return { state: 'closed', remaining: OPEN_S - n.sec, day: n.day, sec: n.sec, today: true };
+    for (var k = 1; k <= 7; k++) { var dd = (n.day + k) % 7; if (OPEN_DAYS.indexOf(dd) >= 0) return { state: 'closed', remaining: 86400 - n.sec + (k - 1) * 86400 + OPEN_S, day: n.day, sec: n.sec, next: dd, inDays: k }; }
+    return { state: 'closed', remaining: 0, day: n.day, sec: n.sec };
+  }
+  var offBoxes = [], offBadges = [];
+  function pad2(v, on) { return on && v < 10 ? '0' + v : String(v); }
+  function officeTick() {
+    var T = HOURS_T[lang] || HOURS_T.en, S = officeState(), open = S.state !== 'closed';
+    offBoxes.forEach(function (b) {
+      var cls = S.state === 'open' ? 'bg-emerald-50 text-emerald-700' : S.state === 'closing' ? 'bg-amber-50 text-amber-700' : 'bg-primary/10 text-primary';
+      var dot = S.state === 'open' ? 'bg-emerald-500' : S.state === 'closing' ? 'bg-amber-500' : 'bg-primary';
+      b.badge.className = b.badgeBase + ' ' + cls;
+      b.dots.forEach(function (x, i) { x.className = b.dotBase[i] + ' ' + dot; });
+      b.label.textContent = S.state === 'open' ? T.open : S.state === 'closing' ? T.closingSoon : T.closed;
+      b.lead.textContent = (S.state === 'closed' ? T.reopensIn : T.closesIn) + ' ';
+      var r = S.remaining, dd = Math.floor(r / 86400), hh = Math.floor(r % 86400 / 3600), mm = Math.floor(r % 3600 / 60), ss = r % 60;
+      b.count.innerHTML = (dd > 0 ? '<span>' + dd + 'd </span>' : '') + (dd > 0 || hh > 0 ? '<span>' + pad2(hh, dd > 0) + 'h </span>' : '') + '<span>' + pad2(mm, dd > 0 || hh > 0) + 'm </span><span class="vo-anim inline-block" style="animation:vo-tick .4s ease-out both">' + pad2(ss, true) + 's</span>';
+      var note = open ? T.openTodayUntil.replace('{time}', clock(CLOSE_S)) : S.today ? T.opensTodayAt.replace('{time}', clock(OPEN_S)) : S.inDays === 1 ? T.opensTomorrowAt.replace('{time}', clock(OPEN_S)) : S.next != null ? T.opensDayAt.replace('{day}', (T.days || HOURS_T.en.days)[S.next]).replace('{time}', clock(OPEN_S)) : '';
+      if (b.note) b.note.textContent = note;
+      // today's row in the opening-hours list
+      if (b.rows.length === 2) { b.rows[0].classList.toggle('bg-ink/5', S.day !== 0); b.rows[1].classList.toggle('bg-ink/5', S.day === 0); }
+    });
+    offBadges.forEach(function (b) {
+      b.el.className = b.base + ' ' + (open ? 'bg-green-400/15 text-green-300' : 'bg-white/10 text-white/70');
+      if (b.ping) b.ping.style.display = open ? '' : 'none';
+      if (b.dot) b.dot.className = b.dotBase + ' ' + (open ? 'bg-green-300' : 'bg-white/60');
+      b.text.textContent = open ? T.openNow : T.closedNow;
+    });
+  }
+  function officeHours() {
+    d.querySelectorAll('span[role="status"]').forEach(function (st) {
+      var row = st.parentElement, lead = st.nextElementSibling, count = lead && lead.querySelector('.tabular-nums');
+      if (!count || !st.querySelector('.size-2')) return;
+      var dots = [].slice.call(st.querySelectorAll('.size-2 > span'));
+      var label = [].filter.call(st.childNodes, function (n) { return n.nodeType === 3 && n.textContent.trim(); })[0];
+      var leadText = [].filter.call(lead.childNodes, function (n) { return n.nodeType === 3; })[0];
+      if (!label || !leadText) return;
+      var note = row.nextElementSibling && row.nextElementSibling.tagName === 'P' ? row.nextElementSibling : null;
+      var list = note && note.nextElementSibling, rows = list ? [].slice.call(list.children) : [];
+      var strip = function (c) { return c.replace(/\s*(bg|text)-(emerald|amber|primary)[^\s]*/g, '').replace(/\s*bg-primary\/10/g, '').trim(); };
+      offBoxes.push({ badge: st, badgeBase: strip(st.className), dots: dots, dotBase: dots.map(function (x) { return strip(x.className); }), label: label, lead: leadText, count: count, note: note, rows: rows });
+    });
+    d.querySelectorAll('span.rounded-full').forEach(function (el) {
+      if (!/bg-green-400\/15|bg-white\/10/.test(el.className) || !el.querySelector('.h-1\\.5')) return;
+      var t = [].filter.call(el.childNodes, function (n) { return n.nodeType === 3 && n.textContent.trim(); })[0];
+      if (!t) return;
+      var all = HOURS_T[lang] || HOURS_T.en, txt = t.textContent.trim();
+      if (txt !== all.openNow && txt !== all.closedNow) return;
+      var ping = el.querySelector('.animate-ping'), dot = [].filter.call(el.querySelectorAll('span span'), function (x) { return !/animate-ping/.test(x.className); })[0];
+      offBadges.push({ el: el, base: el.className.replace(/\s*(bg-green-400\/15|text-green-300|bg-white\/10|text-white\/70)/g, '').trim(), ping: ping, dot: dot, dotBase: dot ? dot.className.replace(/\s*(bg-green-300|bg-white\/60)/g, '').trim() : '', text: t });
+    });
+    if (offBoxes.length || offBadges.length) { officeTick(); setInterval(officeTick, 1000); }
+  }
   function start() {
     propertySlider();
+    officeHours();
     counters();
     timelines();
     // menus and popups loaded in the background as soon as the page is shown, so they open at once
