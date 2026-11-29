@@ -1149,3 +1149,6 @@ h1, h2, h3, .ph h2, .panel-h h2, .qa h2 { font-family: var(--display); font-weig
   .panel h2 { font-size: 17px; }
   h1 { font-size: 24px; }
 }
+/* the note under the pay banner stays a light box */
+.paybox.paybox-note { background: #fff !important; color: #3f3f3f !important; border: 1px solid var(--bl-line) !important; box-shadow: none !important; }
+.paybox.paybox-note b, .paybox.paybox-note strong { color: var(--bl-ink) !important; }
