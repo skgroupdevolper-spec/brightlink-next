@@ -92,7 +92,27 @@ async function look(url, width = 1366) {
       }
       return { heads, hidden, texts: [...new Set(texts)], broken, imgCount: imgs.length, overflow: [...new Set(overflow)], wide: document.documentElement.scrollWidth > vw + 1, h: document.documentElement.scrollHeight };
     });
-    return { status: res ? res.status() : 0, ...data };
+    // tick boxes outside forms: ticking the first one of every list must change how it looks
+    const ticks = await page.evaluate(async () => {
+      const bad = [];
+      const lists = new Set();
+      document.querySelectorAll('label > input[type="checkbox"]').forEach((i) => { if (!i.closest('form,template,[hidden]') && i.nextElementSibling) lists.add(i.closest('ul') || i.closest('label').parentElement); });
+      for (const ul of lists) {
+        const inp = ul.querySelector('label > input[type="checkbox"]');
+        const box = inp.nextElementSibling;
+        const lab = inp.closest('label');
+        lab.scrollIntoView({ block: 'center' });
+        await new Promise((r) => setTimeout(r, 150));
+        const before = getComputedStyle(box).backgroundColor + getComputedStyle(box).borderColor + box.className;
+        lab.click();
+        await new Promise((r) => setTimeout(r, 400));
+        const after = getComputedStyle(box).backgroundColor + getComputedStyle(box).borderColor + box.className;
+        if (!inp.checked || before === after) bad.push('tick box does not react: ' + lab.textContent.replace(/\s+/g, ' ').trim().slice(0, 50));
+        lab.click();
+      }
+      return bad;
+    }).catch(() => []);
+    return { status: res ? res.status() : 0, ...data, ticks };
   } catch (e) {
     return { error: String(e.message || e).slice(0, 120) };
   } finally {
@@ -114,6 +134,7 @@ async function worker() {
       for (const t of ours.hidden) problems.push('hidden: ' + t);
       for (const h of ours.heads.filter((x) => !x.v)) problems.push('heading hidden: ' + h.t);
       for (const b of ours.broken) problems.push('picture does not load: ' + b);
+      for (const t of ours.ticks || []) problems.push(t);
       const phone = await look(OURS + p, 360);
       // what also runs off the screen on brightlink.ae itself (sliders, ticker lines) is how the website is made
       const livePhone = OWN.includes(lang) && LIVE ? await look(LIVE + p, 360) : null;
