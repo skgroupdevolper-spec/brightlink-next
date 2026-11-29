@@ -47,13 +47,13 @@
     return /(^|\s)opacity-0(\s|$)/.test(s) && (/motion-reduce:opacity-100/.test(s) || /duration-700/.test(s)) && !/group-hover:opacity|hover:opacity/.test(s);
   }
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
-    es.forEach(function (x) { if (x.isIntersecting) { reveal(x.target); io.unobserve(x.target); } });
+    es.forEach(function (x) { if (x.isIntersecting || x.boundingClientRect.top < 0) { reveal(x.target); io.unobserve(x.target); } });
   }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 }) : null;
   // sections with class "reveal" and the footer fade in once they get the class "is-visible" (as on brightlink.ae)
   var VIS = '.reveal:not(.is-visible), footer.footer-glow-band:not(.is-visible)';
   function show(e) { e.classList.add('is-visible'); }
   var vio = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
-    es.forEach(function (x) { if (x.isIntersecting) { show(x.target); vio.unobserve(x.target); } });
+    es.forEach(function (x) { if (x.isIntersecting || x.boundingClientRect.top < 0) { show(x.target); vio.unobserve(x.target); } });
   }, { rootMargin: '0px 0px -5% 0px', threshold: 0.01 }) : null;
   // animated rows written in with style="opacity:0" (class cx-anim): faded in one after the other
   var CX = '.cx-anim[style*="opacity:0"], .cx-anim[style*="opacity: 0"]';
@@ -64,13 +64,24 @@
     e.style.opacity = '1';
   }
   var cio = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
-    es.forEach(function (x) { if (x.isIntersecting) { cxShow(x.target); cio.unobserve(x.target); } });
+    es.forEach(function (x) { if (x.isIntersecting || x.boundingClientRect.top < 0) { cxShow(x.target); cio.unobserve(x.target); } });
   }, { threshold: 0.01 }) : null;
   function watch(root) {
     (root || d).querySelectorAll('[class*="opacity-0"]').forEach(function (e) { if (isReveal(e)) io ? io.observe(e) : reveal(e); });
     (root || d).querySelectorAll(VIS).forEach(function (e) { vio ? vio.observe(e) : show(e); });
     (root || d).querySelectorAll(CX).forEach(function (e) { cio ? cio.observe(e) : cxShow(e); });
   }
+  // after scrolling stops: everything on or above the screen is shown, even when a fast scroll skipped it
+  var settle = null;
+  addEventListener('scroll', function () {
+    clearTimeout(settle);
+    settle = setTimeout(function () {
+      var h = innerHeight;
+      d.querySelectorAll('[class*="opacity-0"]').forEach(function (e) { if (isReveal(e) && e.getBoundingClientRect().top < h) { reveal(e); if (io) io.unobserve(e); } });
+      d.querySelectorAll(VIS).forEach(function (e) { if (e.getBoundingClientRect().top < h) { show(e); if (vio) vio.unobserve(e); } });
+      d.querySelectorAll(CX).forEach(function (e) { if (e.getBoundingClientRect().top < h) { cxShow(e); if (cio) cio.unobserve(e); } });
+    }, 150);
+  }, { passive: true });
   function showAll(n) { n.querySelectorAll(VIS).forEach(show); n.querySelectorAll(CX).forEach(cxShow); }
 
   // ---- open / close
