@@ -18,3 +18,15 @@ ul[role="listbox"][aria-label]{scrollbar-width:thin}
 }
 @keyframes bl-pulse{0%{box-shadow:0 0 0 0 rgba(227,30,37,.55)}70%{box-shadow:0 0 0 9px rgba(227,30,37,0)}100%{box-shadow:0 0 0 0 rgba(227,30,37,0)}}
 @media (prefers-reduced-motion:reduce){.bl-cta-copy .bl-apply{animation:none}}
+
+/* small phones (≤ 420px): everything in the header fits on one line */
+@media (max-width:420px){
+  header img[src="/Brightlinklogo.png"]{height:1.75rem!important}
+  header .flex.items-center.justify-between.gap-4{gap:8px!important}
+  header .flex.items-center.gap-2.xxl\:hidden{gap:6px!important}
+  .bl-cta-copy{gap:5px!important}
+  .bl-cta-copy .bl-ic{width:32px!important;height:32px!important}
+  .bl-cta-copy .bl-apply{padding:6px 10px!important;font-size:12px!important}
+  header button[aria-controls="mobile-nav"]{width:38px!important;height:38px!important}
+}
+@media (max-width:350px){.bl-cta-copy .bl-ic-user{display:none!important}}

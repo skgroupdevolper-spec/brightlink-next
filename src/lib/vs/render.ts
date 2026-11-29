@@ -344,7 +344,7 @@ export async function renderPage(pathname: string, search: string, src: RenderSo
   }
   const styling = await src.styling();
   // the newest version of the site's own script and styles (browsers keep older ones otherwise)
-  let page: string = withApplyButton(html as string, reqLang && ownFiles ? reqLang : 'en').replace('/bl-site.css?v=7"', '/bl-site.css?v=7"').replace('/bl-site.js?v=7"', '/bl-site.js?v=7"');
+  let page: string = withApplyButton(html as string, reqLang && ownFiles ? reqLang : 'en').replace('/bl-site.css?v=8"', '/bl-site.css?v=8"').replace('/bl-site.js?v=8"', '/bl-site.js?v=8"');
   // header with the menu and footer changed in Admin → Header, menu & footer (every page)
   if (changed && ex.chrome && (ex.chrome.header || ex.chrome.footer)) page = applyChrome(page, ex.chrome);
   if (Object.keys(govs).length) {
