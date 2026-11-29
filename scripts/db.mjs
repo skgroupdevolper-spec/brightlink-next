@@ -44,6 +44,14 @@ if (!process.env.JWT_SECRET && !process.env.VERCEL && process.argv[2] === 'prepa
   console.log('[db] created a private login secret in .env.local');
 }
 
+// the website's own address from the hosting's APP_URL when NEXT_PUBLIC_SITE_URL is not set (kept in .env.local, read by the app)
+if (!process.env.NEXT_PUBLIC_SITE_URL && process.env.APP_URL && process.argv[2] === 'prepare') {
+  process.env.NEXT_PUBLIC_SITE_URL = process.env.APP_URL.replace(/\/+$/, '');
+  const f = path.join(root, '.env.local');
+  const cur = existsSync(f) ? readFileSync(f, 'utf8') : '';
+  if (!/^NEXT_PUBLIC_SITE_URL=/m.test(cur)) writeFileSync(f, cur.replace(/\n?$/, '\n') + 'NEXT_PUBLIC_SITE_URL=' + process.env.NEXT_PUBLIC_SITE_URL + '\n');
+  console.log('[db] website address: ' + process.env.NEXT_PUBLIC_SITE_URL);
+}
 // Own hosting without a database address: a SQLite file next to the app, kept in .env.local (also read by the app)
 if (!process.env.DATABASE_URL && !process.env.POSTGRES_PRISMA_URL && !process.env.POSTGRES_URL && !process.env.VERCEL) {
   process.env.DATABASE_URL = 'file:./data.db';

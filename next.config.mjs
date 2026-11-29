@@ -1,3 +1,7 @@
+// The website's own address: NEXT_PUBLIC_SITE_URL, or the hosting's APP_URL (xCloud sets it), so links in emails,
+// WhatsApp messages and payment pages point to the address the site actually runs on
+if (!process.env.NEXT_PUBLIC_SITE_URL && process.env.APP_URL) process.env.NEXT_PUBLIC_SITE_URL = process.env.APP_URL.replace(/\/+$/, '');
+
 import createNextIntlPlugin from 'next-intl/plugin';
 
 // next-intl (https://next-intl.dev) handles languages, UI texts and formatting
