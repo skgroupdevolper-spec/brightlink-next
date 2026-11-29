@@ -107,6 +107,8 @@ jobs:
           node -e "process.stdout.write(JSON.stringify({src:process.argv[1],values:{en:'CI CHANGED TEXT'}}))" "$src" > body.json
           curl -sf -b cookies.txt -X POST http://localhost:3000/api/admin/vs-content/text -H 'Content-Type: application/json' -H 'Origin: http://localhost:3000' --data @body.json | grep -q '"ok":true'
           curl -s http://localhost:3000/en/privacy-policy | grep -q 'CI CHANGED TEXT'
+      - name: Every page, link and picture
+        run: node scripts/ci/site-check.mjs http://localhost:3000
       - name: Server log
         if: always()
         run: tail -60 server.log || true
