@@ -510,8 +510,57 @@
       inp.addEventListener('change', update);
     });
   }
+  // ---- document checklists ("Tick what you already have"): ticks, the "0 / 6" counter, the bar and the WhatsApp list
+  function checklists() {
+    var lists = [];
+    d.querySelectorAll('label > input.peer.sr-only[type="checkbox"]').forEach(function (inp) {
+      if (inp.closest('form')) return;
+      var ul = inp.closest('ul');
+      if (ul && lists.indexOf(ul) < 0) lists.push(ul);
+    });
+    lists.forEach(function (ul) {
+      var boxes = [].slice.call(ul.querySelectorAll('label > input.peer.sr-only[type="checkbox"]'));
+      var title = function (inp) { var l = inp.parentElement; var t = l.querySelector('span.font-bold') || [].slice.call(l.querySelectorAll(':scope > span')).pop(); return t ? t.textContent.trim() : ''; };
+      var names = boxes.map(title);
+      // the panel next to the list: WhatsApp button, and on some pages the counter and bar
+      var panel = null;
+      for (var p = ul.parentElement, i = 0; p && i < 4 && !panel; p = p.parentElement, i++) if (p.querySelector('a[href*="wa.me"]')) panel = p;
+      var wa = panel && panel.querySelector('a[href*="wa.me"]');
+      var count = panel && panel.querySelector('p.tabular-nums');
+      var bar = count && count.nextElementSibling && count.nextElementSibling.firstElementChild;
+      var base = '', tail = '.', url = '';
+      if (wa) {
+        try {
+          var u = new URL(wa.href); url = u.origin + u.pathname;
+          var text = u.searchParams.get('text') || '';
+          var k = text.indexOf(names[0]);
+          if (k > 0) { base = text.slice(0, k); tail = text.slice(text.lastIndexOf(names[names.length - 1]) + names[names.length - 1].length); }
+        } catch (e) { wa = null; }
+      }
+      function update() {
+        var done = 0, left = [];
+        boxes.forEach(function (inp, i) {
+          var on = inp.checked, box = inp.nextElementSibling, lab = inp.parentElement;
+          if (on) done++; else left.push(names[i]);
+          if (box) { box.style.borderColor = on ? 'var(--a, #e31e25)' : 'rgba(0,0,0,.25)'; box.style.background = on ? 'var(--a, #e31e25)' : ''; box.style.color = on ? '#fff' : 'transparent'; }
+          if (lab) { lab.style.borderColor = on ? 'var(--a, #e31e25)' : ''; lab.style.background = on ? 'rgba(227, 30, 37, .04)' : ''; }
+        });
+        if (count && count.firstChild && count.firstChild.nodeType === 3) count.firstChild.textContent = String(done);
+        if (bar) bar.style.width = (done / boxes.length * 100) + '%';
+        if (wa && base) {
+          var msg;
+          if (left.length) msg = base + left.join(', ') + tail;
+          else { var cut = base.replace(/\s*[^.!?。]*[:：]\s*$/, ''); msg = cut + (/^Hello/.test(base) ? ' I have all the documents ready.' : ''); }
+          wa.href = url + '?text=' + encodeURIComponent(msg);
+        }
+      }
+      boxes.forEach(function (inp) { inp.addEventListener('change', update); });
+      update();
+    });
+  }
   function start() {
     propertySlider();
+    checklists();
     // menus and popups loaded in the background as soon as the page is shown, so they open at once
     var pre = function () { ui().then(function () {
       // the pictures of the menus too, so a menu opens with its pictures

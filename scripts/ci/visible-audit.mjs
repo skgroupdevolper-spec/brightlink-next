@@ -115,9 +115,12 @@ async function worker() {
       for (const h of ours.heads.filter((x) => !x.v)) problems.push('heading hidden: ' + h.t);
       for (const b of ours.broken) problems.push('picture does not load: ' + b);
       const phone = await look(OURS + p, 360);
+      // what also runs off the screen on brightlink.ae itself (sliders, ticker lines) is how the website is made
+      const livePhone = OWN.includes(lang) && LIVE ? await look(LIVE + p, 360) : null;
+      const same = new Set(livePhone && !livePhone.error ? livePhone.overflow.map((o) => o.replace(/^[^:]*: /, '')) : []);
       if (!phone.error) {
-        if (phone.wide) problems.push('phone: the page is wider than the screen (sideways scroll)');
-        for (const o of phone.overflow.slice(0, 10)) problems.push('phone ' + o);
+        if (phone.wide && !(livePhone && livePhone.wide)) problems.push('phone: the page is wider than the screen (sideways scroll)');
+        for (const o of phone.overflow.filter((o) => !same.has(o.replace(/^[^:]*: /, ''))).slice(0, 10)) problems.push('phone ' + o);
         for (const t of phone.hidden) problems.push('phone hidden: ' + t);
       }
       if (OWN.includes(lang) && LIVE) {
