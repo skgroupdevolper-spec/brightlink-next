@@ -487,7 +487,7 @@
       var badge = null;
       cards.forEach(function (a) { var b = a.querySelector('span.bg-emerald-500'); if (b) badge = b; });
       var first = out ? out.textContent : 'AED 0';
-      var pre = first.replace(/[\d.,\s\u066C\u00A0]+.*$/, '');
+      var pre = (first.match(/^[^\d\u0660-\u0669]*/) || [''])[0];
       var post = (first.match(/\d[\d.,\s\u066C\u00A0]*\d?(.*)$/) || ['', ''])[1];
       var sep = /\d\.\d{3}/.test(first) ? '.' : /\d\s\d{3}/.test(first) ? '\u00A0' : ',';
       var vt = inp.getAttribute('aria-valuetext') || '';

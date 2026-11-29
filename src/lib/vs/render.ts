@@ -261,7 +261,7 @@ function withMoreLangs(xml: string): string {
 
 // version of /bl-site.css and /bl-site.js (raise it when they change, so browsers load the new files)
 // raise on every change of public/bl-site.js or bl-site.css: browsers keep each version for a year
-const BL_ASSETS = 14;
+const BL_ASSETS = 15;
 
 // The header's "Contact Us" button (phone icon) is "Apply now" and opens the online application
 const APPLY_NOW: Record<string, string> = { en: 'Apply now', ar: 'قدّم الآن', ru: 'Подать заявку', de: 'Jetzt beantragen', es: 'Solicitar ahora', fr: 'Faire une demande', tr: 'Hemen başvur', zh: '立即申请' };
