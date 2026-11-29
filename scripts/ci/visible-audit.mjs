@@ -1,0 +1,108 @@
+// Every page of the test site, one by one: opened like a visitor, scrolled to the bottom, and checked for
+// parts that stay hidden. The pages in brightlink.ae's own languages are also opened on brightlink.ae
+// (read only) and every heading seen there must be visible on our copy too.
+// Usage: node visible-audit.mjs <our site> <brightlink.ae> <out.md>
+import { chromium } from 'playwright';
+import fs from 'fs';
+
+const [OURS, LIVE, OUT] = process.argv.slice(2);
+const OWN = ['en', 'ar', 'ru', 'de', 'es', 'fr', 'tr', 'zh'];
+const ONLY = (process.env.LANGS || '').split(',').filter(Boolean);
+
+const sm = await (await fetch(OURS + '/sitemap.xml')).text();
+let paths = [...new Set([...sm.matchAll(/<loc>\s*https?:\/\/[^/<]+(\/[^<\s]*)\s*<\/loc>/g)].map((m) => m[1]))];
+if (ONLY.length) paths = paths.filter((p) => ONLY.includes(p.split('/')[1]));
+console.log(paths.length, 'pages');
+
+const browser = await chromium.launch();
+
+async function look(url) {
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 850 } });
+  const page = await ctx.newPage();
+  try {
+    const res = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.waitForTimeout(1200);
+    // scroll down like a visitor, so every part that appears on scroll gets its turn
+    await page.evaluate(async () => {
+      const step = () => new Promise((r) => setTimeout(r, 120));
+      for (let y = 0; y < document.documentElement.scrollHeight; y += 500) { window.scrollTo(0, y); await step(); }
+      window.scrollTo(0, document.documentElement.scrollHeight);
+    });
+    await page.waitForTimeout(1800);
+    const data = await page.evaluate(() => {
+      const shown = (e) => {
+        if (e.closest('template,[hidden],dialog:not([open]),[aria-hidden="true"]')) return false;
+        const r = e.getBoundingClientRect();
+        if (r.width < 2 || r.height < 2) return false;
+        for (let p = e; p && p !== document.body; p = p.parentElement) {
+          const s = getComputedStyle(p);
+          if (+s.opacity <= 0.05 || s.visibility === 'hidden' || s.display === 'none') return false;
+        }
+        return true;
+      };
+      const norm = (t) => (t || '').replace(/\s+/g, ' ').trim();
+      // headings of the page (not the menus or pop-ups)
+      const heads = [...document.querySelectorAll('main h1, main h2, main h3, footer h2, footer h3, footer h4, body > div h1, body > div h2, body > div h3')]
+        .filter((h) => !h.closest('header, nav, [role=dialog]'))
+        .map((h) => ({ t: norm(h.textContent).slice(0, 80), v: shown(h) }))
+        .filter((h) => h.t.length > 2);
+      // blocks with text that are still invisible after scrolling
+      const hidden = [...document.querySelectorAll('body *')].filter((e) => {
+        if (e.closest('template,[hidden],dialog:not([open]),header,nav,[role=dialog]')) return false;
+        const s = getComputedStyle(e);
+        if (!(+s.opacity <= 0.05 || s.visibility === 'hidden')) return false;
+        const r = e.getBoundingClientRect();
+        if (r.width < 60 || r.height < 20) return false;
+        const t = norm(e.innerText);
+        if (t.length < 20) return false;
+        for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) {
+          const ps = getComputedStyle(p);
+          if (+ps.opacity <= 0.05 || ps.visibility === 'hidden') return false;
+        }
+        return true;
+      }).map((e) => norm(e.innerText).slice(0, 70));
+      return { heads, hidden, h: document.documentElement.scrollHeight };
+    });
+    return { status: res ? res.status() : 0, ...data };
+  } catch (e) {
+    return { error: String(e.message || e).slice(0, 120) };
+  } finally {
+    await ctx.close();
+  }
+}
+
+const rows = [];
+let i = 0;
+async function worker() {
+  while (i < paths.length) {
+    const p = paths[i++];
+    const lang = p.split('/')[1];
+    const ours = await look(OURS + p);
+    const problems = [];
+    if (ours.error) problems.push('does not open: ' + ours.error);
+    else {
+      if (ours.status !== 200) problems.push('status ' + ours.status);
+      for (const t of ours.hidden) problems.push('hidden: ' + t);
+      for (const h of ours.heads.filter((x) => !x.v)) problems.push('heading hidden: ' + h.t);
+      if (OWN.includes(lang) && LIVE) {
+        const live = await look(LIVE + p);
+        if (!live.error && live.status === 200) {
+          const mine = new Set(ours.heads.filter((x) => x.v).map((x) => x.t));
+          for (const h of live.heads.filter((x) => x.v && !mine.has(x.t))) problems.push('on brightlink.ae, missing here: ' + h.t);
+        }
+      }
+    }
+    rows.push({ p, problems: [...new Set(problems)] });
+    console.log((problems.length ? '✗ ' : '✓ ') + p + (problems.length ? '  (' + problems.length + ')' : ''));
+  }
+}
+await Promise.all(Array.from({ length: 6 }, worker));
+await browser.close();
+
+rows.sort((a, b) => a.p.localeCompare(b.p));
+const bad = rows.filter((r) => r.problems.length);
+let md = `# Every page checked one by one\n\n${rows.length} pages checked, ${rows.length - bad.length} complete, ${bad.length} with something missing or hidden.\n\n`;
+for (const r of bad) md += `## ${r.p}\n${r.problems.slice(0, 15).map((x) => '- ' + x).join('\n')}${r.problems.length > 15 ? `\n- … and ${r.problems.length - 15} more` : ''}\n\n`;
+md += `## All pages\n${rows.map((r) => `- ${r.problems.length ? '✗' : '✓'} ${r.p}`).join('\n')}\n`;
+fs.writeFileSync(OUT, md);
+console.log(`${rows.length} pages, ${bad.length} with problems`);
