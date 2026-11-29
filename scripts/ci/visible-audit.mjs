@@ -16,8 +16,8 @@ console.log(paths.length, 'pages');
 
 const browser = await chromium.launch();
 
-async function look(url) {
-  const ctx = await browser.newContext({ viewport: { width: 1366, height: 850 } });
+async function look(url, width = 1366) {
+  const ctx = await browser.newContext({ viewport: { width, height: width < 800 ? 780 : 850 }, isMobile: width < 800, hasTouch: width < 800 });
   const page = await ctx.newPage();
   try {
     const res = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
@@ -74,7 +74,23 @@ async function look(url) {
       // pictures: the ones that fail to load, and how many are shown
       const imgs = [...document.querySelectorAll('img')].filter((im) => !im.closest('header,nav,template,[role=dialog]') && shown(im));
       const broken = imgs.filter((im) => im.complete && im.naturalWidth === 0).map((im) => (im.currentSrc || im.src || '').replace(location.origin, '').slice(0, 90));
-      return { heads, hidden, texts: [...new Set(texts)], broken, imgCount: imgs.length, h: document.documentElement.scrollHeight };
+      // text running off the screen (phones): not inside a box that scrolls or clips on purpose
+      const vw = document.documentElement.clientWidth;
+      const overflow = [];
+      for (const e of document.querySelectorAll('body *')) {
+        if (e.closest('header,nav,template,[hidden],[role=dialog],[aria-hidden="true"]')) continue;
+        if (![...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim().length > 2)) continue;
+        const r = e.getBoundingClientRect();
+        if (!r.width || !r.height || (r.right <= vw + 1 && r.left >= -1)) continue;
+        let clipped = false;
+        for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) {
+          const ps = getComputedStyle(p);
+          if (/(hidden|auto|scroll|clip)/.test(ps.overflowX)) { const pr = p.getBoundingClientRect(); if (pr.right <= vw + 1 && pr.left >= -1) { clipped = ps.overflowX !== 'hidden' && ps.overflowX !== 'clip' ? true : r.left >= pr.right || r.right <= pr.left; if (!clipped && (ps.overflowX === 'hidden' || ps.overflowX === 'clip')) clipped = 'cut'; break; } }
+        }
+        if (clipped === true) continue;
+        overflow.push((clipped === 'cut' ? 'cut off: ' : 'off screen: ') + norm(e.textContent).slice(0, 60));
+      }
+      return { heads, hidden, texts: [...new Set(texts)], broken, imgCount: imgs.length, overflow: [...new Set(overflow)], wide: document.documentElement.scrollWidth > vw + 1, h: document.documentElement.scrollHeight };
     });
     return { status: res ? res.status() : 0, ...data };
   } catch (e) {
@@ -98,6 +114,12 @@ async function worker() {
       for (const t of ours.hidden) problems.push('hidden: ' + t);
       for (const h of ours.heads.filter((x) => !x.v)) problems.push('heading hidden: ' + h.t);
       for (const b of ours.broken) problems.push('picture does not load: ' + b);
+      const phone = await look(OURS + p, 360);
+      if (!phone.error) {
+        if (phone.wide) problems.push('phone: the page is wider than the screen (sideways scroll)');
+        for (const o of phone.overflow.slice(0, 10)) problems.push('phone ' + o);
+        for (const t of phone.hidden) problems.push('phone hidden: ' + t);
+      }
       if (OWN.includes(lang) && LIVE) {
         const live = await look(LIVE + p);
         if (!live.error && live.status === 200) {

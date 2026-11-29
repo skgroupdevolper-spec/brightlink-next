@@ -474,7 +474,44 @@
     addEventListener('resize', place);
     setTimeout(place, 1500);
   }
+  // ---- Golden Visa page: "See which visa your property unlocks" slider
+  var ON = '-translate-y-1.5 border-amber-400 shadow-2xl shadow-amber-500/15 ring-2 ring-amber-300/60'.split(' ');
+  var OFF = 'border-line/60 opacity-90 shadow-sm hover:-translate-y-1 hover:opacity-100 hover:shadow-lg'.split(' ');
+  function propertySlider() {
+    d.querySelectorAll('input.gv-range[type="range"]').forEach(function (inp) {
+      var box = inp.closest('.rounded-\\[28px\\]') || inp.parentElement.parentElement;
+      var out = box && box.querySelector('[aria-live]');
+      var fill = inp.previousElementSibling;
+      var wrap = box && box.parentElement && box.parentElement.nextElementSibling;
+      var cards = wrap ? [].slice.call(wrap.querySelectorAll('article')) : [];
+      var badge = null;
+      cards.forEach(function (a) { var b = a.querySelector('span.bg-emerald-500'); if (b) badge = b; });
+      var first = out ? out.textContent : 'AED 0';
+      var pre = first.replace(/[\d.,\s\u066C\u00A0]+.*$/, '');
+      var post = (first.match(/\d[\d.,\s\u066C\u00A0]*\d?(.*)$/) || ['', ''])[1];
+      var sep = /\d\.\d{3}/.test(first) ? '.' : /\d\s\d{3}/.test(first) ? '\u00A0' : ',';
+      var vt = inp.getAttribute('aria-valuetext') || '';
+      var labels = cards.map(function (a) { var l = a.querySelector('span.rounded-full'); return l ? l.textContent : ''; });
+      function update() {
+        var v = +inp.value, max = +inp.max || 1;
+        if (fill) fill.style.width = (v / max * 100) + '%';
+        var num = String(Math.round(v)).replace(/\B(?=(\d{3})+(?!\d))/g, sep);
+        if (out) out.textContent = pre + num + post;
+        var k = v >= 2000000 ? 0 : v >= 1000000 ? 1 : 2;
+        cards.forEach(function (a, i) {
+          var on = i === k;
+          ON.forEach(function (c) { a.classList.toggle(c, on); });
+          OFF.forEach(function (c) { a.classList.toggle(c, !on); });
+          if (on && badge) { var img = a.querySelector('.relative'); if (img && badge.parentElement !== img) img.appendChild(badge); }
+        });
+        if (vt && labels[k]) inp.setAttribute('aria-valuetext', pre + num + post + ' - ' + labels[k]);
+      }
+      inp.addEventListener('input', update);
+      inp.addEventListener('change', update);
+    });
+  }
   function start() {
+    propertySlider();
     // menus and popups loaded in the background as soon as the page is shown, so they open at once
     var pre = function () { ui().then(function () {
       // the pictures of the menus too, so a menu opens with its pictures
