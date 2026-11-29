@@ -1152,3 +1152,14 @@ h1, h2, h3, .ph h2, .panel-h h2, .qa h2 { font-family: var(--display); font-weig
 /* the note under the pay banner stays a light box */
 .paybox.paybox-note { background: #fff !important; color: #3f3f3f !important; border: 1px solid var(--bl-line) !important; box-shadow: none !important; }
 .paybox.paybox-note b, .paybox.paybox-note strong { color: var(--bl-ink) !important; }
+/* "To pay now" card: white main button, outlined second button */
+.balc .btn-gold { background: #fff !important; color: var(--bl-red) !important; font-weight: 800; }
+.balc .balc-b { border: 1px solid rgba(255, 255, 255, .55) !important; color: #fff !important; background: transparent !important; }
+/* phone top bar: the page title stays readable */
+@media (max-width: 480px) {
+  .cs-top { gap: 6px !important; }
+  .cs-top h1 { font-size: 16px !important; min-width: 0; flex: 1 1 auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .cs-top :is(a, button, select, label):not(:first-child) { flex: none; }
+  .cs-top .cs-lang, .cs-top [class*="lang"] { transform: scale(.9); }
+}
+@media (max-width: 400px) { .cs-top [class*="lang"] { display: none !important; } }
