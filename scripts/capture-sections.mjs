@@ -7,7 +7,7 @@ import path from 'node:path';
 const SITE = 'https://brightlink.ae';
 const OUT = process.argv[2] || 'out';
 const LANGS = (process.env.LANGS || 'en').split(',');
-const PAGES = (process.env.PAGES || '/,/contact-us,/uae-golden-visa,/uae-golden-visa/family-visa,/uae-golden-visa/dubai-golden-visa,/services,/services/business-setup-in-the-uae,/about-us,/visaCalculator').split(',');
+const PAGES = (process.env.PAGES || '/,/contact-us,/uae-golden-visa,/uae-golden-visa/family-visa,/uae-golden-visa/dubai-golden-visa,/services,/services/business-setup-in-the-uae,/about-us,/visaCalculator,/business-setup').split(',');
 const result = [];
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
