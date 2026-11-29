@@ -1,0 +1,21 @@
+name: Fetch missing pictures
+# Read only on brightlink.ae: the pictures our pages use that the copy does not have, saved to the "missing-files" branch.
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node scripts/fill-missing.mjs /tmp/missing
+      - name: Save
+        run: |
+          git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
+          git checkout --orphan missing-files && git rm -rfq . && mkdir -p files && cp -r /tmp/missing/. files/ 2>/dev/null || true
+          git add files && git commit -qm "Missing pictures from brightlink.ae" && git push -qf origin missing-files || echo "nothing missing"
