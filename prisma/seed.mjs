@@ -23,14 +23,315 @@ if (existsSync(envFile)) {
 if (!process.env.DATABASE_URL) process.env.DATABASE_URL = process.env.POSTGRES_PRISMA_URL || process.env.POSTGRES_URL || '';
 const prisma = new PrismaClient();
 const force = process.argv.includes('--force');
-const VS_SERVICES = [
-  { title: '30-Day Tourist Visa (Single entry)', slug: 'tourist30-single', subtitle: '30 days · single entry', icon: 'plane', price: 'AED 470', link: '/visa/30-day-single-entry-tourist-visa' },
-  { title: '30-Day Tourist Visa (Multiple entry)', slug: 'tourist30-multiple', subtitle: '30 days · multiple entry', icon: 'plane', price: 'AED 800', link: '/visa/30-day-multiple-entry-tourist-visa' },
-  { title: '60-Day Tourist Visa (Single entry)', slug: 'tourist60-single', subtitle: '60 days · single entry', icon: 'plane', price: 'AED 690', link: '/visa/60-day-single-entry-tourist-visa' },
-  { title: '60-Day Tourist Visa (Multiple entry)', slug: 'tourist60-multiple', subtitle: '60 days · multiple entry', icon: 'plane', price: 'AED 1130', link: '/visa/60-day-multiple-entry-tourist-visa' },
-  { title: '48-Hour Transit Visa', slug: 'transit48', subtitle: 'Stopover up to 48 hours', icon: 'plane', price: 'AED 260', link: '/visa/48-hour-transit-visa' },
-  { title: '96-Hour Transit Visa', slug: 'transit96', subtitle: 'Stopover up to 96 hours', icon: 'plane', price: 'AED 370', link: '/visa/96-hour-transit-visa' },
-];
+// brightlink.ae's services (as in its Services menu), offered in the client dashboard's application form
+const BL_SERVICES = [
+  {
+  "title": "Business Setup in the UAE",
+  "slug": "business-setup-in-the-uae",
+  "link": "/en/services/business-setup-in-the-uae",
+  "category": "Company formation"
+  },
+  {
+  "title": "Establishing a Business on the Mainland",
+  "slug": "establishing-a-business-on-the-mainland",
+  "link": "/en/services/establishing-a-business-on-the-mainland",
+  "category": "Company formation"
+  },
+  {
+  "title": "Creating a Business in Free Zone",
+  "slug": "freezone-company-formation",
+  "link": "/en/services/freezone-company-formation",
+  "category": "Company formation"
+  },
+  {
+  "title": "Establishment of Offshore Company",
+  "slug": "offshore-company-formation",
+  "link": "/en/services/offshore-company-formation",
+  "category": "Company formation"
+  },
+  {
+  "title": "UAE Trade License: Issuance & Renewal",
+  "slug": "trade-license",
+  "link": "/en/services/trade-license",
+  "category": "Company formation"
+  },
+  {
+  "title": "UAE E-Commerce License",
+  "slug": "ecommerce-license",
+  "link": "/en/services/ecommerce-license",
+  "category": "Company formation"
+  },
+  {
+  "title": "UAE Industrial License",
+  "slug": "industrial-license",
+  "link": "/en/services/industrial-license",
+  "category": "Company formation"
+  },
+  {
+  "title": "Professional License Dubai",
+  "slug": "professional-license",
+  "link": "/en/services/professional-license",
+  "category": "Company formation"
+  },
+  {
+  "title": "Commercial License Dubai",
+  "slug": "commercial-license",
+  "link": "/en/services/commercial-license",
+  "category": "Company formation"
+  },
+  {
+  "title": "General Trading License",
+  "slug": "general-trading-license",
+  "link": "/en/services/general-trading-license",
+  "category": "Company formation"
+  },
+  {
+  "title": "Tourism License Dubai",
+  "slug": "tourism-license",
+  "link": "/en/services/tourism-license",
+  "category": "Company formation"
+  },
+  {
+  "title": "Holding Company License",
+  "slug": "holding-company-license",
+  "link": "/en/services/holding-company-license",
+  "category": "Company formation"
+  },
+  {
+  "title": "License Renewals in Dubai",
+  "slug": "license-renewals",
+  "link": "/en/services/license-renewals",
+  "category": "Company formation"
+  },
+  {
+  "title": "Nominee Services",
+  "slug": "nominee-services",
+  "link": "/en/services/nominee-services",
+  "category": "Company formation"
+  },
+  {
+  "title": "Flexi Desk & Virtual Office UAE",
+  "slug": "flexi-desk-virtual-office",
+  "link": "/en/services/flexi-desk-virtual-office",
+  "category": "Company formation"
+  },
+  {
+  "title": "Company Liquidation UAE",
+  "slug": "company-liquidation",
+  "link": "/en/services/company-liquidation",
+  "category": "Company formation"
+  },
+  {
+  "title": "Bank Account Assistance",
+  "slug": "bank-account-assistance",
+  "link": "/en/services/bank-account-assistance",
+  "category": "Banking, tax & compliance"
+  },
+  {
+  "title": "Corporate Bank Account Opening UAE",
+  "slug": "corporate-bank-account-opening",
+  "link": "/en/services/corporate-bank-account-opening",
+  "category": "Banking, tax & compliance"
+  },
+  {
+  "title": "Personal Bank Account Opening UAE",
+  "slug": "personal-bank-account-opening",
+  "link": "/en/services/personal-bank-account-opening",
+  "category": "Banking, tax & compliance"
+  },
+  {
+  "title": "Offshore Bank Account Opening UAE",
+  "slug": "offshore-bank-account-opening",
+  "link": "/en/services/offshore-bank-account-opening",
+  "category": "Banking, tax & compliance"
+  },
+  {
+  "title": "VAT Registration",
+  "slug": "vat-registration",
+  "link": "/en/services/vat-registration",
+  "category": "Banking, tax & compliance"
+  },
+  {
+  "title": "VAT De-registration",
+  "slug": "vat-deregistration",
+  "link": "/en/services/vat-deregistration",
+  "category": "Banking, tax & compliance"
+  },
+  {
+  "title": "VAT Filing",
+  "slug": "vat-filing",
+  "link": "/en/services/vat-filing",
+  "category": "Banking, tax & compliance"
+  },
+  {
+  "title": "Corporate Tax Registration",
+  "slug": "corporate-tax-registration",
+  "link": "/en/services/corporate-tax-registration",
+  "category": "Banking, tax & compliance"
+  },
+  {
+  "title": "Corporate Tax Compliance",
+  "slug": "corporate-tax-compliance",
+  "link": "/en/services/corporate-tax-compliance",
+  "category": "Banking, tax & compliance"
+  },
+  {
+  "title": "Corporate Tax Return Filing",
+  "slug": "corporate-tax-return-filing",
+  "link": "/en/services/corporate-tax-return-filing",
+  "category": "Banking, tax & compliance"
+  },
+  {
+  "title": "Bookkeeping Services",
+  "slug": "bookkeeping-services",
+  "link": "/en/services/bookkeeping-services",
+  "category": "Banking, tax & compliance"
+  },
+  {
+  "title": "Residency Visas in the UAE",
+  "slug": "residence-visa",
+  "link": "/en/services/residence-visa",
+  "category": "Visas & PRO services"
+  },
+  {
+  "title": "Golden Visa",
+  "slug": "dubai-golden-visa",
+  "link": "/en/uae-golden-visa/dubai-golden-visa",
+  "category": "Visas & PRO services"
+  },
+  {
+  "title": "Investor Visa",
+  "slug": "investor-visa",
+  "link": "/en/services/investor-visa",
+  "category": "Visas & PRO services"
+  },
+  {
+  "title": "Dependent Visas",
+  "slug": "family-visa",
+  "link": "/en/uae-golden-visa/family-visa",
+  "category": "Visas & PRO services"
+  },
+  {
+  "title": "Employment Visa Services",
+  "slug": "employment-visa-services",
+  "link": "/en/services/employment-visa-services",
+  "category": "Visas & PRO services"
+  },
+  {
+  "title": "PRO Services",
+  "slug": "pro-services",
+  "link": "/en/services/pro-services",
+  "category": "Visas & PRO services"
+  },
+  {
+  "title": "Virtual Work Visa",
+  "slug": "virtual-work-visa",
+  "link": "/en/services/virtual-work-visa",
+  "category": "Visas & PRO services"
+  },
+  {
+  "title": "Tourist Visa",
+  "slug": "tourist-visa",
+  "link": "/en/services/tourist-visa",
+  "category": "Visas & PRO services"
+  },
+  {
+  "title": "Maid Visa",
+  "slug": "maid-visa",
+  "link": "/en/services/maid-visa",
+  "category": "Visas & PRO services"
+  },
+  {
+  "title": "Amer Center",
+  "slug": "amer-center",
+  "link": "/en/services/amer-center",
+  "category": "Visas & PRO services"
+  },
+  {
+  "title": "Emirates ID Services",
+  "slug": "emirates-id-services",
+  "link": "/en/services/emirates-id-services",
+  "category": "Visas & PRO services"
+  },
+  {
+  "title": "Power of Attorney",
+  "slug": "power-of-attorney",
+  "link": "/en/services/power-of-attorney",
+  "category": "Visas & PRO services"
+  },
+  {
+  "title": "Legal Translation",
+  "slug": "legal-translation",
+  "link": "/en/services/legal-translation",
+  "category": "Visas & PRO services"
+  },
+  {
+  "title": "Document Attestation",
+  "slug": "document-attestation",
+  "link": "/en/services/document-attestation",
+  "category": "Visas & PRO services"
+  },
+  {
+  "title": "Wills & Testament",
+  "slug": "wills-testament",
+  "link": "/en/services/wills-testament",
+  "category": "Visas & PRO services"
+  },
+  {
+  "title": "DLD Trustee Services",
+  "slug": "dld-trustee-services",
+  "link": "/en/services/dld-trustee-services",
+  "category": "Property & support"
+  },
+  {
+  "title": "RERA License Dubai",
+  "slug": "rera-license",
+  "link": "/en/services/rera-license",
+  "category": "Property & support"
+  },
+  {
+  "title": "Property Revaluation",
+  "slug": "property-revaluation",
+  "link": "/en/services/property-revaluation",
+  "category": "Property & support"
+  },
+  {
+  "title": "Medical & EID",
+  "slug": "medical-and-emirates-id",
+  "link": "/en/services/medical-and-emirates-id",
+  "category": "Property & support"
+  },
+  {
+  "title": "Visa Validity Checker",
+  "slug": "visa-validity-checker",
+  "link": "/en/services/visa-validity-checker",
+  "category": "Property & support"
+  },
+  {
+  "title": "ILOE Insurance",
+  "slug": "iloe-insurance",
+  "link": "/en/services/iloe-insurance",
+  "category": "Property & support"
+  },
+  {
+  "title": "Driver's License in the UAE",
+  "slug": "drivers-license",
+  "link": "/en/services/drivers-license",
+  "category": "Property & support"
+  },
+  {
+  "title": "Product Registration",
+  "slug": "product-registration",
+  "link": "/en/services/product-registration",
+  "category": "Property & support"
+  },
+  {
+  "title": "Trademark Registration",
+  "slug": "trademark-registration",
+  "link": "/en/services/trademark-registration",
+  "category": "Property & support"
+  }
+  ];
 
 async function main() {
   // 1) Admin user
@@ -65,12 +366,16 @@ async function main() {
     if (fs.existsSync(f)) fs.unlinkSync(f);
   }
 
-  // 2) The UAE visas offered in the client dashboard (Admin → Services). The website pages themselves are the
-  //    finished HTML in site/public and need no database content.
-  if ((await prisma.service.count()) === 0 || force) {
-    if (force) await prisma.service.deleteMany({});
-    for (const [i, s] of VS_SERVICES.entries()) await prisma.service.create({ data: { ...s, category: 'main', order: i + 1, active: true } });
-    console.log(`✔ ${VS_SERVICES.length} visa services`);
+  // 2) brightlink.ae's services in the client dashboard (Admin → Services). The website pages themselves are the
+  //    finished HTML in site/public and need no database content. A database that still has only the old
+  //    starter visas (tourist / transit) gets Brightlink's list instead.
+  const OLD = ['tourist30-single', 'tourist30-multiple', 'tourist60-single', 'tourist60-multiple', 'transit48', 'transit96'];
+  const rows = await prisma.service.findMany({ select: { slug: true } });
+  const onlyOld = rows.length > 0 && rows.every((r) => OLD.includes(r.slug || ''));
+  if (rows.length === 0 || onlyOld || force) {
+    if (force || onlyOld) await prisma.service.deleteMany({});
+    for (const [i, s] of BL_SERVICES.entries()) await prisma.service.create({ data: { ...s, icon: 'star', order: i + 1, active: true } });
+    console.log(`✔ ${BL_SERVICES.length} Brightlink services`);
   }
 }
 

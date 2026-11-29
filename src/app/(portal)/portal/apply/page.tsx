@@ -12,28 +12,34 @@ import './apply.css';
 export const metadata: Metadata = { title: 'Apply online' };
 export const dynamic = 'force-dynamic';
 
-const OTHER_DOCS = ['Passport scan (valid 6+ months)', 'Passport-style photo (white background)', 'Flight booking', 'Hotel reservation'];
-const TRANSIT_DOCS = ['Passport scan (valid 6+ months)', 'Passport-style photo (white background)', 'Onward flight ticket'];
+// documents asked for each kind of service
+const DOCS: Record<string, string[]> = {
+  'Company formation': ['Passport copy of every shareholder', 'Passport-style photo (white background)', 'UAE visa or entry stamp (if in the UAE)', 'Proposed company names and business activity'],
+  'Banking, tax & compliance': ['Passport copy', 'Emirates ID (if any)', 'Trade licence', 'Company documents (MOA, bank statements if any)'],
+  'Visas & PRO services': ['Passport scan (valid 6+ months)', 'Passport-style photo (white background)', 'Emirates ID or current visa (if any)'],
+  'Property & support': ['Passport copy', 'Emirates ID (if any)', 'Related documents (title deed, licence, contract…)'],
+};
+const OTHER_DOCS = ['Passport scan (valid 6+ months)', 'Passport-style photo (white background)'];
+const ORDER = ['Company formation', 'Visas & PRO services', 'Banking, tax & compliance', 'Property & support', 'Other services'];
 
-/** Services from Admin > Services, in the groups of the application form. */
+/** Services from Admin > Services, in the groups of the application form (the service's category). */
 async function applyServices(): Promise<ApplyService[]> {
-  const rows = await prisma.service.findMany({ where: { active: true }, orderBy: [{ category: 'asc' }, { order: 'asc' }] });
+  const rows = await prisma.service.findMany({ where: { active: true }, orderBy: [{ order: 'asc' }] });
   const list = rows.map((r) => {
-    const transit = /transit|stopover/i.test(r.title);
-    const fam = /tourist/i.test(r.title);
+    const group = r.category && r.category !== 'main' && r.category !== 'additional' ? r.category : 'Other services';
     return {
       id: r.slug || r.id,
       label: r.title,
-      group: transit ? 'Transit visas' : /tourist/i.test(r.title) ? 'Tourist visas' : 'Other services',
+      group,
       note: r.subtitle || undefined,
       price: r.price || undefined,
-      docs: transit ? TRANSIT_DOCS : OTHER_DOCS,
-      family: fam,
+      docs: DOCS[group] || OTHER_DOCS,
+      // family members can be added to visa applications
+      family: group === 'Visas & PRO services' && /visa|residen|dependent|golden/i.test(r.title),
     };
   });
-  const ORDER = ['Tourist visas', 'Transit visas', 'Other services'];
-  list.sort((a, b) => ORDER.indexOf(a.group) - ORDER.indexOf(b.group));
-  return list.length ? list : [{ id: 'tourist30-single', label: '30-Day Tourist Visa (Single entry)', group: 'Tourist visas', docs: OTHER_DOCS, family: true }];
+  list.sort((a, b) => (ORDER.indexOf(a.group) + 99) % 99 - (ORDER.indexOf(b.group) + 99) % 99);
+  return list.length ? list : [{ id: 'business-setup-in-the-uae', label: 'Business Setup in the UAE', group: 'Company formation', docs: DOCS['Company formation'], family: false }];
 }
 
 /** Online application (the Abu Dhabi Golden Visa form): inside the dashboard when signed in, on its own page otherwise. */
