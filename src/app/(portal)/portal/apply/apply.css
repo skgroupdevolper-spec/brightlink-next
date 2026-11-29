@@ -136,3 +136,9 @@ html[dir='rtl'] .wstep{ animation-name: wzin-rtl; }
 .apply-public .auth-top{ margin: 0 0 26px; padding-top: 22px; }
 .apply-public .ph{ margin-bottom: 18px; }
 @media (max-width: 640px){.apply-public{ padding: 0 14px 40px; }}
+/* Brightlink: step numbers readable (white on red), finished steps red with a white tick, clean phone row */
+.apply-steps li.on span{ background: linear-gradient(135deg, #e31e25, #b40208); color: #fff; box-shadow: 0 4px 12px rgba(227, 30, 37, .3); }
+.apply-steps li.done span{ background: #fde8e9; color: #b40208; }
+.apply-steps li.on{ color: #1b1d1d; }
+@media (max-width: 640px){ .apply-steps{ justify-content: space-between; padding: 8px 10px; } .apply-steps li, .apply-steps li.on{ box-shadow: none; background: none; padding: 0; } .apply-steps li span{ width: 30px; height: 30px; } }
+.aw-card[aria-pressed='true'] .aw-ic{ color: #fff; }
