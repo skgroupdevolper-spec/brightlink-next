@@ -259,6 +259,9 @@ function withMoreLangs(xml: string): string {
   return out.replace('</urlset>', extra.join('\n') + '\n</urlset>');
 }
 
+// version of /bl-site.css and /bl-site.js (raise it when they change, so browsers load the new files)
+const BL_ASSETS = 9;
+
 // The header's "Contact Us" button (phone icon) is "Apply now" and opens the online application
 const APPLY_NOW: Record<string, string> = { en: 'Apply now', ar: 'قدّم الآن', ru: 'Подать заявку', de: 'Jetzt beantragen', es: 'Solicitar ahora', fr: 'Faire une demande', tr: 'Hemen başvur', zh: '立即申请' };
 function withApplyButton(html: string, lang: string) {
@@ -344,7 +347,7 @@ export async function renderPage(pathname: string, search: string, src: RenderSo
   }
   const styling = await src.styling();
   // the newest version of the site's own script and styles (browsers keep older ones otherwise)
-  let page: string = withApplyButton(html as string, reqLang && ownFiles ? reqLang : 'en').replace('/bl-site.css?v=8"', '/bl-site.css?v=8"').replace('/bl-site.js?v=8"', '/bl-site.js?v=8"');
+  let page: string = withApplyButton(html as string, reqLang && ownFiles ? reqLang : 'en').replace(/\/bl-site\.(css|js)\?v=\d+"/g, (m, ext) => '/bl-site.' + ext + '?v=' + BL_ASSETS + '"');
   // header with the menu and footer changed in Admin → Header, menu & footer (every page)
   if (changed && ex.chrome && (ex.chrome.header || ex.chrome.footer)) page = applyChrome(page, ex.chrome);
   if (Object.keys(govs).length) {
