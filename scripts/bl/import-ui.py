@@ -123,7 +123,7 @@ for lang in LANGS:
             for r in json.load(open(os.path.join(tabs_dir, lang + '.json'), encoding='utf-8')):
                 if r.get('html'):
                     key = re.sub(r'^/' + lang, '', r['page']) or ''
-                    per.setdefault(key, {}).setdefault(f'tab:{r["list"]}:{r["depth"]}:{norm(r["text"])}', r['html'])
+                    per.setdefault(key, {}).setdefault(f'tab:{r["list"]}:{r["depth"]}:{norm(r["text"])}' + (f'|{norm(r["ctx"])}' if r.get('ctx') else ''), r['html'])
         for key, ps in per.items():
             b2 = ''.join(f'<template data-ui="{H.escape(k)}">{clean(v)}</template>' for k, v in sorted(ps.items()))
             dst = os.path.join(out, lang, '_bl-ui', 'p' + key, 'index.html')

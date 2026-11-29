@@ -35,6 +35,20 @@ for (const lang of LANGS) {
           await page.waitForTimeout(700);
           const html = await page.evaluate(({ li, src }) => { const AREA = eval(src); const tl = document.querySelectorAll('[role="tablist"]')[li]; const a = AREA(tl); return { html: a ? a.outerHTML : '', depth: (() => { let n = 0, x = tl; while (x && x !== a) { x = x.parentElement; n++; } return n; })() }; }, { li, src: AREA.toString() });
           result.push({ lang, page: p, list: li, tab: ti, text: r, depth: html.depth, html: html.html });
+          // tab lists inside what this tab shows (Dubai Golden Visa: Conditions / Documents / Steps of each route):
+          // each of their tabs too, saved with the tab that is selected above it
+          const inner = await page.evaluate(({ li }) => { const all = [...document.querySelectorAll('[role="tablist"]')]; const tl = all[li]; let a = tl.parentElement; for (let k = 0; k < 6 && a; k++, a = a.parentElement) { const ins = all.filter((x, j) => j > li && a.contains(x)); if (ins.length) return ins.map((x) => [all.indexOf(x), x.querySelectorAll('[role="tab"]').length]); } return []; }, { li });
+          for (const [il, n] of inner) {
+            for (let it = 0; it < n; it++) {
+              const t2 = await page.evaluate(({ il, it }) => { const tab = document.querySelectorAll('[role="tablist"]')[il].querySelectorAll('[role="tab"]')[it]; tab.scrollIntoView({ block: 'center' }); tab.click(); return (tab.innerText || '').trim().slice(0, 80); }, { il, it });
+              await page.waitForTimeout(600);
+              const h2 = await page.evaluate(({ il, src }) => { const AREA = eval(src); const tl = document.querySelectorAll('[role="tablist"]')[il]; const a = AREA(tl); return { html: a ? a.outerHTML : '', depth: (() => { let n = 0, x = tl; while (x && x !== a) { x = x.parentElement; n++; } return n; })() }; }, { il, src: AREA.toString() });
+              result.push({ lang, page: p, list: il, tab: it, text: t2, depth: h2.depth, html: h2.html, ctx: r });
+            }
+            // back to the first inner tab, so the next route starts as on the website
+            await page.evaluate(({ il }) => { const tab = document.querySelectorAll('[role="tablist"]')[il].querySelector('[role="tab"]'); if (tab) tab.click(); }, { il });
+            await page.waitForTimeout(300);
+          }
         }
       }
     } catch (e) {

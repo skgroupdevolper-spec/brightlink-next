@@ -181,7 +181,19 @@
     var li = [].indexOf.call(d.querySelectorAll('[role="tablist"]'), tl);
     var txt = norm(b.innerText || b.getAttribute('aria-label'));
     pageUi().then(function () {
-      var key = Object.keys(pageParts).filter(function (k) { var m = k.match(/^tab:(\d+):(\d+):(.*)$/); return m && +m[1] === li && m[3] === txt; })[0];
+      // the tab, saved together with the tab selected in another list (route → its Conditions / Documents / Steps);
+      // numbers at the end of a tab's name (counts) may differ
+      var bare = function (x) { return String(x).replace(/\s*\d+$/, ''); };
+      var ctxs = [].map.call(d.querySelectorAll('[role="tablist"] [role="tab"][aria-selected="true"]'), function (x) { return x === b || x.closest('[role="tablist"]') === tl ? '' : norm(x.innerText || ''); }).filter(Boolean);
+      var keys = Object.keys(pageParts), key = null;
+      [true, false].some(function (withCtx) {
+        key = keys.filter(function (k) {
+          var m = k.match(/^tab:(\d+):(\d+):([^|]*)(?:\|(.*))?$/);
+          if (!m || +m[1] !== li || bare(m[3]) !== bare(txt)) return false;
+          return withCtx ? !!m[4] && ctxs.indexOf(m[4]) >= 0 : !m[4];
+        })[0];
+        return !!key;
+      });
       if (!key) { sectionPress(b); return; }
       var depth = +key.split(':')[2], a = tl;
       for (var k = 0; k < depth && a.parentElement; k++) a = a.parentElement;
