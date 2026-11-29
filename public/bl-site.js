@@ -558,6 +558,83 @@
       update();
     });
   }
+  // ---- document checklists (Golden Visa, family visa, services) and the newsletter tick box
+  var START = {"en": {"Send my list to Brightlink": "Start my application", "Send my list": "Start my application"}, "ar": {"أرسل قائمتي إلى Brightlink": "ابدأ طلبي", "أرسل قائمتي": "ابدأ طلبي"}, "ru": {"Отправить мой список в Brightlink": "Начать оформление", "Отправить мой список": "Начать оформление"}, "de": {"Meine Liste an Brightlink senden": "Meinen Antrag starten", "Meine Liste senden": "Meinen Antrag starten"}, "es": {"Enviar mi lista a Brightlink": "Iniciar mi solicitud", "Enviar mi lista": "Iniciar mi solicitud"}, "fr": {"Envoyer ma liste à Brightlink": "Démarrer ma demande", "Envoyer ma liste": "Démarrer ma demande"}, "tr": {"Listemi Brightlink'e gönder": "Başvurumu başlat", "Listemi gönder": "Başvurumu başlat"}, "zh": {"将我的清单发送给 Brightlink": "开始我的申请", "发送我的清单": "开始我的申请"}};
+  var BOX_ON = 'border-color: var(--a); color: rgb(255, 255, 255); background: var(--a);';
+  function waText(a) { try { return decodeURIComponent((a.getAttribute('href').split('text=')[1] || '').split('&')[0]); } catch (e) { return ''; } }
+  function tickBox(inp) {
+    var lab = inp.closest('label');
+    if (!lab) return;
+    var box = inp.nextElementSibling;
+    if (!box) return;
+    var on = inp.checked;
+    // newsletter (white text on dark): the box turns red and its tick appears
+    if (box.classList.contains('border-white/40') || box.classList.contains('border-primary')) {
+      box.classList.toggle('border-white/40', !on);
+      ['scale-105', 'border-primary', 'bg-primary'].forEach(function (c) { box.classList.toggle(c, on); });
+      var tk = box.querySelector('svg');
+      if (tk) { tk.classList.toggle('opacity-0', !on); tk.classList.toggle('opacity-100', on); }
+      return;
+    }
+    if (!/border-color/.test(box.getAttribute('style') || '') && !box.hasAttribute('data-bl-off')) return;
+    if (!box.hasAttribute('data-bl-off')) box.setAttribute('data-bl-off', box.getAttribute('style') || '');
+    box.setAttribute('style', on ? BOX_ON : box.getAttribute('data-bl-off'));
+    if (lab.classList.contains('border-line/60') || lab.classList.contains('border-transparent')) {
+      lab.classList.toggle('border-line/60', !on); lab.classList.toggle('hover:border-ink/25', !on); lab.classList.toggle('border-transparent', on);
+      lab.style.background = on ? 'var(--soft)' : '';
+    }
+    var title = [].filter.call(lab.querySelectorAll('span'), function (x) { return x !== box && !box.contains(x) && /text-ink/.test(x.className); })[0];
+    if (title) {
+      if (title.classList.contains('block')) title.classList.toggle('opacity-70', on);
+      else { title.classList.toggle('text-ink', !on); title.classList.toggle('text-ink/70', on); }
+    }
+    checklistSummary(lab);
+  }
+  function titleOf(lab) {
+    var box = lab.querySelector('input') && lab.querySelector('input').nextElementSibling;
+    var t = [].filter.call(lab.querySelectorAll('span'), function (x) { return x !== box && !(box && box.contains(x)) && /text-ink/.test(x.className); })[0];
+    return t ? t.textContent.trim() : '';
+  }
+  function checklistSummary(lab) {
+    // the list and its summary box (count, bar, WhatsApp button) share the nearest container that has both
+    var root = lab.parentElement, wa = null;
+    for (var i = 0; i < 8 && root; i++, root = root.parentElement) { wa = root.querySelector('a[href*="wa.me"]'); if (wa) break; }
+    if (!root) return;
+    var labs = [].filter.call(root.querySelectorAll('label'), function (l) { var x = l.querySelector('input[type="checkbox"]'); return x && x.nextElementSibling && x.nextElementSibling.hasAttribute('data-bl-off') || (x && /border-color/.test((x.nextElementSibling && x.nextElementSibling.getAttribute('style')) || '')); });
+    var total = labs.length, done = 0, left = [];
+    labs.forEach(function (l) { if (l.querySelector('input').checked) done++; else left.push(titleOf(l)); });
+    // count "0 / 6"
+    [].forEach.call(root.querySelectorAll('.tabular-nums'), function (n) {
+      var tn = n.firstChild;
+      if (tn && tn.nodeType === 3 && /^\s*\d+\s*$/.test(tn.textContent) && /\/\s*\d+/.test(n.textContent)) tn.textContent = String(done);
+    });
+    // progress bar
+    [].forEach.call(root.querySelectorAll('div[style*="width"]'), function (b) { if (/var\(--a2\)/.test(b.getAttribute('style') || '')) b.style.width = (total ? done / total * 100 : 0) + '%'; });
+    if (!wa) return;
+    if (!wa.hasAttribute('data-bl-text')) {
+      wa.setAttribute('data-bl-text', waText(wa));
+      var tn2 = [].filter.call(wa.childNodes, function (c) { return c.nodeType === 3 && c.textContent.trim(); })[0];
+      if (tn2) wa.setAttribute('data-bl-label', tn2.textContent);
+    }
+    var orig = wa.getAttribute('data-bl-text'), names = labs.map(titleOf);
+    var at = -1;
+    names.forEach(function (n) { var k = n ? orig.indexOf(n) : -1; if (k >= 0 && (at < 0 || k < at)) at = k; });
+    if (at < 0) return;
+    var head = orig.slice(0, at), msg;
+    if (left.length) msg = head + left.join(', ') + '.';
+    else msg = head.replace(/\s*I still need help with:\s*$/, '').replace("I'm applying for", 'I have all the documents for').replace("I'm interested in:", 'I have all the documents for:').replace(/\.\s*$/, '') + ". What's next?";
+    wa.setAttribute('href', wa.getAttribute('href').split('text=')[0] + 'text=' + encodeURIComponent(msg));
+    var label = wa.getAttribute('data-bl-label');
+    if (label) {
+      var tn3 = [].filter.call(wa.childNodes, function (c) { return c.nodeType === 3 && c.textContent.trim(); })[0];
+      var start = (START[lang] || START.en)[label.trim()];
+      if (tn3 && start) tn3.textContent = left.length ? label : start;
+    }
+  }
+  d.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t && t.type === 'checkbox' && t.closest('label')) tickBox(t);
+  });
   function start() {
     propertySlider();
     checklists();
