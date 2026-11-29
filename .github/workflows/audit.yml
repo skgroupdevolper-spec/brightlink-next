@@ -7,6 +7,9 @@ on:
       site:
         description: 'Our site'
         default: 'https://solitary-hamlet.1wp.site'
+      only:
+        description: 'Only these languages (e.g. en), empty = all'
+        default: ''
 permissions:
   contents: read
 jobs:
@@ -28,6 +31,7 @@ jobs:
           mkdir -p /tmp/c && cd /tmp/c && npm init -y >/dev/null && npm i playwright@1.49.1 >/dev/null
           npx playwright install --with-deps chromium >/dev/null
       - name: Check
+        if: ${{ inputs.only == '' || contains(format(',{0},', matrix.langs), format(',{0},', inputs.only)) }}
         env:
           LANGS: ${{ matrix.langs }}
           NODE_PATH: /tmp/c/node_modules
@@ -35,7 +39,10 @@ jobs:
           cp scripts/ci/visible-audit.mjs /tmp/c/
           cd /tmp/c && node visible-audit.mjs "${{ inputs.site }}" https://brightlink.ae report.md
           cat report.md >> "$GITHUB_STEP_SUMMARY"
+          echo "=====REPORT=====" && cat report.md
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: report-${{ strategy.job-index }}
           path: /tmp/c/report.md
+          if-no-files-found: ignore
