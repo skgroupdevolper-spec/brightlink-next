@@ -1071,3 +1071,81 @@ tr.bulk-on > td, li.bulk-on { background: #f5f0f0; }
 .auth-ticks li { color: #f6f6f6; }
 .auth-ticks li::before { background: rgba(227, 30, 37, 0.16); color: var(--gold); border: 1px solid rgba(227, 30, 37, 0.35); }
 .phero .muted, .phero small { color: rgba(247, 242, 233, 0.65); }
+
+/* =====================================================================================
+   Brightlink polish: brightlink.ae fonts and colours, readable text on every red area
+   ===================================================================================== */
+@font-face { font-family: 'Actay'; src: url(/fonts/Actay-Regular.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Actay Wide'; src: url(/fonts/ActayWide-Bold.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Space Grotesk'; src: url(/fonts/SpaceGrotesk-Regular.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Space Grotesk'; src: url(/fonts/SpaceGrotesk-Medium.woff2) format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Space Grotesk'; src: url(/fonts/SpaceGrotesk-Bold.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+:root {
+  --display: 'Actay Wide', 'Space Grotesk', system-ui, sans-serif;
+  --body: 'Space Grotesk', 'Actay', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --bl-red: #e31e25; --bl-red-2: #b40208; --bl-deep: #7a0a10; --bl-ink: #1b1d1d; --bl-line: #ececec; --bl-soft: #f6f6f6;
+  /* neutral greys instead of the old olive tones; green only for "done / paid" */
+  --ink-soft: #474747; --muted: #767676; --cream: #fdf3f3; --line: rgba(27, 29, 29, 0.1); --ok: #157f3c; --gold-light: #ffb8ba;
+}
+body { font-family: var(--body); color: var(--bl-ink); background: #f7f7f7; }
+h1, h2, h3, .ph h2, .panel-h h2, .qa h2 { font-family: var(--display); font-weight: 700; letter-spacing: -.01em; color: var(--bl-ink); }
+.panel h2 { font-size: clamp(17px, 1.6vw, 20px); }
+:is(.ohero, .so-h, .paybox, .hero, .pay-card) :is(h1, h2, h3) { color: #fff; }
+
+/* numbers and small labels on white cards */
+.stat b, .kpi b, .num { color: var(--bl-ink); }
+
+/* badges: red with white numbers on light areas, white with red numbers on red areas */
+.cs-side a em, .cs-nav em, .side a em { background: var(--bl-red) !important; color: #fff !important; font-weight: 700; }
+.cs-side a.on em, .cs-side a[aria-current] em { background: #fff !important; color: var(--bl-red) !important; box-shadow: 0 0 0 1px rgba(227, 30, 37, .25); }
+.so-h { background: linear-gradient(120deg, var(--bl-red-2), var(--bl-deep)); }
+.so-h h2 { font-size: 18px; }
+.so-h h2 em { background: #fff !important; color: var(--bl-red) !important; font-weight: 800; }
+.so-h p { color: rgba(255, 255, 255, .85); }
+
+/* the file's red header: every chip and amount readable */
+.ohero { background: radial-gradient(120% 140% at 0% 0%, var(--bl-red), var(--bl-deep) 65%); }
+.ohero::after { background: radial-gradient(closest-side, rgba(255, 255, 255, .16), transparent); }
+.oh-k { color: rgba(255, 255, 255, .85); }
+.oh-chips .chip, .oh-chips .stc, .ohero .stc, .ohero dd.stc { background: rgba(255, 255, 255, .16) !important; color: #fff !important; border: 1px solid rgba(255, 255, 255, .28); }
+.oh-due { color: #fff !important; opacity: .9; font-weight: 700; }
+.ohero .oh-bar, .ohero progress, .ohero [class*="bar"] { background-color: rgba(255, 255, 255, .22); }
+
+/* "Ready to proceed?" pay banner: clean red, white text */
+.paybox { background: linear-gradient(110deg, var(--bl-deep), var(--bl-red-2) 55%, var(--bl-red)) !important; border: 0 !important; box-shadow: 0 20px 40px -26px rgba(122, 10, 16, .8) !important; }
+.paybox b, .paybox strong, .paybox h3 { color: #fff !important; }
+.paybox p { color: rgba(255, 255, 255, .92); }
+.paybox .btn-gold, .paybox .btn { background: #fff !important; color: var(--bl-red) !important; border: 0; font-weight: 800; }
+.paybox .btn-gold:hover, .paybox .btn:hover { background: #fff5f5 !important; }
+
+/* soft boxes */
+.lockbox { background: #fff7f7; border-color: #f3b9bb; color: #4a4a4a; }
+.lockbox b { color: var(--bl-ink); }
+
+/* buttons: solid Brightlink red, white text; outline buttons red on white */
+.btn-gold, .btn-red, .btn.primary { background: linear-gradient(135deg, var(--bl-red), var(--bl-red-2)) !important; color: #fff !important; border: 0; }
+.btn-gold:hover, .btn-red:hover { filter: brightness(1.06); }
+.btn-ghost, .btn-line, .btn.outline { color: var(--bl-red-2); border-color: rgba(227, 30, 37, .45); background: #fff; }
+
+/* sidebar: thin neutral line and slim scrollbar */
+.cs-side { border-inline-end-color: var(--bl-line) !important; scrollbar-width: thin; scrollbar-color: rgba(227, 30, 37, .35) transparent; }
+.cs-side::-webkit-scrollbar { width: 6px; } .cs-side::-webkit-scrollbar-thumb { background: rgba(227, 30, 37, .35); border-radius: 6px; }
+.cs-side a.on, .cs-side a[aria-current] { background: #fdeeee; color: var(--bl-red-2); }
+
+/* panels */
+.panel { border-color: var(--bl-line); box-shadow: 0 1px 2px rgba(0, 0, 0, .03), 0 18px 40px -34px rgba(27, 29, 29, .35); }
+
+/* tablets */
+@media (max-width: 1024px) {
+  .ohero { grid-template-columns: 1fr; align-items: start; }
+  .paybox { flex-direction: column; align-items: stretch; }
+  .paybox .btn-gold, .paybox .btn { width: 100%; justify-content: center; }
+}
+/* phones */
+@media (max-width: 640px) {
+  .ohero { padding: 18px; border-radius: 18px; }
+  .oh-ref { font-size: 24px; }
+  .so-h { padding: 14px; }
+  .panel h2 { font-size: 17px; }
+  h1 { font-size: 24px; }
+}

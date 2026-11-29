@@ -678,3 +678,11 @@ main h1, main h2, main h3, main h4 { overflow-wrap: break-word; }
 .admin-root .bg-white.rounded-2xl, .admin-root .rounded-2xl.bg-white { border-color: #f1dede; }
 .admin-root .ring-gray-200\/70, .admin-root .ring-gray-200 { --tw-ring-color: #f1e3e3; }
 .admin-root .admin-input:focus { border-color: #e31e25; box-shadow: 0 0 0 3px rgba(227, 30, 37, 0.15); }
+
+/* admin: brightlink.ae fonts (Actay Wide headings, Space Grotesk text) */
+@font-face { font-family: 'Actay Wide'; src: url(/fonts/ActayWide-Bold.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Space Grotesk'; src: url(/fonts/SpaceGrotesk-Regular.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Space Grotesk'; src: url(/fonts/SpaceGrotesk-Medium.woff2) format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Space Grotesk'; src: url(/fonts/SpaceGrotesk-Bold.woff2) format('woff2'); font-weight: 700; font-display: swap; }
+.admin-root, .admin-bg { font-family: 'Space Grotesk', system-ui, sans-serif; }
+.admin-root .font-display, .admin-bg .font-display, .admin-bg h1, .admin-bg h2 { font-family: 'Actay Wide', 'Space Grotesk', sans-serif; letter-spacing: -.01em; }
