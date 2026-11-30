@@ -902,14 +902,14 @@
   function fitHeader() {
     var h = d.querySelector('header.sticky');
     if (!h) return;
-    h.classList.remove('bl-fit1', 'bl-fit2', 'bl-fit3');
+    h.classList.remove('bl-fit1', 'bl-fit2', 'bl-fit3', 'bl-fit4');
     if (innerWidth < 1024) return;
     var over = function () {
       var lang = [].filter.call(h.querySelectorAll('button[aria-haspopup="listbox"]'), function (b) { return b.getClientRects().length; })[0];
       var row = h.querySelector('.shell > div');
       return (lang && lang.getBoundingClientRect().right > d.documentElement.clientWidth - 4) || (row && row.scrollWidth > row.clientWidth + 1);
     };
-    ['bl-fit1', 'bl-fit2', 'bl-fit3'].some(function (c) { if (!over()) return true; h.classList.add(c); return false; });
+    ['bl-fit1', 'bl-fit2', 'bl-fit3', 'bl-fit4'].some(function (c) { if (!over()) return true; h.classList.add(c); return false; });
   }
   var fitT = null;
   addEventListener('resize', function () { clearTimeout(fitT); fitT = setTimeout(fitHeader, 120); });
