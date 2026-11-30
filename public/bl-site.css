@@ -30,3 +30,12 @@ ul[role="listbox"][aria-label]{scrollbar-width:thin}
   header button[aria-controls="mobile-nav"]{width:38px!important;height:38px!important}
 }
 @media (max-width:350px){.bl-cta-copy .bl-ic-user{display:none!important}}
+/* desktop header: when a language's words are long (German, Russian…), it is tightened step by step so that
+   everything, the language button included, stays on screen */
+header.bl-fit1 .bl-cta{gap:6px!important}
+header.bl-fit1 .bl-cta .bl-apply{padding-left:16px!important;padding-right:16px!important;font-size:15px!important}
+header.bl-fit2 nav{padding-left:0!important;padding-right:0!important}
+header.bl-fit2 nav ul{gap:10px!important}
+header.bl-fit2 .bl-cta .bl-apply{font-size:14px!important;padding-left:14px!important;padding-right:14px!important}
+header.bl-fit3 nav ul{gap:8px!important}
+header.bl-fit3 nav ul .text-18{font-size:16px!important}

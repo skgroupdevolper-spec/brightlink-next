@@ -898,7 +898,24 @@
     SLIM.forEach(function (c) { h.classList.toggle(c, slim); });
   }
   addEventListener('scroll', headerSize, { passive: true });
+  // ---- desktop header: tightened step by step until the language button fits on screen
+  function fitHeader() {
+    var h = d.querySelector('header.sticky');
+    if (!h) return;
+    h.classList.remove('bl-fit1', 'bl-fit2', 'bl-fit3');
+    if (innerWidth < 1024) return;
+    var over = function () {
+      var lang = [].filter.call(h.querySelectorAll('button[aria-haspopup="listbox"]'), function (b) { return b.getClientRects().length; })[0];
+      var row = h.querySelector('.shell > div');
+      return (lang && lang.getBoundingClientRect().right > d.documentElement.clientWidth - 4) || (row && row.scrollWidth > row.clientWidth + 1);
+    };
+    ['bl-fit1', 'bl-fit2', 'bl-fit3'].some(function (c) { if (!over()) return true; h.classList.add(c); return false; });
+  }
+  var fitT = null;
+  addEventListener('resize', function () { clearTimeout(fitT); fitT = setTimeout(fitHeader, 120); });
+  if (d.fonts && d.fonts.ready) d.fonts.ready.then(fitHeader);
   function start() {
+    fitHeader();
     headerSize();
     propertySlider();
     mapCycle();
