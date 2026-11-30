@@ -457,6 +457,15 @@
       x.style.background = on ? 'var(--a)' : '';
     });
     var name = b.textContent.trim(), box = grp.parentElement;
+    // the route cards ("Six ways to qualify"): the chosen one gets the coloured border and shadow
+    [].forEach.call(d.querySelectorAll('button'), function (c) {
+      var h3 = c.querySelector('h3');
+      if (!h3 || !/rounded-3xl/.test(c.className)) return;
+      var on = h3.textContent.trim() === name;
+      c.classList.toggle('border-line/60', !on);
+      c.classList.toggle('shadow-xl', on);
+      c.style.borderColor = on ? 'var(--a)' : '';
+    });
     // the same route is selected in "Steps for each route" below (the page does not move)
     var here = b.closest('section');
     var below = [].filter.call(d.querySelectorAll('button[aria-pressed], button[role="tab"]'), function (x) { return x.closest('section') !== here && x.textContent.trim().indexOf(name) === 0; })[0];
