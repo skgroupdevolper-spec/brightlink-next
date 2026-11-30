@@ -417,6 +417,57 @@
   // ---- one listener for the whole page
   // a card that names a choice further down the page (Dubai Golden Visa: "Fixed deposit … Requirements"):
   // that choice is selected and the page moves to it, as on the website
+  // select the choice named <name> further down the page and move there
+  function goRoute(name, here) {
+    var target = [].filter.call(d.querySelectorAll('button[aria-pressed], button[role="tab"]'), function (x) {
+      return x.closest('section') !== here && x.textContent.trim().indexOf(name) === 0;
+    })[0];
+    if (!target) return false;
+    if (target.getAttribute('aria-pressed') !== 'true' && target.getAttribute('aria-selected') !== 'true') target.click();
+    setTimeout(function () {
+      var t = d.querySelector('button[aria-pressed="true"], button[role="tab"][aria-selected="true"]');
+      var sec = (target.isConnected ? target : t || target).closest('section') || target;
+      var head = d.querySelector('header');
+      scrollTo({ top: sec.getBoundingClientRect().top + scrollY - (head ? head.getBoundingClientRect().height : 0) - 8, behavior: 'smooth' });
+    }, 60);
+    return true;
+  }
+  // "What do you have?" (Dubai Golden Visa): a choice is highlighted and the fee changes; "See requirements" opens it below
+  var R_ON = 'border-transparent text-white shadow-md'.split(' '), R_OFF = 'border-line/70 text-ink hover:border-ink/30'.split(' ');
+  function radioPick(b) {
+    var grp = b.closest('[role="radiogroup"]');
+    if (!grp || !b.classList.contains('rounded-xl')) return false;
+    [].forEach.call(grp.querySelectorAll('[role="radio"]'), function (x) {
+      var on = x === b;
+      x.setAttribute('aria-checked', on ? 'true' : 'false');
+      R_ON.forEach(function (c) { x.classList.toggle(c, on); });
+      R_OFF.forEach(function (c) { x.classList.toggle(c, !on); });
+      x.style.background = on ? 'var(--a)' : '';
+    });
+    // the fee shown on this route's card further down ("From AED 4,175")
+    var name = b.textContent.trim(), box = grp.parentElement;
+    var fee = box && box.querySelector('p.tabular-nums');
+    var card = [].filter.call(d.querySelectorAll('button'), function (x) { var h = x.querySelector('h3'); return h && h.textContent.trim() === name; })[0];
+    var m = card && card.textContent.match(/(\d[\d,.\s\u00a0]*\d)/g);
+    if (fee && m) {
+      var tn = [].filter.call(fee.childNodes, function (n) { return n.nodeType === 3 && /\d/.test(n.textContent); })[0];
+      var target = m[m.length - 1].trim();
+      if (tn) {
+        var from = +tn.textContent.replace(/\D/g, '') || 0, to = +target.replace(/\D/g, ''), sep = (target.match(/[,.\s\u00a0](?=\d{3}$)/) || [','])[0], t0 = null;
+        var f = function (v) { return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, sep); };
+        var step = function (ts) { if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / 500); tn.textContent = f(Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(step); };
+        requestAnimationFrame(step);
+      }
+    }
+    return true;
+  }
+  function seeRequirements(b) {
+    var box = b.closest('.p-5') || b.parentElement.parentElement;
+    var grp = box && box.querySelector('[role="radiogroup"]');
+    if (!grp || b.getAttribute('role')) return false;
+    var on = grp.querySelector('[role="radio"][aria-checked="true"]');
+    return on ? goRoute(on.textContent.trim(), b.closest('section')) : false;
+  }
   function routeCard(b) {
     var h = b.querySelector('h3');
     if (!h || b.hasAttribute('aria-pressed') || b.getAttribute('role') === 'tab') return false;
@@ -456,6 +507,22 @@
     }
     var al = (b.getAttribute('aria-label') || '').toLowerCase();
     if (b.getAttribute('role') === 'tab' && tabPress(b)) { e.preventDefault(); return; }
+    if (b.getAttribute('role') === 'radio' && radioPick(b)) { e.preventDefault(); return; }
+    if (b.getAttribute('role') === 'radio' && b.closest('[role="radiogroup"]') && b.closest('section')) {
+      // Family visa: the saved section for this choice, then the exact amount written on the choice ("from AED 1,060")
+      var lbl = b.textContent.trim();
+      sectionPress(b);
+      setTimeout(function () {
+        var g = [].filter.call(d.querySelectorAll('[role="radiogroup"]'), function (x) { return [].some.call(x.querySelectorAll('[role="radio"]'), function (r) { return r.textContent.trim() === lbl; }); })[0];
+        var on = g && g.querySelector('[role="radio"][aria-checked="true"]');
+        var nums = on && on.textContent.match(/\d[\d,.\s\u00a0]*\d/g);
+        var fee = g && g.closest('section').querySelector('p.tabular-nums');
+        var tn = fee && [].filter.call(fee.childNodes, function (n) { return n.nodeType === 3 && /\d/.test(n.textContent); })[0];
+        if (tn && nums) tn.textContent = tn.textContent.replace(/\d[\d,.\s\u00a0]*\d|\d/, nums[nums.length - 1].trim());
+      }, 30);
+      return;
+    }
+    if (seeRequirements(b)) { e.preventDefault(); return; }
     if (routeCard(b)) { e.preventDefault(); return; }
     if (!ctl && !b.getAttribute('aria-haspopup') && !b.closest('form') && b.type !== 'submit' && b.closest('section') && !b.closest('[role="dialog"]')) { sectionPress(b); return; }
     if (b.classList.contains('fixed') && /calculator|калькулятор|حاسب|rechner|calculadora|calculatrice|hesap|计算/.test(al)) { e.preventDefault(); dialog('calc', b); return; }
