@@ -82,7 +82,18 @@
       d.querySelectorAll(CX).forEach(function (e) { if (e.getBoundingClientRect().top < h) { cxShow(e); if (cio) cio.unobserve(e); } });
     }, 150);
   }, { passive: true });
-  function showAll(n) { n.querySelectorAll(VIS).forEach(show); n.querySelectorAll(CX).forEach(cxShow); setTimeout(timelines, 0); }
+  // a choice that carries its own amount ("Newborn from AED 1,060"): the big amount shows exactly that
+  function exactFee(n) {
+    [].forEach.call(n.querySelectorAll('[role="radiogroup"]'), function (g) {
+      var on = g.querySelector('[role="radio"][aria-checked="true"]');
+      var nums = on && on.textContent.match(/\d[\d,.\s\u00a0]*\d/g);
+      var sec = g.closest('section');
+      var fee = sec && sec.querySelector('p.tabular-nums');
+      var tn = fee && [].filter.call(fee.childNodes, function (x) { return x.nodeType === 3 && /\d/.test(x.textContent); })[0];
+      if (tn && nums && !on.classList.contains('rounded-xl')) tn.textContent = tn.textContent.replace(/\d[\d,.\s\u00a0]*\d|\d/, nums[nums.length - 1].trim());
+    });
+  }
+  function showAll(n) { n.querySelectorAll(VIS).forEach(show); n.querySelectorAll(CX).forEach(cxShow); exactFee(n.closest ? (n.closest('section') || n) : n); setTimeout(timelines, 0); }
 
   // ---- open / close
   var open = null; // { btn, el, close }
@@ -508,20 +519,6 @@
     var al = (b.getAttribute('aria-label') || '').toLowerCase();
     if (b.getAttribute('role') === 'tab' && tabPress(b)) { e.preventDefault(); return; }
     if (b.getAttribute('role') === 'radio' && radioPick(b)) { e.preventDefault(); return; }
-    if (b.getAttribute('role') === 'radio' && b.closest('[role="radiogroup"]') && b.closest('section')) {
-      // Family visa: the saved section for this choice, then the exact amount written on the choice ("from AED 1,060")
-      var lbl = b.textContent.trim();
-      sectionPress(b);
-      setTimeout(function () {
-        var g = [].filter.call(d.querySelectorAll('[role="radiogroup"]'), function (x) { return [].some.call(x.querySelectorAll('[role="radio"]'), function (r) { return r.textContent.trim() === lbl; }); })[0];
-        var on = g && g.querySelector('[role="radio"][aria-checked="true"]');
-        var nums = on && on.textContent.match(/\d[\d,.\s\u00a0]*\d/g);
-        var fee = g && g.closest('section').querySelector('p.tabular-nums');
-        var tn = fee && [].filter.call(fee.childNodes, function (n) { return n.nodeType === 3 && /\d/.test(n.textContent); })[0];
-        if (tn && nums) tn.textContent = tn.textContent.replace(/\d[\d,.\s\u00a0]*\d|\d/, nums[nums.length - 1].trim());
-      }, 30);
-      return;
-    }
     if (seeRequirements(b)) { e.preventDefault(); return; }
     if (routeCard(b)) { e.preventDefault(); return; }
     if (!ctl && !b.getAttribute('aria-haspopup') && !b.closest('form') && b.type !== 'submit' && b.closest('section') && !b.closest('[role="dialog"]')) { sectionPress(b); return; }
@@ -843,6 +840,7 @@
   }
   function start() {
     propertySlider();
+    exactFee(d);
     officeHours();
     counters();
     timelines();
