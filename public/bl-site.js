@@ -459,12 +459,12 @@
     var name = b.textContent.trim(), box = grp.parentElement;
     var fee = box && box.querySelector('p.tabular-nums');
     var card = [].filter.call(d.querySelectorAll('button'), function (x) { var h = x.querySelector('h3'); return h && h.textContent.trim() === name; })[0];
-    var m = card && card.textContent.match(/(\d[\d,.\s\u00a0]*\d)/g);
+    var m = card && card.textContent.match(/(\d[\d,.\s\u00a0\u202f]*\d)/g);
     if (fee && m) {
       var tn = [].filter.call(fee.childNodes, function (n) { return n.nodeType === 3 && /\d/.test(n.textContent); })[0];
       var target = m[m.length - 1].trim();
       if (tn) {
-        var from = +tn.textContent.replace(/\D/g, '') || 0, to = +target.replace(/\D/g, ''), sep = (target.match(/[,.\s\u00a0](?=\d{3}$)/) || [','])[0], t0 = null;
+        var from = +tn.textContent.replace(/\D/g, '') || 0, to = +target.replace(/\D/g, ''), sep = (target.match(/[,.\s\u00a0\u202f](?=\d{3}$)/) || [','])[0], t0 = null;
         var f = function (v) { return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, sep); };
         var step = function (ts) { if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / 500); tn.textContent = f(Math.round(from + (to - from) * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(step); };
         requestAnimationFrame(step);
