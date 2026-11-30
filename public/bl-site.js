@@ -695,8 +695,9 @@
   function timelines() {
     lines = [];
     d.querySelectorAll('ol').forEach(function (ol) {
-      var line = [].filter.call(ol.children, function (c) { return c.tagName === 'SPAN' && /transition-\[height\]/.test(c.className); })[0];
+      var line = [].filter.call(ol.children, function (c) { return c.tagName === 'SPAN' && /transition-\[(height|width)\]/.test(c.className); })[0];
       if (!line) return;
+      var across = /transition-\[width\]/.test(line.className);
       var items = [].filter.call(ol.children, function (c) { return c.tagName === 'LI'; }).map(function (li) {
         var c = [].filter.call(li.children, function (x) { return x.tagName === 'SPAN' && /rounded-full/.test(x.className); })[0];
         var card = [].filter.call(li.children, function (x) { return /rounded-2xl/.test(x.className); })[0];
@@ -705,7 +706,7 @@
       var sec = ol.closest('section') || ol.parentElement;
       var ring = sec.querySelector('circle[class*="stroke-dasharray"]');
       var cnt = [].filter.call(sec.querySelectorAll('span.tabular-nums'), function (x) { return /^\s*\d+\s*\/\s*\d+\s*$/.test(x.textContent); })[0];
-      lines.push({ ol: ol, line: line, items: items, ring: ring, cnt: cnt });
+      lines.push({ ol: ol, line: line, items: items, ring: ring, cnt: cnt, across: across });
     });
     if (lines.length) stepScroll();
   }
@@ -720,16 +721,19 @@
         if (!t.ol.isConnected) return;
         var r = t.ol.getBoundingClientRect();
         var p = Math.max(0, Math.min(1, (mark - r.top) / (r.height || 1)));
-        t.line.style.height = 'calc((100% - 2rem) * ' + p.toFixed(4) + ')';
+        if (t.across) t.line.style.width = (p * 80).toFixed(3) + '%';
+        else t.line.style.height = 'calc((100% - 2rem) * ' + p.toFixed(4) + ')';
         if (t.ring) t.ring.setAttribute('stroke-dasharray', (p * 97.4).toFixed(2) + ' 97.4');
         var k = 0;
-        t.items.forEach(function (it) {
-          var on = it.c.getBoundingClientRect().top <= mark;
+        var n = t.items.length;
+        t.items.forEach(function (it, i) {
+          // across the page (family visa "Day 0 … Later"): step i is reached at i/(n-1) of the way; it keeps its number
+          var on = t.across ? (i === 0 || p >= i / Math.max(1, n - 1) - 1e-6) : it.c.getBoundingClientRect().top <= mark;
           if (on) k++;
           if (on === it.on) return;
           it.on = on;
           it.c.setAttribute('style', on ? STEP_ON : it.off);
-          it.c.innerHTML = on ? TICK : it.num;
+          if (!t.across) it.c.innerHTML = on ? TICK : it.num;
           if (it.card) {
             it.card.classList.toggle('border-line/40', !on); it.card.classList.toggle('opacity-70', !on);
             it.card.classList.toggle('border-line/60', on); it.card.classList.toggle('shadow-md', on);
