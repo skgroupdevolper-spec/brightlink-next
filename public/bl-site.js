@@ -455,8 +455,12 @@
       R_OFF.forEach(function (c) { x.classList.toggle(c, !on); });
       x.style.background = on ? 'var(--a)' : '';
     });
-    // the fee shown on this route's card further down ("From AED 4,175")
     var name = b.textContent.trim(), box = grp.parentElement;
+    // the same route is selected in "Steps for each route" below (the page does not move)
+    var here = b.closest('section');
+    var below = [].filter.call(d.querySelectorAll('button[aria-pressed], button[role="tab"]'), function (x) { return x.closest('section') !== here && x.textContent.trim().indexOf(name) === 0; })[0];
+    if (below && below.getAttribute('aria-pressed') !== 'true' && below.getAttribute('aria-selected') !== 'true') below.click();
+    // the fee shown on this route's card further down ("From AED 4,175")
     var fee = box && box.querySelector('p.tabular-nums');
     var card = [].filter.call(d.querySelectorAll('button'), function (x) { var h = x.querySelector('h3'); return h && h.textContent.trim() === name; })[0];
     var m = card && card.textContent.match(/(\d[\d,.\s\u00a0\u202f]*\d)/g);
