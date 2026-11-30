@@ -487,7 +487,7 @@
     return true;
   }
   function seeRequirements(b) {
-    var box = b.closest('.p-5') || b.parentElement.parentElement;
+    var box = b.closest('.p-5');
     var grp = box && box.querySelector('[role="radiogroup"]');
     if (!grp || b.getAttribute('role')) return false;
     var on = grp.querySelector('[role="radio"][aria-checked="true"]');
@@ -543,7 +543,7 @@
     if (seeRequirements(b)) { e.preventDefault(); return; }
     if (routeCard(b)) { e.preventDefault(); return; }
     if (!ctl && !b.getAttribute('aria-haspopup') && !b.closest('form') && b.type !== 'submit' && b.closest('section') && !b.closest('[role="dialog"]')) { sectionPress(b); return; }
-    if (b.classList.contains('fixed') && /calculator|калькулятор|حاسب|rechner|calculadora|calculatrice|hesap|计算/.test(al)) { e.preventDefault(); dialog('calc', b); return; }
+    if (b === calcButton() || b.classList.contains('fixed') && /calculat|калькулятор|حاسب|rechner|calculadora|hesap|计算/.test(al)) { e.preventDefault(); dialog('calc', b); return; }
   });
   // desktop menus open when the mouse is over them (as on the website) and close when it leaves
   var hoverT = null;
@@ -575,9 +575,13 @@
     menuBtn.parentElement.insertBefore(c, menuBtn.parentElement.firstChild);
   }
   // phones: the AI chat sits just above the calculator button (same side), smaller
+  // the round fee-calculator button fixed in a bottom corner (any language)
+  function calcButton() {
+    return [].filter.call(d.querySelectorAll('button.fixed'), function (b) { return /\bbottom-6\b/.test(b.className) && /\b(left|right)-6\b/.test(b.className) && b.getAttribute('aria-label'); })[0] || null;
+  }
   function chatAboveCalc() {
     var chat = d.getElementById('chatBtn'), panel = d.getElementById('chatPanel');
-    var calc = d.querySelector('button.fixed[aria-label*="alculator"], button.fixed[aria-label*="calc" i]');
+    var calc = calcButton();
     if (!chat) return;
     var place = function () {
       if (innerWidth > 639 || !calc) { chat.style.removeProperty('bottom'); chat.style.removeProperty('left'); chat.style.removeProperty('right'); return; }
