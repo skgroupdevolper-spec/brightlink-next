@@ -93,9 +93,10 @@ for lang in LANGS:
                     parts.setdefault('ctl:' + b['controls'], p['html'])
             elif p['how'] == 'listbox' and b.get('popup') == 'listbox' and x['view'] == 'desktop':
                 parts.setdefault('langs', p['html'])
-            elif p['how'] == 'dialog' and 'calculators' in (b['label'] or '').lower() + ' ' + b['text'].lower() and x['view'] == 'desktop':
+            elif p['how'] == 'dialog' and x['view'] == 'desktop' and 'fb-title' not in p['html'][:400] and 'aria-modal="true"' in p['html'][:200]:
+                # the fee calculators popup, in every language (recognised by its shape, not by its English name)
                 parts.setdefault('calc', p['html'])
-            elif p['how'] == 'dialog' and 'calculator' not in p['html'][:300] and x['view'] == 'desktop' and 'fb-title' in p['html'][:400]:
+            elif p['how'] == 'dialog' and x['view'] == 'desktop' and 'fb-title' in p['html'][:400]:
                 parts.setdefault('feedback', p['html'])
     # forms: how each kind of form looks with missing fields, sending, sent and failed (the whole section)
     for fr in forms:

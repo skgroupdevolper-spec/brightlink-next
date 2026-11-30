@@ -37,6 +37,20 @@ function fileCache(p: string) {
   return 'public, max-age=604800, stale-while-revalidate=86400';
 }
 
+// the chat button and box in the visitor's language: [button, close, message, send]
+const CHAT_LABELS: Record<string, [string, string, string, string]> = {
+  en: ['Chat', 'Close chat', 'Type your message…', 'Send'],
+  ar: ['دردشة', 'إغلاق الدردشة', 'اكتب رسالتك…', 'إرسال'],
+  ru: ['Чат', 'Закрыть чат', 'Введите сообщение…', 'Отправить'],
+  de: ['Chat', 'Chat schließen', 'Nachricht eingeben…', 'Senden'],
+  es: ['Chat', 'Cerrar chat', 'Escribe tu mensaje…', 'Enviar'],
+  fr: ['Chat', 'Fermer le chat', 'Écrivez votre message…', 'Envoyer'],
+  tr: ['Sohbet', 'Sohbeti kapat', 'Mesajınızı yazın…', 'Gönder'],
+  zh: ['聊天', '关闭聊天', '输入您的消息…', '发送'],
+  ur: ['چیٹ', 'چیٹ بند کریں', 'اپنا پیغام لکھیں…', 'بھیجیں'],
+  hi: ['चैट', 'चैट बंद करें', 'अपना संदेश लिखें…', 'भेजें'],
+};
+
 // The AI assistant (Admin → Website chat): only when switched on, its script takes over the site's own chat panel
 const chatCache: { at: number; on: boolean; cfg: Awaited<ReturnType<typeof getChatConfig>> | null } = { at: 0, on: false, cfg: null };
 async function withChat(html: string, pathname: string) {
@@ -50,8 +64,9 @@ async function withChat(html: string, pathname: string) {
   const lang = (pathname.match(/^\/([a-z]{2})(\/|$)/) || [])[1] || 'en';
   const conf = JSON.stringify(widgetConfig(chatCache.cfg, lang)).replace(/</g, '\\u003c');
   // brightlink.ae pages have no chat of their own: the button and panel the chat script works with
+  const L = CHAT_LABELS[lang] || CHAT_LABELS.en;
   const name = String(chatCache.cfg.botName || 'Assistant').replace(/[<>&"]/g, '');
-  const box = html.includes('id="chatPanel"') ? '' : `<link rel="stylesheet" href="/bl-chat.css?v=2"><button id="chatBtn" aria-label="Chat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="19" height="19"><path d="M21 11.5a8.5 8.5 0 01-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1121 11.5z"/></svg>Chat</button><div id="chatPanel" hidden><div class="chat-head"><img src="/brand/vs-emblem-64.png" alt=""><div><b>${name}</b><span></span></div><button id="chatClose" aria-label="Close chat">&times;</button></div><div class="chat-body" id="chatBody"></div><div class="chat-chips" id="chatChips"></div><form class="chat-input" id="chatForm"><input id="chatText" type="text" autocomplete="off" aria-label="Message"><button type="submit">Send</button></form></div>`;
+  const box = html.includes('id="chatPanel"') ? '' : `<link rel="stylesheet" href="/bl-chat.css?v=3"><button id="chatBtn" aria-label="${L[0]}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="19" height="19"><path d="M21 11.5a8.5 8.5 0 01-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1121 11.5z"/></svg>${L[0]}</button><div id="chatPanel" hidden><div class="chat-head"><img src="/brand/vs-emblem-64.png" alt=""><div><b>${name}</b><span></span></div><button id="chatClose" aria-label="${L[1]}">&times;</button></div><div class="chat-body" id="chatBody"></div><div class="chat-chips" id="chatChips"></div><form class="chat-input" id="chatForm"><input id="chatText" type="text" autocomplete="off" aria-label="${L[2]}" placeholder="${L[2]}"><button type="submit">${L[3]}</button></form></div>`;
   const tag = `${box}<script>window.VS_CHAT=${conf}</script><script src="/vs-chat.js?v=4" defer></script>`;
   const i = html.lastIndexOf('</body>');
   return i < 0 ? html + tag : html.slice(0, i) + tag + html.slice(i);
