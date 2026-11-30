@@ -439,13 +439,14 @@
       var t = d.querySelector('button[aria-pressed="true"], button[role="tab"][aria-selected="true"]');
       var sec = (target.isConnected ? target : t || target).closest('section') || target;
       var head = d.querySelector('header');
-      scrollTo({ top: sec.getBoundingClientRect().top + scrollY - (head ? head.getBoundingClientRect().height : 0) - 8, behavior: 'smooth' });
+      var mt = parseFloat(getComputedStyle(sec).scrollMarginTop) || (head ? head.getBoundingClientRect().height : 0);
+      scrollTo({ top: sec.getBoundingClientRect().top + scrollY - mt - 100, behavior: 'smooth' });
     }, 60);
     return true;
   }
   // "What do you have?" (Dubai Golden Visa): a choice is highlighted and the fee changes; "See requirements" opens it below
   var R_ON = 'border-transparent text-white shadow-md'.split(' '), R_OFF = 'border-line/70 text-ink hover:border-ink/30'.split(' ');
-  function radioPick(b) {
+  function radioPick(b, onlyHere) {
     var grp = b.closest('[role="radiogroup"]');
     if (!grp || !b.classList.contains('rounded-xl')) return false;
     [].forEach.call(grp.querySelectorAll('[role="radio"]'), function (x) {
@@ -459,7 +460,7 @@
     // the same route is selected in "Steps for each route" below (the page does not move)
     var here = b.closest('section');
     var below = [].filter.call(d.querySelectorAll('button[aria-pressed], button[role="tab"]'), function (x) { return x.closest('section') !== here && x.textContent.trim().indexOf(name) === 0; })[0];
-    if (below && below.getAttribute('aria-pressed') !== 'true' && below.getAttribute('aria-selected') !== 'true') below.click();
+    if (!onlyHere && below && below.getAttribute('aria-pressed') !== 'true' && below.getAttribute('aria-selected') !== 'true') below.click();
     // the fee shown on this route's card further down ("From AED 4,175")
     var fee = box && box.querySelector('p.tabular-nums');
     var card = [].filter.call(d.querySelectorAll('button'), function (x) { var h = x.querySelector('h3'); return h && h.textContent.trim() === name; })[0];
@@ -497,7 +498,7 @@
       var t = d.querySelector('button[aria-pressed="true"], button[aria-selected="true"]');
       var sec = (target.isConnected ? target : t || target).closest('section') || target;
       var head = d.querySelector('header');
-      var y = sec.getBoundingClientRect().top + scrollY - (head ? head.getBoundingClientRect().height : 0) - 8;
+      var y = sec.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(sec).scrollMarginTop) || (head ? head.getBoundingClientRect().height : 0)) - 100;
       scrollTo({ top: y, behavior: 'smooth' });
     }, 60);
     return true;
@@ -521,7 +522,14 @@
       return;
     }
     var al = (b.getAttribute('aria-label') || '').toLowerCase();
-    if (b.getAttribute('role') === 'tab' && tabPress(b)) { e.preventDefault(); return; }
+    if (b.getAttribute('role') === 'tab' && tabPress(b)) {
+      e.preventDefault();
+      // a route chosen below: "What do you have?" at the top shows the same route and its fee
+      var rn = b.textContent.trim();
+      var hero = [].filter.call(d.querySelectorAll('[role="radiogroup"] [role="radio"]'), function (r) { return r.textContent.trim() === rn && r.classList.contains('rounded-xl'); })[0];
+      if (hero && hero.getAttribute('aria-checked') !== 'true') radioPick(hero, true);
+      return;
+    }
     if (b.getAttribute('role') === 'radio' && radioPick(b)) { e.preventDefault(); return; }
     if (seeRequirements(b)) { e.preventDefault(); return; }
     if (routeCard(b)) { e.preventDefault(); return; }
@@ -864,7 +872,21 @@
       c[(i + 1) % c.length].click();
     }, 4000);
   }
+  // ---- header: slimmer with a soft shadow once the page is scrolled, as on the website
+  var TALL = ['py-3', 'lg:pt-6', 'lg:pb-4'], SLIM = ['py-2', 'shadow-[0_10px_30px_-24px_rgba(0,0,0,0.4)]'], slim = false;
+  function headerSize() {
+    var h = d.querySelector('header.sticky');
+    if (!h) return;
+    var y = scrollY;
+    var want = slim ? y > 16 : y > 48;
+    if (want === slim) return;
+    slim = want;
+    TALL.forEach(function (c) { h.classList.toggle(c, !slim); });
+    SLIM.forEach(function (c) { h.classList.toggle(c, slim); });
+  }
+  addEventListener('scroll', headerSize, { passive: true });
   function start() {
+    headerSize();
     propertySlider();
     mapCycle();
     exactFee(d);
