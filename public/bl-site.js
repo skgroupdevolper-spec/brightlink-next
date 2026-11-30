@@ -838,8 +838,31 @@
     });
     if (offBoxes.length || offBadges.length) { officeTick(); setInterval(officeTick, 1000); }
   }
+  // ---- the world map of offices/clients (Services): moves to the next city every 4 seconds while on screen,
+  // until the visitor picks a city, as on the website
+  var mapStopped = false, mapTimer = null;
+  function mapCities() {
+    var all = [].filter.call(d.querySelectorAll('button[aria-pressed][aria-label]'), function (b) { return /,/.test(b.getAttribute('aria-label')); });
+    if (all.length < 4) return null;
+    var sec = all[0].closest('section');
+    return sec ? all.filter(function (b) { return b.closest('section') === sec; }) : null;
+  }
+  function mapCycle() {
+    if (!mapCities()) return;
+    d.addEventListener('click', function (e) { if (e.isTrusted && e.target.closest && e.target.closest('button[aria-pressed][aria-label]')) mapStopped = true; }, true);
+    mapTimer = setInterval(function () {
+      if (mapStopped || d.hidden) return;
+      var c = mapCities();
+      if (!c) return;
+      var r = c[0].closest('section').getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight) return;
+      var i = c.findIndex(function (b) { return b.getAttribute('aria-pressed') === 'true'; });
+      c[(i + 1) % c.length].click();
+    }, 4000);
+  }
   function start() {
     propertySlider();
+    mapCycle();
     exactFee(d);
     officeHours();
     counters();
