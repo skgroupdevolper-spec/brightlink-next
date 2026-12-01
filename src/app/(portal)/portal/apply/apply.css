@@ -164,3 +164,8 @@ html[dir='rtl'] .wstep{ animation-name: wzin-rtl; }
 .vi-steps li small{ display: block; color: #6b6b6b; font-size: 13px; margin-top: 2px; }
 .vi-steps-sm li > span{ width: 22px; height: 22px; font-size: 11.5px; }
 .vi-steps-sm li b{ font-size: 13px; padding-top: 2px; }
+
+/* the Back / Continue bar: soft Brightlink red */
+.apply-nav, .papply .apply-nav { background: linear-gradient(135deg, #fff1f1, #ffe3e4) !important; border: 1px solid #f5b8ba !important; box-shadow: 0 16px 34px -20px rgba(180, 2, 8, 0.45) !important; }
+.apply-nav .btn:not(.btn-red) { background: #fff; border-color: #f0c2c4; }
+@media (max-width: 980px) { .apply-nav { border-radius: 16px; padding: 12px; } }
