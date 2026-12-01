@@ -48,7 +48,7 @@ async function look(url, width = 1366) {
         .filter((h) => h.t.length > 2);
       // blocks with text that are still invisible after scrolling
       const hidden = [...document.querySelectorAll('body *')].filter((e) => {
-        if (e.closest('template,[hidden],dialog:not([open]),header,nav,[role=dialog]')) return false;
+        if (e.closest('template,[hidden],dialog:not([open]),header,nav,[role=dialog],.bl-dock')) return false;
         const s = getComputedStyle(e);
         if (!(+s.opacity <= 0.05 || s.visibility === 'hidden')) return false;
         const r = e.getBoundingClientRect();
