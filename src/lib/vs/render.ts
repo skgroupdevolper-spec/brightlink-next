@@ -6,7 +6,7 @@ import { applyVisual, type PageVisual } from './visual-core';
 import fs from 'fs';
 import path from 'path';
 import { htmlToRich, richToHtml } from './rich';
-import { applyChrome, applyRules } from './builder';
+import { applyChrome, applyMenus, applyRules } from './builder';
 import { WHATSAPP_NUMBER, SITE_URL, SITE_LANGS, OWN_LANGS, RTL_LANGS, DEFAULT_LANG, POSTS_BASE, POSTS_DIR, POSTS_INDEX } from './site';
 import { notFoundPage } from './notfound';
 import { buildHtmlPage, buildPost, buildSimplePage, emptyExtra, injectPostCards, setHead, sitemapXml, type SiteExtra } from './pages';
@@ -350,7 +350,12 @@ export async function renderPage(pathname: string, search: string, src: RenderSo
   // the newest version of the site's own script and styles (browsers keep older ones otherwise)
   let page: string = withApplyButton(html as string, reqLang && ownFiles ? reqLang : 'en').replace(/\/bl-site\.(css|js)\?v=\d+"/g, (m, ext) => '/bl-site.' + ext + '?v=' + BL_ASSETS + '"');
   // header with the menu and footer changed in Admin → Header, menu & footer (every page)
-  if (changed && ex.chrome && (ex.chrome.header || ex.chrome.footer)) page = applyChrome(page, ex.chrome);
+  const chromeLang = reqLang && ownFiles ? reqLang : 'en';
+  if (changed && ex.chrome) {
+    page = applyChrome(page, ex.chrome, chromeLang);
+    // drop-down menus and the phone menu edited in the admin
+    if (p === '/_bl-ui') page = applyMenus(page, ex.chrome.menus?.[chromeLang]);
+  }
   if (Object.keys(govs).length) {
     const gm = p.match(POST_RE);
     if (gm && govs[gm[1]] && (!own || reqLang)) {

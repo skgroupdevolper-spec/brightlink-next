@@ -11,7 +11,7 @@ import { buildPost, buildSimplePage, pageTexts } from '@/lib/vs/pages';
 import { engineProblem, ensureStrings, followEnglishChange, siteTexts, translateFields, translationOf } from '@/lib/vs/translate';
 import { translationConfig } from '@/lib/i18n/translate';
 import { syncAutoPosts } from '@/lib/vs/autopost';
-import { chromeParts, hideEl, isHidden, joinPage, pageImages, replaceImage, rootPaths, sectionLabel, showEl, splitPage, textSection, type Rule } from '@/lib/vs/builder';
+import { chromeFor, chromeParts, isMenuKey, uiTemplates, hideEl, isHidden, joinPage, pageImages, replaceImage, rootPaths, sectionLabel, showEl, splitPage, textSection, type Rule } from '@/lib/vs/builder';
 import { richToHtml } from '@/lib/vs/rich';
 import { englishPaths, englishExists, readEnglish, stripLang } from '@/lib/vs/files';
 import { OWN_LANGS } from '@/lib/vs/site';
@@ -217,14 +217,28 @@ export async function GET(req: Request, ctx: { params: Promise<{ action: string 
     }
     case 'chrome': {
       const c = await getVs('vs.chrome');
-      const home = readBuilt('/');
+      // each language with its own pages has its own header, footer and menus
+      const lang = OWN_LANGS.includes(String(url.searchParams.get('lang'))) ? String(url.searchParams.get('lang')) : 'en';
+      const own = (rel: string) => {
+        const f = path.join(SITE_ROOT, lang, rel);
+        return lang !== 'en' && fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null;
+      };
+      const home = own('index.html') || readBuilt('/');
       const parts = chromeParts(home);
+      const mine = chromeFor(c, lang);
+      const ui = own('_bl-ui/index.html') || (fs.existsSync(path.join(SITE_ROOT, 'en', '_bl-ui', 'index.html')) ? fs.readFileSync(path.join(SITE_ROOT, 'en', '_bl-ui', 'index.html'), 'utf8') : '');
+      const saved = c.menus?.[lang] || {};
+      const menus = uiTemplates(ui, isMenuKey).map((t) => ({ key: t.key, html: saved[t.key] ?? ui.slice(t.a, t.b), changed: saved[t.key] !== undefined }));
       return json(200, {
         ok: true,
-        header: c.header || (parts.header ? rootPaths(home.slice(parts.header.a, parts.header.b)) : ''),
-        footer: c.footer || (parts.footer ? rootPaths(home.slice(parts.footer.a, parts.footer.b)) : ''),
-        headerChanged: !!c.header,
-        footerChanged: !!c.footer,
+        lang,
+        langs: OWN_LANGS,
+        header: mine.header || (parts.header ? rootPaths(home.slice(parts.header.a, parts.header.b)) : ''),
+        footer: mine.footer || (parts.footer ? rootPaths(home.slice(parts.footer.a, parts.footer.b)) : ''),
+        headerChanged: !!mine.header,
+        footerChanged: !!mine.footer,
+        menus,
+        menusChanged: Object.keys(saved).length > 0,
         rules: c.rules || [],
       });
     }
@@ -557,14 +571,41 @@ export async function POST(req: Request, ctx: { params: Promise<{ action: string
     case 'chrome': {
       const c = await getVs('vs.chrome');
       const next = { ...c };
+      const lang = OWN_LANGS.includes(String(b.lang)) ? String(b.lang) : 'en';
+      const slot: { header?: string; footer?: string } = lang === 'en' ? { header: next.header, footer: next.footer } : { ...(next.byLang?.[lang] || {}) };
       for (const k of ['header', 'footer'] as const) {
-        if (b['reset' + (k === 'header' ? 'Header' : 'Footer')]) delete next[k];
+        if (b['reset' + (k === 'header' ? 'Header' : 'Footer')]) delete slot[k];
         else if (typeof b[k] === 'string') {
           const h = b[k].trim();
           const tag = k === 'header' ? '<header' : '<footer';
           if (h && !h.includes(tag)) return json(400, { ok: false, error: k === 'header' ? 'The header must keep its <header …> … </header> part' : 'The footer must start with <footer …>' });
-          if (h) next[k] = h.slice(0, 300000);
+          if (h) slot[k] = h.slice(0, 300000);
         }
+      }
+      if (lang === 'en') {
+        if (slot.header) next.header = slot.header;
+        else delete next.header;
+        if (slot.footer) next.footer = slot.footer;
+        else delete next.footer;
+      } else {
+        const byLang = { ...(next.byLang || {}) };
+        if (slot.header || slot.footer) byLang[lang] = { header: slot.header, footer: slot.footer };
+        else delete byLang[lang];
+        next.byLang = byLang;
+      }
+      // drop-down menus (ctl:…) and the phone menu (mob:…)
+      if (b.resetMenus || (b.menus && typeof b.menus === 'object')) {
+        const menus = { ...(next.menus || {}) };
+        const mine: Record<string, string> = b.resetMenus ? {} : { ...(menus[lang] || {}) };
+        if (!b.resetMenus)
+          for (const [k, v] of Object.entries(b.menus as Record<string, unknown>)) {
+            if (!isMenuKey(k) || k.length > 80) continue;
+            if (v === null) delete mine[k];
+            else if (typeof v === 'string') mine[k] = v.slice(0, 200000);
+          }
+        if (Object.keys(mine).length) menus[lang] = mine;
+        else delete menus[lang];
+        next.menus = menus;
       }
       if (Array.isArray(b.rules)) {
         next.rules = (b.rules as Rule[])

@@ -15,7 +15,7 @@ const BRAND_TAIL = ' | ' + SITE_NAME;
 
 /** What the admin added or changed (all optional) */
 export type SiteExtra = { pages: VsPage[]; posts: VsPost[]; meta: Record<string, VsPageMeta>; html: Record<string, string>; chrome?: Chrome };
-export const emptyExtra = (x: Partial<SiteExtra>) => !(x.pages?.length || x.posts?.length || Object.keys(x.meta || {}).length || Object.keys(x.html || {}).length || x.chrome?.header || x.chrome?.footer || x.chrome?.rules?.some((r) => r.on));
+export const emptyExtra = (x: Partial<SiteExtra>) => !(x.pages?.length || x.posts?.length || Object.keys(x.meta || {}).length || Object.keys(x.html || {}).length || x.chrome?.header || x.chrome?.footer || Object.keys(x.chrome?.byLang || {}).length || Object.keys(x.chrome?.menus || {}).length || x.chrome?.rules?.some((r) => r.on));
 
 const tplCache: Record<string, { mtime: number; html: string }> = {};
 function template(rel: string) {

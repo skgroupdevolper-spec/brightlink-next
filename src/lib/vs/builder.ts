@@ -133,7 +133,40 @@ export function replaceImage(html: string, from: string, to: string, alt?: strin
 
 /* ---------------------------------------------------------------- header, menu, footer and site-wide rules */
 export type Rule = { find: string; replace: string; on: boolean; kind: 'text' | 'image'; note?: string };
-export type Chrome = { header?: string; footer?: string; rules?: Rule[] };
+export type Chrome = {
+  header?: string;
+  footer?: string;
+  rules?: Rule[];
+  /** header/footer of a language with its own pages (ar, ru, …) */
+  byLang?: Record<string, { header?: string; footer?: string }>;
+  /** drop-down menus and the phone menu, per language: template key (ctl:…, mob:…) → HTML */
+  menus?: Record<string, Record<string, string>>;
+};
+/** the header/footer that a page in this language uses (English edits: English and the translated languages) */
+export function chromeFor(c: Chrome, lang: string): { header?: string; footer?: string } {
+  return lang === 'en' ? { header: c.header, footer: c.footer } : c.byLang?.[lang] || {};
+}
+/** the menu templates of a /_bl-ui file: key → [start of content, end of content] */
+export function uiTemplates(html: string, keep: (k: string) => boolean = () => true) {
+  const out: { key: string; a: number; b: number }[] = [];
+  const re = /<template data-ui="([^"]+)">/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(html))) {
+    const a = m.index + m[0].length;
+    const b = html.indexOf('</template>', a);
+    if (b < 0) break;
+    if (keep(m[1])) out.push({ key: m[1], a, b });
+    re.lastIndex = b;
+  }
+  return out;
+}
+export const isMenuKey = (k: string) => /^(ctl:|mob:)/.test(k);
+export function applyMenus(html: string, menus?: Record<string, string>) {
+  if (!menus || !Object.keys(menus).length) return html;
+  const t = uiTemplates(html, (k) => menus[k] !== undefined);
+  for (let i = t.length - 1; i >= 0; i--) html = html.slice(0, t[i].a) + menus[t[i].key] + html.slice(t[i].b);
+  return html;
+}
 
 /** the header (top strip + header with the menu) and the footer of a page */
 export function chromeParts(html: string) {
@@ -154,7 +187,8 @@ export function chromeParts(html: string) {
 /** links and pictures relative to the page folder → from the site root (the same header fits every page) */
 export const rootPaths = (h: string) => h.replace(/((?:src|href)=")(?:\.\.\/)+/g, '$1/').replace(/((?:src|href)=")(assets\/)/g, '$1/$2').replace(/(url\(['"]?)(?:\.\.\/)*(assets\/)/g, '$1/$2');
 
-export function applyChrome(html: string, c: Chrome) {
+export function applyChrome(html: string, all: Chrome, lang = 'en') {
+  const c = chromeFor(all, lang);
   if (!c.header && !c.footer) return html;
   const p = chromeParts(html);
   // footer first (it comes later in the page, so the header positions stay right)

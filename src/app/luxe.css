@@ -399,14 +399,14 @@ body { line-height: 1.65; }
 :is(.theme-light, .theme-sand, .theme-dark:not(main > :is(div, section, article, header):first-of-type, main > :is(div, section, article, header):first-of-type *, .site-footer)) .card-lift:not(.bg-ink, [class*='from-ink']):hover { outline-color: color-mix(in oklab, var(--brand-gold) 55%, transparent); outline-offset: -6px; }
 /* metallic gold icon tiles inside cards */
 .card-lift :is([class*='h-12'], [class*='h-14'], [class*='h-11']):is([class*='rounded']):has(> svg.lucide):not([class*='bg-ink']) {
-  background: linear-gradient(140deg, #f6e8c3 0%, var(--brand-gold-light) 30%, var(--brand-gold) 70%, color-mix(in oklab, var(--brand-gold) 75%, black) 100%) !important;
+  background: linear-gradient(140deg, #fde8e9 0%, var(--brand-gold-light) 30%, var(--brand-gold) 70%, color-mix(in oklab, var(--brand-gold) 75%, black) 100%) !important;
   color: #fff !important;
   box-shadow: 0 10px 24px -12px color-mix(in oklab, var(--brand-gold) 90%, transparent), inset 0 1px 0 rgba(255,255,255,.75), inset 0 -2px 6px rgba(0,0,0,.12);
 }
 
 /* buttons: metallic gold with a moving sheen */
 .btn-gold {
-  background: linear-gradient(120deg, #f6e8c3 0%, var(--brand-gold-light) 22%, var(--brand-gold) 48%, color-mix(in oklab, var(--brand-gold) 78%, black) 78%, var(--brand-gold-light) 100%);
+  background: linear-gradient(120deg, #fde8e9 0%, var(--brand-gold-light) 22%, var(--brand-gold) 48%, color-mix(in oklab, var(--brand-gold) 78%, black) 78%, var(--brand-gold-light) 100%);
   background-size: 220% 100%; background-position: 0% 0;
   border: 1px solid color-mix(in oklab, var(--brand-gold-light) 70%, white);
   transition: transform .25s ease, box-shadow .25s ease, background-position .6s ease, letter-spacing .3s ease;
@@ -549,7 +549,7 @@ img { image-rendering: auto; }
 }
 .rj-tab.is-on {
   color: #fff;
-  background: linear-gradient(120deg, #f6e8c3, var(--brand-gold-light) 30%, var(--brand-gold) 75%);
+  background: linear-gradient(120deg, #fde8e9, var(--brand-gold-light) 30%, var(--brand-gold) 75%);
   box-shadow: 0 14px 30px -14px color-mix(in oklab, var(--brand-gold) 90%, transparent), inset 0 1px 0 rgba(255,255,255,.7);
 }
 .rj-tab.is-on .rj-tab-num { background: var(--brand-ink); color: var(--brand-gold-light); }
@@ -585,7 +585,7 @@ img { image-rendering: auto; }
 .rj-link {
   display: none; position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 3;
   place-items: center; height: 3.1rem; width: 3.1rem; border-radius: 999px; color: #fff;
-  background: linear-gradient(140deg, #f6e8c3, var(--brand-gold-light) 35%, var(--brand-gold));
+  background: linear-gradient(140deg, #fde8e9, var(--brand-gold-light) 35%, var(--brand-gold));
   box-shadow: 0 0 0 6px var(--lx-ivory), 0 14px 30px -10px color-mix(in oklab, var(--brand-gold) 90%, transparent);
   animation: rj-nudge 2.4s ease-in-out infinite;
 }

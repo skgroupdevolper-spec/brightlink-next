@@ -37,6 +37,7 @@ import {
 } from 'lucide-react';
 import { Btn, Card, Empty, Modal, PageTitle, Spinner, Toggle, api, confirmDialog, toast } from './ui';
 import { ImageInput, MediaPickerModal } from './MediaPicker';
+import { ChromeFields } from './ChromeFields';
 import { cn } from '@/lib/utils';
 
 export const LANG_NAMES: Record<string, string> = {
@@ -1569,8 +1570,8 @@ function VisualEditor({ path }: { path: string }) {
   );
 }
 
-function LivePreview({ path }: { path: string }) {
-  const [lang, setLang] = useState('');
+function LivePreview({ path, lang: start }: { path: string; lang?: string }) {
+  const [lang, setLang] = useState(start && start !== 'en' ? start : '');
   const [k, setK] = useState(0);
   const url = (lang ? '/' + lang : '') + (path === '/' && lang ? '' : path);
   return (
@@ -2328,18 +2329,21 @@ export function PicturesPanel({ path, onChanged }: { path: string; onChanged?: (
 export function LayoutAdmin() {
   const { engine } = useEngine();
   const [d, setD] = useState<any>(null);
-  const [tab, setTab] = useState<'header' | 'footer' | 'rules'>('header');
+  const [tab, setTab] = useState<'header' | 'footer' | 'menus' | 'rules'>('header');
+  const [lang, setLang] = useState('en');
+  const [menu, setMenu] = useState('');
+  const [html, setHtml] = useState(false);
   const [busy, setBusy] = useState('');
   const [k, setK] = useState(0);
   const { run, busy: running, bar } = useLangRunner();
-  const load = useCallback(() => api(`${C}/chrome`).then(setD), []);
+  const load = useCallback(() => api(`${C}/chrome?lang=${lang}`).then(setD), [lang]);
   useEffect(() => {
     load();
   }, [load]);
   async function save(body: any, msg: string) {
     setBusy('save');
     try {
-      await api(`${C}/chrome`, 'POST', body);
+      await api(`${C}/chrome`, 'POST', { ...body, lang });
       toast(msg);
       await load();
       setK((x) => x + 1);
@@ -2379,6 +2383,7 @@ export function LayoutAdmin() {
           [
             ['header', `Header & menu${d.headerChanged ? ' (changed)' : ''}`],
             ['footer', `Footer & pop-ups${d.footerChanged ? ' (changed)' : ''}`],
+            ['menus', `Drop-down menus${d.menusChanged ? ' (changed)' : ''}`],
             ['rules', `Site-wide replacements (${rules.length})`],
           ] as const
         ).map(([t, l]) => (
@@ -2386,11 +2391,25 @@ export function LayoutAdmin() {
             {l}
           </button>
         ))}
+        {tab !== 'rules' && (
+          <label className="ml-auto flex items-center gap-2 text-sm font-semibold text-gray-600">
+            Language
+            <select className="admin-input !w-auto !py-1.5 text-sm" value={lang} onChange={(e) => setLang(e.target.value)}>
+              {(d.langs || ['en']).map((l: string) => (
+                <option key={l} value={l}>
+                  {l.toUpperCase()}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
       </div>
-      {tab !== 'rules' ? (
+      {tab === 'menus' ? (
+        <MenusEditor d={d} lang={lang} menu={menu} setMenu={setMenu} busy={busy} save={save} k={k} />
+      ) : tab !== 'rules' ? (
         <div className="grid gap-5 xl:grid-cols-2">
           <Card
-            title={tab === 'header' ? 'Header and menu (HTML)' : 'Footer (HTML)'}
+            title={tab === 'header' ? 'Header and menu' : 'Footer'}
             actions={
               <div className="flex gap-2">
                 {(tab === 'header' ? d.headerChanged : d.footerChanged) && (
@@ -2409,15 +2428,22 @@ export function LayoutAdmin() {
             }
           >
             <div className="p-4">
-              <p className="mb-2 text-xs text-gray-500">
+              <p className="mb-3 text-xs text-gray-500">
                 {tab === 'header'
-                  ? 'Menu items are the <li><a href="…">…</a></li> lines; drop-down menus are the "mega" blocks. Add, remove or rename items, change links or the top-bar messages.'
-                  : 'Footer columns, links, contact details and the bottom line — and the parts every page shows at the bottom: WhatsApp and chat buttons, the chat panel, the offer pop-up and the cookie bar.'}
+                  ? 'Every text, link and picture of the top of the page. Change a name or a link, move items up or down, copy an item to add a new one, or remove it. The drop-down lists under the menu items are in "Drop-down menus".'
+                  : 'Every text, link, contact detail and picture of the footer, column by column.'}
               </p>
-              <textarea spellCheck={false} className="admin-input min-h-[68vh] font-mono text-[11px] leading-snug" value={d[tab]} onChange={(e) => setD({ ...d, [tab]: e.target.value })} />
+              {html ? (
+                <textarea spellCheck={false} className="admin-input min-h-[68vh] font-mono text-[11px] leading-snug" value={d[tab]} onChange={(e) => setD({ ...d, [tab]: e.target.value })} />
+              ) : (
+                <ChromeFields key={tab + lang} version={tab + lang + k + String(html)} html={d[tab]} onChange={(h) => setD((x: any) => ({ ...x, [tab]: h }))} />
+              )}
+              <button type="button" className="mt-3 text-xs font-semibold text-gray-400 underline" onClick={() => setHtml(!html)}>
+                {html ? 'Back to the fields' : 'Advanced: edit as HTML'}
+              </button>
             </div>
           </Card>
-          <LivePreview path="/" key={k} />
+          <LivePreview path="/" key={k + lang} lang={lang} />
         </div>
       ) : (
         <Card
@@ -2452,6 +2478,56 @@ export function LayoutAdmin() {
           </div>
         </Card>
       )}
+    </div>
+  );
+}
+
+/** the drop-down lists under the menu items, and the phone menu */
+function MenusEditor({ d, lang, menu, setMenu, busy, save, k }: { d: any; lang: string; menu: string; setMenu: (m: string) => void; busy: string; save: (b: any, m: string) => Promise<void>; k: number }) {
+  const list: { key: string; html: string; changed: boolean }[] = d.menus || [];
+  const [edits, setEdits] = useState<Record<string, string>>({});
+  useEffect(() => setEdits({}), [d]);
+  const name = (key: string) => {
+    if (key === 'ctl:mobile-nav') return 'Phone menu';
+    const m = key.match(/^mob:(\d+)/);
+    if (m) return 'Phone menu · list ' + (+m[1] + 1);
+    const id = key.slice(4);
+    const b = String(d.header || '').match(new RegExp('aria-controls="' + id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"[^>]*aria-label="([^"]+)"'));
+    return b ? b[1].replace(/^Toggle\s+/i, '').replace(/\s+menu$/i, '') + ' drop-down' : key;
+  };
+  const cur = list.find((x) => x.key === menu) || list[0];
+  if (!cur) return <Empty text="No drop-down menus found" />;
+  const value = edits[cur.key] ?? cur.html;
+  return (
+    <div className="grid gap-5 xl:grid-cols-[260px_1fr]">
+      <div className="space-y-1">
+        {list.map((x) => (
+          <button key={x.key} type="button" onClick={() => setMenu(x.key)} className={cn('block w-full rounded-xl px-3 py-2 text-left text-sm font-semibold', x.key === cur.key ? 'bg-ink text-white' : 'bg-white ring-1 ring-gray-200')}>
+            {name(x.key)}
+            {(x.changed || edits[x.key] !== undefined) && <span className="ml-1 text-xs opacity-70">(changed)</span>}
+          </button>
+        ))}
+      </div>
+      <Card
+        title={name(cur.key)}
+        actions={
+          <div className="flex gap-2">
+            {cur.changed && (
+              <Btn size="sm" variant="ghost" onClick={async () => (await confirmDialog('Back to the original menu?')) && save({ menus: { [cur.key]: null } }, 'Back to the original')}>
+                <RotateCcw className="h-3.5 w-3.5" /> Original
+              </Btn>
+            )}
+            <Btn size="sm" loading={busy === 'save'} onClick={() => save({ menus: edits }, 'Saved — live on every page')} disabled={!Object.keys(edits).length}>
+              <Save className="h-3.5 w-3.5" /> Save
+            </Btn>
+          </div>
+        }
+      >
+        <div className="p-4">
+          <p className="mb-3 text-xs text-gray-500">Every heading, link, text and picture in this drop-down. Copy a link to add one, move it, or remove it. Saved menus show on every page in this language.</p>
+          <ChromeFields key={cur.key + lang} version={cur.key + lang + k} html={value} onChange={(h) => setEdits((e) => ({ ...e, [cur.key]: h }))} />
+        </div>
+      </Card>
     </div>
   );
 }
