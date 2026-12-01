@@ -7,12 +7,23 @@ for f in files:
     s = open(f).read()
     for m in re.finditer(r'>\s*([A-Za-z][^<>{}\n]{1,120}?)\s*<', s):
         S.add(m.group(1).strip())
-    for m in re.finditer(r'\b(?:label|title|placeholder|text|hint|group|desc|description|empty|confirmText|aria-label)\s*[=:]\s*[\'"`]([A-Za-z][^\'"`\n{}$]{1,160})[\'"`]', s):
+    for m in re.finditer(r'\b(?:label|title|placeholder|text|hint|group|desc|description|empty|confirmText|aria-label|sub|note|help|kicker|tip|name|caption|msg|message)\s*[=:]\s*[\'"`]([A-Za-z][^\'"`\n{}$]{1,160})[\'"`]', s):
         S.add(m.group(1).strip())
     for m in re.finditer(r'\b(?:toast(?:\.\w+)?|confirmDialog|setErr|setMsg|alert)\(\s*[\'"`]([A-Za-z][^\'"`\n{}$]{1,200})[\'"`]', s):
         S.add(m.group(1).strip())
     for m in re.finditer(r"\[\s*'[a-z-]+'\s*,\s*'([A-Z][^'\n]{1,80})'\s*\]", s):
         S.add(m.group(1).strip())
+# lower-case sub-lines and status names written as plain strings ('registered clients', 'Under Review')
+for f in files:
+    s = open(f).read()
+    for m in re.finditer(r"\bsub:\s*'([a-z][^'\n]{3,80})'", s):
+        S.add(m.group(1).strip())
+for f in ['src/lib/constants.ts', 'src/lib/status.ts', 'src/lib/app-status.ts', 'src/lib/defaults.ts', 'src/lib/portal/config.ts']:
+    try:
+        for m in re.finditer(r"'([A-Z][a-z]+(?: [A-Za-z]+){0,3})'", open(f).read()):
+            S.add(m.group(1))
+    except FileNotFoundError:
+        pass
 # the dashboard's English dictionary (its own 10 translations stay; the other languages use these)
 for f in ['src/adgv/lib/portal-i18n.ts', 'src/adgv/lib/portal-i18n-vs.ts', 'src/adgv/lib/client-status.ts', 'src/adgv/lib/stage-defs.ts']:
     try:
