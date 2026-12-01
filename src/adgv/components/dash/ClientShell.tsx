@@ -3,6 +3,7 @@
 import type { ReactNode } from 'react';
 import { Icon } from '../Icon';
 import { LangSelect } from './LangSelect';
+import { CurrencySelect } from './CurrencySelect';
 import { logout, setLang } from '@/app/(portal)/portal/actions';
 import { waLink } from '@/adgv/lib/site';
 import type { ClientArea } from '@/adgv/lib/server/portal';
@@ -52,6 +53,7 @@ export function ClientShell({ area, active, title, children, back, updates = 0 }
           <label htmlFor="cs-nav" className="cs-burger" aria-label={t.menu}><Icon name="menu" size={22} /></label>
           <h1>{title}</h1>
           <div className="cs-tools">
+            <CurrencySelect />
             <LangSelect action={setLang} current={lang.code} back={back ?? `${base}/`} label={t.language} />
             <a className="cs-ic" href={waLink(`Hello, this is ${me.name}. `)} target="_blank" rel="noopener" aria-label="WhatsApp"><Icon name="wa" size={18} /></a>
             <a className="cs-ic" href={`${base}/#updates`} aria-label={t.recentUpdates}><Icon name="bell" size={18} />{updates > 0 && <i>{updates > 9 ? '9+' : updates}</i>}</a>

@@ -1188,3 +1188,15 @@ h1, h2, h3, .ph h2, .panel-h h2, .qa h2 { font-family: var(--display); font-weig
 /* every other progress bar: red on a light track */
 .bar { background: #f3e1e2; }
 .bar i { background: linear-gradient(90deg, #ff5a5f, #e31e25, #b40208); }
+
+/* "Show amounts in my currency" picker in the header, and the converted amounts */
+.ccy-pick { position: relative; display: inline-flex; align-items: center; height: 40px; border: 1px solid var(--line, #e5c1c3); border-radius: 999px; background: #fff; padding-inline-start: 6px; flex: none; }
+.ccy-pick .ccy-ic { display: grid; place-items: center; min-width: 30px; height: 28px; padding: 0 6px; border-radius: 999px; background: linear-gradient(135deg, #e31e25, #b40208); color: #fff; font: 700 11px/1 var(--body, system-ui); pointer-events: none; }
+.ccy-pick select { border: 0; background: transparent; height: 38px; padding: 0 26px 0 8px; font: 600 13.5px var(--body, system-ui); max-width: 150px; cursor: pointer; outline: none; }
+.fx-eq { color: #6b6b6b; font-size: 0.82em; font-weight: 500; white-space: nowrap; margin-inline-start: 4px; }
+.ohero .fx-eq, [class*="hero"] .fx-eq { color: rgba(255, 255, 255, 0.78); }
+@media (max-width: 640px) {
+  .ccy-pick { width: 44px; height: 44px; padding: 0; justify-content: center; }
+  .ccy-pick select { position: absolute; inset: 0; width: 100%; max-width: none; height: 100%; opacity: 0; }
+  .fx-eq { display: block; margin: 2px 0 0; }
+}

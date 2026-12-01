@@ -1,4 +1,5 @@
 import { LangSelect } from './LangSelect';
+import { CurrencySelect } from './CurrencySelect';
 import { setLang, logout } from '@/app/(portal)/portal/actions';
 import type { Dict } from '@/adgv/lib/portal-i18n';
 import { coinImg, fullLogo } from '@/adgv/components/BrandLogo';
@@ -11,6 +12,7 @@ export function PortalTop({ t, lang, base, back, right, signedIn }: { t: Dict; l
         <a href={`${base}/`}><img src={fullLogo()} alt={BRAND_NAME} /></a>
         <div className="row" style={{ marginInlineStart: 'auto' }}>
           {right}
+          <CurrencySelect />
           <LangSelect action={setLang} current={lang} back={back} label={t.language} />
           {signedIn && <a className="btn btn-sm" href={`${base}/account/`}>{t.profile}</a>}
           {signedIn && <form action={logout}><button className="btn btn-sm btn-ghost" type="submit">{t.signOut}</button></form>}
