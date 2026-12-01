@@ -120,6 +120,49 @@ async function look(url, width = 1366) {
   }
 }
 
+// every button inside the page (not header, footer, forms or pop-ups) pressed once: does the page react?
+// returns { "<button text>": true | false }  (buttons whose part of the page keeps changing by itself are left out)
+async function presses(url) {
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 850 } });
+  const page = await ctx.newPage();
+  const out = {};
+  try {
+    await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 });
+    await page.waitForTimeout(1500);
+    await page.evaluate(() => { const s = document.createElement('style'); s.textContent = '#cookie-banner,[aria-label*="cookie" i]{display:none!important}'; document.head.appendChild(s); });
+    const list = await page.evaluate(() => {
+      const t = (b) => (b.innerText || b.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+      const seen = new Set();
+      return [...document.querySelectorAll('main button, body > div button')].filter((b) => !b.closest('header,footer,form,[role="dialog"],nav,.bl-dock,#chatPanel,#chatBtn,template') && b.getClientRects().length && t(b) && !b.disabled && !/^(fixed)/.test(b.className))
+        .map((b) => t(b)).filter((x) => !seen.has(x) && seen.add(x)).slice(0, 40);
+    });
+    for (const label of list) {
+      const r = await page.evaluate(async (label) => {
+        const W = (ms) => new Promise((r) => setTimeout(r, ms));
+        const t = (b) => (b.innerText || b.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+        const b = [...document.querySelectorAll('button')].find((x) => t(x) === label && x.getClientRects().length && !x.closest('header,footer,form,[role="dialog"]'));
+        if (!b) return 'gone';
+        b.scrollIntoView({ block: 'center' });
+        await W(700);
+        const area = b.closest('section') || b.parentElement.parentElement || document.body;
+        const sig = () => { const a = b.isConnected ? area : (document.querySelectorAll('section')[0] || document.body); return document.body.innerText.length + '|' + a.innerText + '|' + [...document.querySelectorAll('[aria-expanded],[aria-selected],[aria-pressed],[aria-checked]')].map((x) => x.getAttribute('aria-expanded') + x.getAttribute('aria-selected') + x.getAttribute('aria-pressed') + x.getAttribute('aria-checked')).join('') + '|' + document.querySelectorAll('[role="dialog"]').length + '|' + Math.round(scrollY / 40); };
+        const s0 = sig(); await W(600); const s1 = sig();
+        if (s0 !== s1) return 'unstable';
+        const cls = b.className;
+        b.click();
+        await W(900);
+        const changed = sig() !== s1 || !b.isConnected || b.className !== cls;
+        document.querySelectorAll('[role="dialog"]').forEach((d) => d.remove());
+        return changed;
+      }, label).catch(() => 'error');
+      if (r === true || r === false) out[label] = r;
+      if (r === 'error') { await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => {}); await page.waitForTimeout(1200); }
+    }
+  } catch {}
+  await ctx.close();
+  return out;
+}
+
 const rows = [];
 let i = 0;
 async function worker() {
@@ -155,6 +198,10 @@ async function worker() {
           const missing = live.texts.filter((t) => !ourText.has(key(t)));
           if (missing.length) problems.push(`${missing.length} texts shown on brightlink.ae are not shown here: ` + missing.slice(0, 8).map((t) => '“' + t + '”').join(', '));
           if (live.imgCount > ours.imgCount) problems.push(`pictures: ${live.imgCount} on brightlink.ae, ${ours.imgCount} here`);
+          // buttons that do something on brightlink.ae must do something here too
+          const [pl, po] = await Promise.all([presses(LIVE + p), presses(OURS + p)]);
+          const dead = Object.keys(pl).filter((k) => pl[k] === true && po[k] === false);
+          if (dead.length) problems.push(`${dead.length} buttons react on brightlink.ae but not here: ` + dead.slice(0, 10).map((t) => '“' + t + '”').join(', '));
         }
       }
     }
