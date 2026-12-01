@@ -30,7 +30,7 @@ const nextConfig = {
   async headers() {
     // the site's script and styles carry their version in the address (?v=…): browsers keep them for a year
     const year = [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }];
-    const versioned = ['/bl-site.js', '/bl-site.css', '/bl-feedback.js', '/vs-chat.js', '/bl-chat.css', '/vs-edit.js'].map((source) => ({ source, has: [{ type: 'query', key: 'v' }], headers: year }));
+    const versioned = ['/bl-site.js', '/bl-site.css', '/bl-feedback.js', '/bl-calc.js', '/vs-chat.js', '/bl-chat.css', '/vs-edit.js'].map((source) => ({ source, has: [{ type: 'query', key: 'v' }], headers: year }));
     const week = [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=86400' }];
     return [
       ...versioned,

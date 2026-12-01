@@ -261,7 +261,7 @@ function withMoreLangs(xml: string): string {
 
 // version of /bl-site.css and /bl-site.js (raise it when they change, so browsers load the new files)
 // raise on every change of public/bl-site.js or bl-site.css: browsers keep each version for a year
-const BL_ASSETS = 39;
+const BL_ASSETS = 40;
 
 // The header's "Contact Us" button (phone icon) is "Apply now" and opens the online application
 const APPLY_NOW: Record<string, string> = { en: 'Apply now', ar: 'قدّم الآن', ru: 'Подать заявку', de: 'Jetzt beantragen', es: 'Solicitar ahora', fr: 'Faire une demande', tr: 'Hemen başvur', zh: '立即申请' };
@@ -349,6 +349,8 @@ export async function renderPage(pathname: string, search: string, src: RenderSo
   const styling = await src.styling();
   // the newest version of the site's own script and styles (browsers keep older ones otherwise)
   let page: string = withApplyButton(html as string, reqLang && ownFiles ? reqLang : 'en').replace(/\/bl-site\.(css|js)\?v=\d+"/g, (m, ext) => '/bl-site.' + ext + '?v=' + BL_ASSETS + '"');
+  // the visa calculator page: its choices are worked out in the browser (as on brightlink.ae)
+  if (/^\/visaCalculator\/?$/i.test(p)) page = page.replace('</body>', '<script src="/bl-calc.js?v=' + BL_ASSETS + '" defer></script></body>');
   // header with the menu and footer changed in Admin → Header, menu & footer (every page)
   const chromeLang = reqLang && ownFiles ? reqLang : 'en';
   if (changed && ex.chrome) {
