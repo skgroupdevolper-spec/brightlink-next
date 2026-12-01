@@ -1186,6 +1186,12 @@
         prev.classList.toggle('is-off', x <= 2);
         next.classList.toggle('is-off', x >= max);
         prev.style.top = next.style.top = (row.offsetTop + row.offsetHeight / 2) + 'px';
+        // keep the right arrow clear of the floating side bar on computers
+        var hr = host.getBoundingClientRect(), dock = d.querySelector('.bl-dock');
+        var lim = dock && innerWidth >= 1024 ? dock.getBoundingClientRect().left - 12 : innerWidth - 8;
+        var over = Math.max(0, hr.right - lim);
+        next.style.right = (over ? over + 4 : -6) + 'px';
+        prev.style.left = (hr.left < 8 ? 8 - hr.left : -6) + 'px';
       };
       row.addEventListener('scroll', function () { requestAnimationFrame(upd); }, { passive: true });
       addEventListener('resize', upd);
