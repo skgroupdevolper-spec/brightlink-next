@@ -10,7 +10,39 @@ import { Icon } from './Icon';
 export type ApplyService = { id: string; label: string; group: string; note?: string; price?: string; docs: string[]; family: boolean };
 
 type Member = { relation: 'Spouse' | 'Child' | 'Parent'; name: string; adult: boolean };
-const STEPS = ['Service', 'Your details', 'Family', 'Documents', 'Review & submit'];
+/** what the website itself says about a visa or service (its page): requirements, documents, steps, notes, routes */
+type Step = { t: string; d: string };
+type DocGroup = { t: string; items: Step[] };
+type Route = { name: string; tag?: string; fee?: string; conditions?: string[]; documents?: DocGroup[]; steps?: Step[] };
+type VisaInfo = { title?: string; req?: { t: string; items: string[]; text: string }[]; docs?: string[]; steps?: Step[]; notes?: Step[]; routes?: Route[] };
+type Flow = 'service' | 'req' | 'details' | 'family' | 'docs' | 'review';
+const FLOW_LABEL: Record<Flow, string> = { service: 'Service', req: 'Requirements', details: 'Your details', family: 'Family', docs: 'Documents', review: 'Review & submit' };
+
+/** the website page of a service: same address name, or the visa it is about */
+function pageOf(s: ApplyService, data: Record<string, VisaInfo>): string | null {
+  const keys = Object.keys(data);
+  const slug = s.id.toLowerCase();
+  const bySlug = keys.find((k) => k.split('/').pop() === slug);
+  if (bySlug) return bySlug;
+  const l = `${s.label} ${s.id}`.toLowerCase();
+  const gv = (k: string) => keys.find((x) => x.endsWith(k)) || null;
+  if (/golden|gv-|10-year/.test(l)) {
+    if (/abu dhabi|abu-dhabi/.test(l)) return gv('/abu-dhabi-golden-visa');
+    if (/\brak\b|ras al/.test(l)) return gv('/rak-golden-visa');
+    if (/retire/.test(l)) return gv('/five-year-retirement-visa');
+    return gv('/dubai-golden-visa');
+  }
+  if (/retire/.test(l)) return gv('/five-year-retirement-visa');
+  if (/property investor|2-year property|investor visa \(property/.test(l)) return gv('/property-investor-visa');
+  const norm = (x: string) => x.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  const byTitle = keys.find((k) => data[k].title && norm(data[k].title!) === norm(s.label));
+  if (byTitle) return byTitle;
+  // most words in common with the page address
+  const words = norm(s.label).split(' ').filter((w) => w.length > 3);
+  let best: string | null = null, score = 1;
+  for (const k of keys) { const n = words.filter((w) => k.includes(w)).length; if (n > score) { score = n; best = k; } }
+  return best;
+}
 const GROUP_ICON: Record<string, string> = { 'Company formation': 'briefcase', 'Visas & PRO services': 'plane', 'Banking, tax & compliance': 'doc', 'Property & support': 'home', 'Tourist visas': 'plane', 'Transit visas': 'plane', 'Golden Visa': 'star', 'Family & residency': 'family', Visas: 'plane', Employment: 'briefcase', 'Employment visas & permits': 'briefcase', 'Property & documents': 'home', 'Visa services': 'shield', 'Attestation & legalisation': 'doc', 'Property & business': 'home', 'Other services': 'globe', 'Wills & estate planning': 'heart' };
 const MAX = 15 * 1024 * 1024;
 const SVC_ICON: Record<string, string> = {
@@ -41,11 +73,21 @@ export function ApplyWizard({ services, me = null, base = '/portal' }: { service
   const [pw2, setPw2] = useState('');
   // The email already has an account: one password field (the account's own password) instead of creating one.
   const [existing, setExisting] = useState(false);
+  // the website's own information for every visa (in the visitor's language)
+  const [info, setInfo] = useState<Record<string, VisaInfo>>({});
+  const [route, setRoute] = useState('');
+  useEffect(() => {
+    const lang = (document.documentElement.lang || 'en').slice(0, 2);
+    const get = (l: string) => fetch(`/bl/apply/${l}.json`).then((r) => (r.ok ? r.json() : Promise.reject()));
+    get(lang).catch(() => get('en')).then(setInfo).catch(() => {});
+  }, []);
 
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get('service');
     const s = applyService(id);
     if (s) { setSvc(s); setStep(1); }
+    const r = new URLSearchParams(window.location.search).get('route');
+    if (r) setRoute(r);
     if (me) setD((x) => ({ ...x, name: x.name || me.name, email: x.email || me.email, phone: x.phone || me.phone }));
   }, []);
 
@@ -60,13 +102,24 @@ export function ApplyWizard({ services, me = null, base = '/portal' }: { service
   }, [q]);
 
   const allGroups = useMemo(() => [...new Set(APPLY_SERVICES.map((x) => x.group))], []);
-  const route = undefined as undefined | { label: string };
   const famOn = !!svc?.family;
+  const page = svc ? pageOf(svc, info) : null;
+  const vi: VisaInfo | null = page ? info[page] : null;
+  const routes = vi?.routes || [];
+  const rt = routes.find((r) => r.name === route) || null;
+  const hasReq = !!(vi && (routes.length || vi.req?.length || vi.notes?.length));
+  const flow: Flow[] = ['service', ...(hasReq ? (['req'] as Flow[]) : []), 'details', ...(famOn ? (['family'] as Flow[]) : []), 'docs', 'review'];
+  const cur: Flow = flow[Math.min(step, flow.length - 1)];
+  const last = flow.length - 1;
+  // documents of this visa as the website lists them (the route's own list when it has routes)
+  const docGroups: DocGroup[] = rt?.documents?.length ? rt.documents : vi?.docs?.length ? [{ t: '', items: vi.docs.map((t) => ({ t, d: '' })) }] : svc ? [{ t: '', items: svc.docs.map((t) => ({ t, d: '' })) }] : [];
+  const procSteps: Step[] = rt?.steps?.length ? rt.steps : vi?.steps || [];
 
   function next() {
     setErr('');
-    if (step === 0 && !svc) return setErr('Choose a service to continue.');
-    if (step === 1) {
+    if (cur === 'service' && !svc) return setErr('Choose a service to continue.');
+    if (cur === 'req' && routes.length && !rt) return setErr('Choose the route that fits you.');
+    if (cur === 'details') {
       if (d.name.trim().length < 2) return setErr('Please add your full name as in your passport.');
       if (d.phone.replace(/\D/g, '').length < 7) return setErr('Please add your WhatsApp number with the country code.');
       if (d.email && !/^\S+@\S+\.\S+$/.test(d.email)) return setErr('Please check your email address.');
@@ -76,11 +129,11 @@ export function ApplyWizard({ services, me = null, base = '/portal' }: { service
         if (!existing && pw !== pw2) return setErr('The two passwords do not match.');
       }
     }
-    if (step === 2 && fam.some((m) => !m.name.trim())) return setErr('Add a name for each family member, or remove the empty row.');
-    setStep((x) => Math.min(4, famOn || x !== 1 ? x + 1 : x + 2));
+    if (cur === 'family' && fam.some((m) => !m.name.trim())) return setErr('Add a name for each family member, or remove the empty row.');
+    setStep((x) => Math.min(last, x + 1));
     window.scrollTo({ top: (document.getElementById('apply-top')?.getBoundingClientRect().top ?? 0) + window.scrollY - 110, behavior: 'smooth' });
   }
-  function back() { setErr(''); setStep((x) => Math.max(0, !famOn && x === 3 ? 1 : x - 1)); }
+  function back() { setErr(''); setStep((x) => Math.max(0, x - 1)); }
 
   function pick(key: string, f: File | null) {
     if (f && f.size > MAX) { setErr(`${f.name} is larger than 15 MB.`); return; }
@@ -93,10 +146,10 @@ export function ApplyWizard({ services, me = null, base = '/portal' }: { service
     if (!d.consent) return setErr('Please confirm the details are correct and agree to be contacted.');
     setErr(''); setBusy(true);
     const fd = new FormData();
-    fd.set('service', svc.label);
+    fd.set('service', rt ? `${svc.label} (${rt.name})` : svc.label);
     fd.set('fullName', d.name); fd.set('phone', d.phone); fd.set('email', d.email); fd.set('nationality', d.nationality);
     fd.set('familyMembers', String(fam.length));
-    const extraInfo = [d.where === 'in' ? 'Inside the UAE' : 'Outside the UAE', d.visa && `Current visa: ${d.visa}`, d.contact && `Contact number: ${d.contact}`, d.pkg === 'vip' && 'VIP service', fam.length && `Family: ${fam.map((m) => `${m.relation} ${m.name}${m.relation === 'Child' ? (m.adult ? ' (18+)' : ' (under 18)') : ''}`).join(', ')}`, d.notes].filter(Boolean).join('\n');
+    const extraInfo = [rt && `Route: ${rt.name}`, d.where === 'in' ? 'Inside the UAE' : 'Outside the UAE', d.visa && `Current visa: ${d.visa}`, d.contact && `Contact number: ${d.contact}`, d.pkg === 'vip' && 'VIP service', fam.length && `Family: ${fam.map((m) => `${m.relation} ${m.name}${m.relation === 'Child' ? (m.adult ? ' (18+)' : ' (under 18)') : ''}`).join(', ')}`, d.notes].filter(Boolean).join('\n');
     fd.set('notes', extraInfo);
     if (!me && pw) fd.set('password', pw);
     fd.set('consent', 'true');
@@ -150,16 +203,16 @@ export function ApplyWizard({ services, me = null, base = '/portal' }: { service
 
   return (
     <div className="apply" id="apply-top">
-      <div className="aw-progress" aria-hidden="true"><span style={{ width: `${(step / 4) * 100}%` }} /></div>
+      <div className="aw-progress" aria-hidden="true"><span style={{ width: `${(step / last) * 100}%` }} /></div>
       <ol className="apply-steps" aria-label="Application steps">
-        {STEPS.map((t, i) => (i === 2 && !famOn && svc ? null : (
-          <li key={t} className={i === step ? 'on' : i < step ? 'done' : ''}><span>{i < step ? <Icon name="check" size={14} /> : i + 1}</span>{t}</li>
-        )))}
+        {flow.map((f, i) => (
+          <li key={f} className={i === step ? 'on' : i < step ? 'done' : ''}><span>{i < step ? <Icon name="check" size={14} /> : i + 1}</span><T>{FLOW_LABEL[f]}</T></li>
+        ))}
       </ol>
 
       <div className="apply-body">
         <div className="apply-main panel glass">
-          {step === 0 && (
+          {cur === 'service' && (
             <div className="wstep">
               <div className="aw-head">
                 <div><h3><T>{"Which visa or service do you need?"}</T></h3><p className="muted"><T>{"Pick one. You can add family members in a later step."}</T></p></div>
@@ -175,7 +228,7 @@ export function ApplyWizard({ services, me = null, base = '/portal' }: { service
                   <p className="aw-gt"><Icon name={GROUP_ICON[g] || 'star'} size={15} /> {g}</p>
                   <div className="aw-grid">
                     {items.map((s) => (
-                      <button key={s.id} type="button" className="aw-card" aria-pressed={svc?.id === s.id} onClick={() => { setSvc(s); setErr(''); }}>
+                      <button key={s.id} type="button" className="aw-card" aria-pressed={svc?.id === s.id} onClick={() => { setSvc(s); setRoute(''); setFiles({}); setErr(''); }}>
                         <span className="aw-ic"><Icon name={SVC_ICON[s.id] || GROUP_ICON[s.group] || 'doc'} size={20} /></span>
                         <span className="aw-tx"><b>{s.label.replace(/^Golden Visa: (.)/, (_, c: string) => c.toUpperCase())}</b><small>{s.note || (s.price ? `From ${s.price}` : s.family ? 'Family can be added' : 'Quote before you pay')}</small></span>
                         <span className="aw-ok" aria-hidden="true"><Icon name="check" size={14} /></span>
@@ -187,7 +240,52 @@ export function ApplyWizard({ services, me = null, base = '/portal' }: { service
             </div>
           )}
 
-          {step === 1 && (
+          {cur === 'req' && vi && (
+            <div className="wstep">
+              <h3>{vi.title || svc?.label}</h3>
+              {routes.length > 0 && (
+                <>
+                  <p className="muted" style={{ margin: '6px 0 14px' }}><T>{"Which route fits you? The conditions, documents and steps below follow your choice."}</T></p>
+                  <div className="aw-grid aw-routes">
+                    {routes.map((r) => (
+                      <button key={r.name} type="button" className="aw-card" aria-pressed={route === r.name} onClick={() => { setRoute(r.name); setFiles({}); setErr(''); }}>
+                        <span className="aw-ic"><Icon name="star" size={20} /></span>
+                        <span className="aw-tx"><b>{r.name}</b><small>{[r.tag, r.fee].filter(Boolean).join(' · ')}</small></span>
+                        <span className="aw-ok" aria-hidden="true"><Icon name="check" size={14} /></span>
+                      </button>
+                    ))}
+                  </div>
+                  {rt?.conditions?.length ? (
+                    <div className="vi-box">
+                      <p className="vi-h"><T>{"Conditions"}</T></p>
+                      <ul className="vi-list">{rt.conditions.map((c) => <li key={c}><Icon name="check" size={15} /> <span>{c}</span></li>)}</ul>
+                    </div>
+                  ) : null}
+                </>
+              )}
+              {!routes.length && vi.req?.length ? (
+                <>
+                  <p className="muted" style={{ margin: '6px 0 14px' }}><T>{"Requirements & eligibility"}</T></p>
+                  <div className="vi-cards">
+                    {vi.req.map((c, i) => (
+                      <div key={c.t + i} className="vi-box">
+                        <p className="vi-h"><span className="vi-n">{String(i + 1).padStart(2, '0')}</span> {c.t}</p>
+                        {c.items.length ? <ul className="vi-list">{c.items.map((x) => <li key={x}><Icon name="check" size={15} /> <span>{x}</span></li>)}</ul> : <p className="small muted">{c.text}</p>}
+                      </div>
+                    ))}
+                  </div>
+                </>
+              ) : null}
+              {vi.notes?.length ? (
+                <div className="vi-box vi-notes">
+                  <p className="vi-h"><T>{"Before you proceed"}</T></p>
+                  <ul className="vi-list">{vi.notes.map((n) => <li key={n.t}><Icon name="shield" size={15} /> <span><b>{n.t}.</b> {n.d}</span></li>)}</ul>
+                </div>
+              ) : null}
+            </div>
+          )}
+
+          {cur === 'details' && (
             <div className="wstep">
               <h3><T>{"Your details"}</T></h3>
               {me ? (
@@ -250,7 +348,7 @@ export function ApplyWizard({ services, me = null, base = '/portal' }: { service
             </div>
           )}
 
-          {step === 2 && (
+          {cur === 'family' && (
             <div className="wstep">
               <h3><T>{"Who is joining you?"}</T></h3>
               <p className="muted" style={{ margin: '6px 0 16px' }}><T>{"Spouse, children of any age and parents. Children under 18 do not need a medical test. You can skip this step."}</T></p>
@@ -278,17 +376,22 @@ export function ApplyWizard({ services, me = null, base = '/portal' }: { service
             </div>
           )}
 
-          {step === 3 && svc && (
+          {cur === 'docs' && svc && (
             <div className="wstep">
               <h3><T>{"Upload your documents"}</T></h3>
               <p className="muted" style={{ margin: '6px 0 16px' }}>Photos or PDFs up to 15 MB each. Missing something? Submit anyway and add it later in your client dashboard.</p>
               <div className="doc-list">
-                {svc.docs.map((label) => (
-                  <label key={label} className={`doc-up${files[label] ? ' ok' : ''}`}>
-                    <span className="di"><Icon name={files[label] ? 'check' : 'doc'} size={18} /></span>
-                    <span className="dt"><b>{label}</b><small>{files[label]?.name ?? 'Tap to choose a file'}</small></span>
-                    <input type="file" accept="image/*,.pdf,.doc,.docx" onChange={(e) => pick(label, e.target.files?.[0] ?? null)} />
-                  </label>
+                {docGroups.map((g, gi) => (
+                  <div key={g.t + gi} className="doc-group">
+                    {g.t && <p className="vi-h">{g.t}</p>}
+                    {g.items.map(({ t: label, d: hint }) => (
+                      <label key={label} className={`doc-up${files[label] ? ' ok' : ''}`}>
+                        <span className="di"><Icon name={files[label] ? 'check' : 'doc'} size={18} /></span>
+                        <span className="dt"><b>{label}</b><small>{files[label]?.name ?? (hint || 'Tap to choose a file')}</small></span>
+                        <input type="file" accept="image/*,.pdf,.doc,.docx" onChange={(e) => pick(label, e.target.files?.[0] ?? null)} />
+                      </label>
+                    ))}
+                  </div>
                 ))}
                 <label className="doc-up">
                   <span className="di"><Icon name="folder" size={18} /></span>
@@ -299,17 +402,24 @@ export function ApplyWizard({ services, me = null, base = '/portal' }: { service
             </div>
           )}
 
-          {step === 4 && svc && (
+          {cur === 'review' && svc && (
             <div className="wstep">
               <h3><T>{"Review and submit"}</T></h3>
               <dl className="review">
                 <div><dt><T>{"Service"}</T></dt><dd>{svc.label}</dd></div>
+                {rt && <div><dt><T>{"Route"}</T></dt><dd>{rt.name}{rt.fee ? ` · ${rt.fee}` : ''}</dd></div>}
                 <div><dt><T>{"Applicant"}</T></dt><dd>{d.name} · {d.phone}{d.contact ? ` · ${d.contact}` : ''}{d.email ? ` · ${d.email}` : ''}</dd></div>
                 <div><dt><T>{"Location"}</T></dt><dd>{d.where === 'in' ? 'Inside the UAE' : 'Outside the UAE'}{d.visa ? ` · ${d.visa}` : ''}</dd></div>
                 {famOn && <div><dt><T>{"Family"}</T></dt><dd>{fam.length ? fam.map((m) => `${m.relation}: ${m.name}`).join(', ') : 'None'}</dd></div>}
                 <div><dt><T>{"Documents"}</T></dt><dd>{Object.values(files).filter(Boolean).length + extra.length} file(s)</dd></div>
               </dl>
-              {route && (
+              {procSteps.length > 0 && (
+                <div className="vi-box" style={{ marginTop: 18 }}>
+                  <p className="vi-h"><T>{"What happens next"}</T></p>
+                  <ol className="vi-steps">{procSteps.map((x, i) => <li key={x.t + i}><span>{i + 1}</span><div><b>{x.t}</b>{x.d && <small>{x.d}</small>}</div></li>)}</ol>
+                </div>
+              )}
+              {false && (
                 <>
                   <span className="lbl" style={{ marginTop: 18, display: 'block' }}><T>{"Service speed"}</T></span>
                   <div className="seg" role="radiogroup" aria-label="Service speed">
@@ -325,8 +435,8 @@ export function ApplyWizard({ services, me = null, base = '/portal' }: { service
           {err && <p className="err" role="alert" style={{ marginTop: 14 }}>{err}</p>}
           <div className="apply-nav">
             {step > 0 && <button type="button" className="btn btn-glass" onClick={back}><T>{"Back"}</T></button>}
-            {step < 4 ? (
-              <button type="button" className="btn btn-red" onClick={next}>{step === 2 && !fam.length ? 'Skip' : 'Continue'} <Icon name="arrow" size={18} /></button>
+            {step < last ? (
+              <button type="button" className="btn btn-red" onClick={next}>{cur === 'family' && !fam.length ? 'Skip' : 'Continue'} <Icon name="arrow" size={18} /></button>
             ) : (
               <button type="button" className="btn btn-red" onClick={submit} disabled={busy}>{busy ? 'Submitting…' : 'Submit application'} <Icon name="arrow" size={18} /></button>
             )}
@@ -337,6 +447,13 @@ export function ApplyWizard({ services, me = null, base = '/portal' }: { service
           <p className="eyebrow"><T>{"Your application"}</T></p>
           <h4>{svc?.label ?? 'Choose a service'}</h4>
           <p className="small muted" style={{ marginTop: 8 }}>{svc ? (svc.price ? `From ${svc.price}. ` : '') + 'Government fees depend on your case. Your advisor sends an itemised quote before you pay.' : 'Pick a service to see what you need.'}</p>
+          {rt && <p className="small" style={{ marginTop: 6 }}><b>{rt.name}</b>{rt.fee ? ` · ${rt.fee}` : ''}</p>}
+          {procSteps.length > 0 && (
+            <div className="vi-side">
+              <p className="eyebrow" style={{ marginTop: 14 }}><T>{"Your visa procedure"}</T></p>
+              <ol className="vi-steps vi-steps-sm">{procSteps.map((x, i) => <li key={x.t + i}><span>{i + 1}</span><div><b>{x.t}</b></div></li>)}</ol>
+            </div>
+          )}
           <ul className="side-points">
             <li><Icon name="check" size={16} /> <T>{"Free review before you pay"}</T></li>
             <li><Icon name="shield" size={16} /> <T>{"Documents stored privately"}</T></li>

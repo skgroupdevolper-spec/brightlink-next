@@ -142,3 +142,25 @@ html[dir='rtl'] .wstep{ animation-name: wzin-rtl; }
 .apply-steps li.on{ color: #1b1d1d; }
 @media (max-width: 640px){ .apply-steps{ justify-content: space-between; padding: 8px 10px; } .apply-steps li, .apply-steps li.on{ box-shadow: none; background: none; padding: 0; } .apply-steps li span{ width: 30px; height: 30px; } }
 .aw-card[aria-pressed='true'] .aw-ic{ color: #fff; }
+
+/* the visa's own information from the website: routes, conditions, requirements, notes, procedure */
+.aw-routes{ margin-bottom: 16px; }
+.vi-cards{ display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.vi-box{ border: 1px solid #ecd2d3; border-radius: 16px; background: #fff; padding: 14px 16px; margin-top: 12px; }
+.vi-cards .vi-box{ margin-top: 0; }
+.vi-notes{ background: #fdf6f6; }
+.vi-h{ display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font: 700 14.5px var(--body); color: var(--navy, #1b1d1d); }
+.vi-n{ color: #e31e25; font-family: var(--display); font-size: 13px; }
+.vi-list{ list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; font-size: 14px; line-height: 1.45; }
+.vi-list li{ display: flex; gap: 8px; align-items: flex-start; }
+.vi-list li svg{ flex: none; margin-top: 3px; color: #e31e25; }
+.doc-group{ display: grid; gap: 10px; }
+.doc-group + .doc-group{ margin-top: 14px; }
+.doc-group .vi-h{ margin: 4px 0 0; }
+.vi-steps{ list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: s; }
+.vi-steps li{ display: flex; gap: 10px; align-items: flex-start; }
+.vi-steps li > span{ flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: linear-gradient(135deg, #e31e25, #b40208); color: #fff; font: 700 12.5px var(--body); }
+.vi-steps li b{ display: block; font: 600 14px/1.35 var(--body); padding-top: 3px; }
+.vi-steps li small{ display: block; color: #6b6b6b; font-size: 13px; margin-top: 2px; }
+.vi-steps-sm li > span{ width: 22px; height: 22px; font-size: 11.5px; }
+.vi-steps-sm li b{ font-size: 13px; padding-top: 2px; }
