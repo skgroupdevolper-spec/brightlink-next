@@ -27,6 +27,11 @@ async function look(url, width = 1366) {
       const step = () => new Promise((r) => setTimeout(r, 120));
       for (let y = 0; y < document.documentElement.scrollHeight; y += 500) { window.scrollTo(0, y); await step(); }
       window.scrollTo(0, document.documentElement.scrollHeight);
+      // a second, slower pass like a reader (parts that fade in get their time), then a short pause
+      await new Promise((r) => setTimeout(r, 800));
+      for (let y = 0; y < document.documentElement.scrollHeight; y += 600) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 260)); }
+      window.scrollTo(0, document.documentElement.scrollHeight);
+      await new Promise((r) => setTimeout(r, 1800));
     });
     await page.waitForTimeout(1800);
     const data = await page.evaluate(() => {
@@ -209,7 +214,7 @@ async function worker() {
     console.log((problems.length ? '✗ ' : '✓ ') + p + (problems.length ? '  (' + problems.length + ')' : ''));
   }
 }
-await Promise.all(Array.from({ length: 6 }, worker));
+await Promise.all(Array.from({ length: 4 }, worker));
 await browser.close();
 
 rows.sort((a, b) => a.p.localeCompare(b.p));
