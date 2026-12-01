@@ -1119,7 +1119,42 @@
     var io = new IntersectionObserver(function (en) { en.forEach(function (x) { if (x.isIntersecting) { (x.target.__blFill || []).forEach(go); io.unobserve(x.target); } }); }, { rootMargin: '0px 0px -15% 0px' });
     ls.forEach(function (e) { var box = (e.parentElement && e.parentElement.parentElement) || e; (box.__blFill = box.__blFill || []).push(e); io.observe(box); });
   }
+  // "On this page" lists (and their chips on phones): the item of the part being read is highlighted while scrolling
+  function scrollSpy() {
+    var groups = [];
+    var add = function (links) {
+      links = links.filter(function (a) { var id = decodeURIComponent(a.getAttribute('href').slice(1)); return id && d.getElementById(id); });
+      if (links.length < 2) return;
+      var on = links.filter(function (a) { return /\b(bg-primary|text-primary|font-bold)\b/.test(a.className) && /bg-primary/.test(a.className); })[0] || links[0];
+      var off = links.filter(function (a) { return a !== on; })[0];
+      groups.push({ links: links, look: lookDiff(on, off), cur: on });
+    };
+    d.querySelectorAll('nav[aria-label="Table of contents"]').forEach(function (n) { add([].slice.call(n.querySelectorAll('a[href^="#"]'))); });
+    var chips = [].slice.call(d.querySelectorAll('a[id^="chip-"][href^="#"]'));
+    if (chips.length) add(chips);
+    if (!groups.length) return;
+    var targets = groups[0].links.map(function (a) { return d.getElementById(decodeURIComponent(a.getAttribute('href').slice(1))); });
+    var pick = function () {
+      var id = targets[0].id;
+      targets.forEach(function (t) { if (t.getBoundingClientRect().top <= Math.max(220, innerHeight * 0.35)) id = t.id; });
+      if (innerHeight + scrollY >= d.documentElement.scrollHeight - 4) id = targets[targets.length - 1].id;
+      groups.forEach(function (g) {
+        var a = g.links.filter(function (x) { return x.getAttribute('href') === '#' + id; })[0];
+        if (!a || a === g.cur) return;
+        g.links.forEach(function (x) { applyLook(x, g.look, x === a); });
+        g.cur = a;
+        // keep the highlighted item in sight inside its list
+        var box = a.closest('nav') || a.parentElement;
+        if (box && box.scrollHeight > box.clientHeight + 2) { var r = a.getBoundingClientRect(), b = box.getBoundingClientRect(); if (r.top < b.top + 30 || r.bottom > b.bottom - 10) box.scrollTop += r.top - b.top - box.clientHeight / 3; }
+        if (box && box.scrollWidth > box.clientWidth + 2) box.scrollLeft = a.offsetLeft - 16;
+      });
+    };
+    var tk = false;
+    addEventListener('scroll', function () { if (!tk) { tk = true; requestAnimationFrame(function () { tk = false; pick(); }); } }, { passive: true });
+    pick();
+  }
   function start() {
+    scrollSpy();
     fillLines();
     feedbackPopup();
     stepCards();
