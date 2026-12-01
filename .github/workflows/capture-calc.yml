@@ -21,6 +21,10 @@ jobs:
           grep -oh '/_next/static/chunks/[A-Za-z0-9._~-]*\.js' page-*.html | sort -u > list.txt
           mkdir -p chunks
           while read -r f; do curl -sL "https://brightlink.ae$f" -o "chunks/$(basename "$f")"; done < list.txt
+          # chunks loaded later by the page (named inside the first ones)
+          grep -ohE '"[a-z0-9_~-]{8,20}\.js"|static/chunks/[A-Za-z0-9._~-]+\.js' chunks/* | tr -d '"' | sed 's#.*/##' | sort -u > more.txt
+          echo 3rh9auwa8snof.js >> more.txt
+          while read -r f; do [ -f "chunks/$f" ] || curl -sfL "https://brightlink.ae/_next/static/chunks/$f" -o "chunks/$f" || true; done < more.txt
           grep -l 'VIP medical\|Report in ~30' chunks/* > calc-files.txt || true
           ls -la chunks | head -50
       - name: Save
