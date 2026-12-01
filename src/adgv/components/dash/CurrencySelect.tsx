@@ -17,7 +17,7 @@ const CCY: [string, string][] = [
   ['NOK', 'NOK · Norwegian krone'], ['BRL', 'BRL · Brazilian real'], ['MXN', 'MXN · Mexican peso'],
 ];
 const KEY = 'bl_ccy';
-const AMT = /AED\s?([\d,]+(?:\.\d+)?)/g;
+const AMT = /AED\s*([\d,]+(?:\.\d+)?)/g;
 const SKIP = 'script,style,textarea,input,select,option,.fx-eq,.no-fx';
 
 export function CurrencySelect({ label = 'Currency' }: { label?: string }) {
@@ -40,24 +40,36 @@ export function CurrencySelect({ label = 'Currency' }: { label?: string }) {
         if (stop || !rate) return;
         const fmt = (n: number) => `${ccy} ${n.toLocaleString('en-US', { maximumFractionDigits: n >= 100 ? 0 : 2, minimumFractionDigits: n >= 100 ? 0 : 2 })}`;
         const tip = `≈ at today's rate (1 AED = ${rate} ${ccy}). You pay in AED.`;
+        const conv = (txt: string) => {
+          const m = [...txt.matchAll(AMT)];
+          return m.length ? m.map((x) => fmt(parseFloat(x[1].replace(/,/g, '')) * rate)).join(' · ') : '';
+        };
+        const put = (after: Node, eq: string) => {
+          const nx = after.nextSibling as HTMLElement | null;
+          if (nx && nx.nodeType === 1 && nx.classList?.contains('fx-eq')) { if (nx.textContent !== ` ≈ ${eq}`) nx.textContent = ` ≈ ${eq}`; return; }
+          const sp = document.createElement('span');
+          sp.className = 'fx-eq';
+          sp.title = tip;
+          sp.textContent = ` ≈ ${eq}`;
+          after.parentNode?.insertBefore(sp, after.nextSibling);
+        };
+        // an element whose text is only an amount, even when it is written in several pieces ("AED " + "500.00")
+        const leaf = (e: Element) => {
+          if (e.closest(SKIP)) return false;
+          const kids = [...e.childNodes].filter((c) => !(c.nodeType === 1 && (c as Element).classList.contains('fx-eq')) && c.nodeType !== 8);
+          if (!kids.length || kids.some((c) => c.nodeType !== 3)) return false;
+          const text = kids.map((c) => c.nodeValue).join('');
+          const eq = conv(text);
+          if (!eq) return false;
+          put(kids[kids.length - 1], eq);
+          return true;
+        };
         const mark = (t: Text) => {
           const p = t.parentElement;
-          if (!p || p.closest(SKIP) || (t as any).__fx === t.nodeValue) return;
-          const s = t.nodeValue || '';
-          const m = [...s.matchAll(AMT)];
-          if (!m.length) return;
-          // one note per text, after the amount(s)
-          const eq = m.map((x) => fmt(parseFloat(x[1].replace(/,/g, '')) * rate)).join(' · ');
-          (t as any).__fx = s;
-          const nx = t.nextSibling as HTMLElement | null;
-          if (nx && nx.nodeType === 1 && nx.classList?.contains('fx-eq')) nx.textContent = ` ≈ ${eq}`;
-          else {
-            const sp = document.createElement('span');
-            sp.className = 'fx-eq';
-            sp.title = tip;
-            sp.textContent = ` ≈ ${eq}`;
-            t.after(sp);
-          }
+          if (!p || p.closest(SKIP)) return;
+          if (leaf(p)) return;
+          const eq = conv(t.nodeValue || '');
+          if (eq) put(t, eq);
         };
         const walk = (root: Node) => {
           if (root.nodeType === 3) return mark(root as Text);
@@ -65,9 +77,14 @@ export function CurrencySelect({ label = 'Currency' }: { label?: string }) {
           const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
           const list: Text[] = [];
           let n: Node | null;
-          while ((n = w.nextNode())) if (AMT.test(n.nodeValue || '')) list.push(n as Text), (AMT.lastIndex = 0);
-          AMT.lastIndex = 0;
-          list.forEach(mark);
+          while ((n = w.nextNode())) if (/AED|\d/.test(n.nodeValue || '')) list.push(n as Text);
+          const seen = new Set<Element>();
+          for (const t of list) {
+            const p = t.parentElement;
+            if (!p || seen.has(p)) continue;
+            seen.add(p);
+            if (!leaf(p)) [...p.childNodes].forEach((c) => { if (c.nodeType === 3 && AMT.test(c.nodeValue || '')) { AMT.lastIndex = 0; mark(c as Text); } AMT.lastIndex = 0; });
+          }
         };
         walk(document.body);
         mo = new MutationObserver((ms) => {
