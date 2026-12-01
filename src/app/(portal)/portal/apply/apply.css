@@ -169,3 +169,7 @@ html[dir='rtl'] .wstep{ animation-name: wzin-rtl; }
 .apply-nav, .papply .apply-nav { background: linear-gradient(135deg, #fff1f1, #ffe3e4) !important; border: 1px solid #f5b8ba !important; box-shadow: 0 16px 34px -20px rgba(180, 2, 8, 0.45) !important; }
 .apply-nav .btn:not(.btn-red) { background: #fff; border-color: #f0c2c4; }
 @media (max-width: 980px) { .apply-nav { border-radius: 16px; padding: 12px; } }
+
+/* service filter chips: the chosen one in Brightlink red with white text */
+.aw-cats button[aria-selected='true']{ background: linear-gradient(135deg, #ff4a50, #e31e25 55%, #b40208) !important; color: #fff !important; border-color: transparent !important; box-shadow: 0 10px 22px -12px rgba(180, 2, 8, 0.7); }
+.aw-cats button:not([aria-selected='true']):hover{ background: #fff1f1; border-color: #f5b8ba; }
