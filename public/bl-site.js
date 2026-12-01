@@ -588,7 +588,7 @@
   }
   d.addEventListener('click', function (e) {
     var b = e.target.closest('button');
-    if (open && !open.el.contains(e.target) && (!b || b !== open.btn)) {
+    if (open && !open.el.contains(e.target) && (!b || b !== open.btn) && !(b && b.closest('.bl-dock'))) {
       // a click outside the open menu closes it (a link inside it opens its page)
       closeOpen();
     }
@@ -1034,7 +1034,7 @@
       cb.removeAttribute('data-tip');
       cb.innerHTML = '<span class="bl-calc-ic"><i class="bl-calc-wave"></i><i class="bl-calc-wave bl-calc-wave2"></i><span class="bl-calc-shake">' + ICON.calc + '</span></span>' +
         (words.length ? '<span class="bl-calc-txt"><small>' + words[0] + '</small><b>' + (words[1] || '') + '</b></span>' : '');
-      cb.addEventListener('click', function () { dialog('calc', calc); });
+      cb.addEventListener('click', function () { dialog('calc', cb); });
       calc.classList.add('bl-hidden-orig');
     }
     if (wa) { item('wa', wa.getAttribute('aria-label') || 'WhatsApp', 'a', function (el) { el.href = wa.href; el.target = '_blank'; el.rel = 'noopener noreferrer'; }); }
