@@ -16,7 +16,7 @@ export default function PostsList() {
           singular: 'Post',
           canCreate: false,
           actions: (
-            <Link href="/admin/posts/new" className="inline-flex items-center gap-2 rounded-xl bg-gold px-4 py-2.5 text-sm font-bold text-ink shadow-sm">
+            <Link href="/admin/posts/new" className="inline-flex items-center gap-2 rounded-xl bg-gold px-4 py-2.5 text-sm font-bold text-white shadow-sm">
               <Plus className="h-4 w-4" /> New post
             </Link>
           ),

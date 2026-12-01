@@ -720,3 +720,9 @@ main h1, main h2, main h3, main h4 { overflow-wrap: break-word; }
 .admin-hero .admin-btn-soft:hover { background: rgba(255, 255, 255, 0.28); }
 .admin-hero .admin-btn-red { background: #fff; color: #b40208; box-shadow: 0 12px 28px -12px rgba(0, 0, 0, 0.45); }
 .admin-hero .admin-btn-red:hover { background: #fff5f5; }
+
+/* admin: clear colours. Red buttons and badges always carry white text; WhatsApp is green */
+:root:has(.admin-root) .bg-gold, :root:has(.admin-root) [class*="from-[#e8666a]"], :root:has(.admin-root) [class*="from-[#e86468]"], :root:has(.admin-root) [class*="bg-[#a91b20]"], :root:has(.admin-root) [class*="bg-[#d82329]"], :root:has(.admin-root) [class*="bg-[#e31e25]"], :root:has(.admin-root) [class*="bg-[#b40208]"] { color: #fff; }
+:root:has(.admin-root) .bg-gold svg, :root:has(.admin-root) [class*="bg-[#e31e25]"] svg { color: currentColor; }
+:root:has(.admin-root) a[href^="https://wa.me"][class*="rounded"]:not([class*="bg-white"]):not(.no-wa) { background: #25D366 !important; background-image: none !important; color: #fff !important; }
+:root:has(.admin-root) a[href^="https://wa.me"][class*="rounded"]:not([class*="bg-white"]):not(.no-wa):hover { background: #1ebe5b !important; }

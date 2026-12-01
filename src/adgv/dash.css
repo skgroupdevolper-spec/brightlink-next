@@ -1179,3 +1179,12 @@ h1, h2, h3, .ph h2, .panel-h h2, .qa h2 { font-family: var(--display); font-weig
 .appbar .ab-user .av { background: #fff; color: #b40208; }
 .appbar .ab-user .un small { color: rgba(255, 255, 255, 0.8); }
 .appbar > a, .appbar > button { color: #fff; }
+
+/* progress on the red order banner: a white bar on a light track, easy to read */
+.ohero .oh-bar { height: 10px; max-width: 560px; background: rgba(255, 255, 255, 0.22) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); }
+.ohero .oh-bar i { background: linear-gradient(90deg, #ffffff, #ffe1e2) !important; box-shadow: 0 0 14px rgba(255, 255, 255, 0.65); }
+.ohero .oh-step { color: #fff; font-size: 14.5px; }
+.ohero .oh-step b { color: #fff; font-weight: 700; }
+/* every other progress bar: red on a light track */
+.bar { background: #f3e1e2; }
+.bar i { background: linear-gradient(90deg, #ff5a5f, #e31e25, #b40208); }

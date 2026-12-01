@@ -124,7 +124,7 @@ export function MediaGrid({ onSelect, selectable }: { onSelect?: (url: string) =
                 </span>
               </div>
               {selectable && (
-                <span className="pointer-events-none absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-gold text-ink opacity-0 group-hover:opacity-100">
+                <span className="pointer-events-none absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-gold text-white opacity-0 group-hover:opacity-100">
                   <Check className="h-3.5 w-3.5" />
                 </span>
               )}

@@ -185,7 +185,7 @@ function IconPicker({ label, value, onChange }: { label: string; value?: string;
                 onChange(n);
                 setOpen(false);
               }}
-              className={cn('grid aspect-square place-items-center rounded-lg hover:bg-gold/20', value === n && 'bg-gold text-ink')}
+              className={cn('grid aspect-square place-items-center rounded-lg hover:bg-gold/20', value === n && 'bg-gold text-white')}
             >
               <Icon name={n} className="h-5 w-5" />
             </button>

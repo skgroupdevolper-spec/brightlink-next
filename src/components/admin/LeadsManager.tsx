@@ -45,8 +45,8 @@ const sourceLabel = (s?: string | null) => {
 
 const goldBtn = 'inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-xl px-4 py-2.5 text-sm font-bold transition';
 const BTN = {
-  wa: `${goldBtn} bg-[#a91b20] text-white shadow-sm hover:bg-[#90171b]`,
-  app: `${goldBtn} bg-gradient-to-br from-[#e86468] via-[#ce2227] to-[#a91b20] text-[#2c2104] shadow-sm hover:brightness-105`,
+  wa: `${goldBtn} bg-[#25D366] text-white shadow-sm hover:bg-[#1ebe5b]`,
+  app: `${goldBtn} bg-gradient-to-br from-[#e86468] via-[#ce2227] to-[#a91b20] text-white shadow-sm hover:brightness-105`,
   line: `${goldBtn} bg-white text-gray-800 ring-1 ring-gray-200 hover:bg-gray-50`,
   del: `${goldBtn} bg-white text-red-600 ring-1 ring-red-200 hover:bg-red-50`,
 };

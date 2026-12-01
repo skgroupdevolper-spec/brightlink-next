@@ -100,7 +100,7 @@ export function Btn({
       className={cn(
         'inline-flex items-center justify-center gap-2 rounded-xl font-bold transition disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap',
         size === 'sm' ? 'px-3 py-1.5 text-xs' : 'px-4 py-2.5 text-sm',
-        variant === 'primary' && 'bg-gold text-ink hover:brightness-105 shadow-sm',
+        variant === 'primary' && 'bg-gradient-to-br from-[#ff4a50] via-[#e31e25] to-[#b40208] text-white hover:brightness-110 shadow-[0_10px_24px_-12px_rgba(180,2,8,0.8)]',
         variant === 'dark' && 'bg-ink text-white hover:bg-ink-2',
         variant === 'ghost' && 'text-gray-600 hover:bg-gray-100',
         variant === 'outline' && 'ring-1 ring-gray-300 text-gray-700 hover:bg-gray-50 bg-white',
