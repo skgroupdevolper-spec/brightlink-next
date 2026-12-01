@@ -1024,7 +1024,16 @@
       bar.appendChild(el);
       return el;
     };
-    if (calc) { item('calc', calc.getAttribute('aria-label') || 'Calculator').addEventListener('click', function () { dialog('calc', calc); }); calc.classList.add('bl-hidden-orig'); }
+    if (calc) {
+      // as on the website: pulsing rings and a shaking icon; with the mouse over it, it widens and shows "Instant Calculators"
+      var cb = item('calc', calc.getAttribute('aria-label') || 'Calculator');
+      var words = [].map.call(calc.querySelectorAll('span.flex-col > span'), function (x) { return x.textContent.trim(); });
+      cb.removeAttribute('data-tip');
+      cb.innerHTML = '<span class="bl-calc-ic"><i class="bl-calc-wave"></i><i class="bl-calc-wave bl-calc-wave2"></i><span class="bl-calc-shake">' + ICON.calc + '</span></span>' +
+        (words.length ? '<span class="bl-calc-txt"><small>' + words[0] + '</small><b>' + (words[1] || '') + '</b></span>' : '');
+      cb.addEventListener('click', function () { dialog('calc', calc); });
+      calc.classList.add('bl-hidden-orig');
+    }
     if (wa) { item('wa', wa.getAttribute('aria-label') || 'WhatsApp', 'a', function (el) { el.href = wa.href; el.target = '_blank'; el.rel = 'noopener noreferrer'; }); }
     if (chat) {
       var c = item('chat', chat.getAttribute('aria-label') || 'Chat');
