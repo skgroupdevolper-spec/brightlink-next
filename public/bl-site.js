@@ -1109,7 +1109,18 @@
     if (/^\/(admin|portal)/.test(location.pathname)) return;
     var sc = d.createElement('script'); sc.src = '/bl-feedback.js?v=' + VER; sc.defer = true; d.body.appendChild(sc);
   }
+  // lines that fill with colour when they come into view (e.g. Contact us: the line joining the three steps)
+  function fillLines() {
+    var ls = [].filter.call(d.querySelectorAll('[style*="scaleX(0)"],[style*="scaleY(0)"]'), function (e) { return /transition/.test(e.getAttribute('style') || '') && !e.closest('.bl-dock'); });
+    if (!ls.length) return;
+    var go = function (e) { e.style.transform = /scaleY/.test(e.getAttribute('style')) ? 'scaleY(1)' : 'scaleX(1)'; };
+    if (!('IntersectionObserver' in window)) { ls.forEach(go); return; }
+    // the line itself is only 2px high: watch the block it sits in
+    var io = new IntersectionObserver(function (en) { en.forEach(function (x) { if (x.isIntersecting) { (x.target.__blFill || []).forEach(go); io.unobserve(x.target); } }); }, { rootMargin: '0px 0px -15% 0px' });
+    ls.forEach(function (e) { var box = (e.parentElement && e.parentElement.parentElement) || e; (box.__blFill = box.__blFill || []).push(e); io.observe(box); });
+  }
   function start() {
+    fillLines();
     feedbackPopup();
     stepCards();
     dock();

@@ -1,9 +1,12 @@
+@font-face { font-family: 'Actay'; src: url(/fonts/Actay-Regular.woff2) format('woff2'); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: 'Actay Wide'; src: url(/fonts/ActayWide-Bold.woff2) format('woff2'); font-weight: 700 900; font-display: swap; }
 /* Admin and client dashboards: white glass, gold accents, black text. No black panels. */
 :root {
   --paper: #f6f6f6; --ink: #1b1d1d; --ink-soft: #3f5247; --muted: #8a7f68;
   --gold: #e31e25; --gold-deep: #811519; --gold-light: #ee9598; --cream: #f4edee;
   --line: rgba(227, 30, 37, 0.25); --ok: #8a0f13; --warn: #a10005; --bad: #9b1c1c;
-  --display: var(--font-display), Georgia, serif; --body: var(--font-body), system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* the website's fonts: Actay for text, Actay Wide for headings (admin and client dashboard alike) */
+  --display: 'Actay Wide', 'Actay', system-ui, sans-serif; --body: 'Actay', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --shadow: 0 24px 60px -34px rgba(3, 33, 21, 0.45);
   color-scheme: light;
 }
@@ -14,7 +17,7 @@ body { margin: 0; min-height: 100dvh; color: var(--ink); font: 400 15.5px/1.55 v
 html[dir='rtl'] body { font-family: var(--font-arabic), var(--body); }
 a { color: var(--gold-deep); }
 img { max-width: 100%; display: block; }
-h1, h2, h3 { font-family: var(--display); font-weight: 400; letter-spacing: 0; margin: 0; line-height: 1.05; }
+h1, h2, h3 { font-family: var(--display); font-weight: 700; letter-spacing: 0; margin: 0; line-height: 1.05; }
 h1 { font-size: clamp(32px, 4vw, 48px); }
 h2 { font-size: 28px; }
 h3 { font-size: 22px; }
@@ -1163,3 +1166,16 @@ h1, h2, h3, .ph h2, .panel-h h2, .qa h2 { font-family: var(--display); font-weig
   .cs-top .cs-lang, .cs-top [class*="lang"] { transform: scale(.9); }
 }
 @media (max-width: 400px) { .cs-top [class*="lang"] { display: none !important; } }
+
+/* dashboard header bar in Brightlink red */
+.appbar { background: linear-gradient(135deg, #ff4a50 0%, #e31e25 45%, #b40208 100%); border-bottom: 0; color: #fff; box-shadow: 0 12px 30px -18px rgba(180, 2, 8, 0.7); }
+.appbar .ab-btn { background: rgba(255, 255, 255, 0.14); border-color: rgba(255, 255, 255, 0.28); color: #fff; }
+.appbar .ab-btn:hover { background: rgba(255, 255, 255, 0.24); }
+.appbar .ab-btn .dot { background: #fff; color: #b40208; }
+.appbar .ab-search { background: rgba(255, 255, 255, 0.16); color: #fff; }
+.appbar .ab-search input { color: #fff; }
+.appbar .ab-search input::placeholder { color: rgba(255, 255, 255, 0.75); }
+.appbar .ab-user summary:hover { background: rgba(255, 255, 255, 0.14); }
+.appbar .ab-user .av { background: #fff; color: #b40208; }
+.appbar .ab-user .un small { color: rgba(255, 255, 255, 0.8); }
+.appbar > a, .appbar > button { color: #fff; }
