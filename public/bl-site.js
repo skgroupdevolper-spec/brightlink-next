@@ -549,7 +549,9 @@
   var hoverT = null;
   if (finePointer) {
     d.addEventListener('mouseover', function (e) {
-      var b = e.target.closest && e.target.closest('header button[aria-controls^="_R_"]');
+      // the whole menu item (its word and its arrow) opens the drop-down, not only the arrow
+      var li = e.target.closest && e.target.closest('header nav li');
+      var b = (e.target.closest && e.target.closest('header button[aria-controls^="_R_"]')) || (li && li.querySelector('button[aria-controls^="_R_"]'));
       var inOpen = open && open.btn.getAttribute('aria-controls') !== 'mobile-nav' && (open.el.contains(e.target) || open.btn.parentElement.contains(e.target));
       if (inOpen) { clearTimeout(hoverT); hoverT = null; }
       if (b && (!open || open.btn !== b)) { clearTimeout(hoverT); toggleCtl(b); return; }
@@ -914,7 +916,58 @@
   var fitT = null;
   addEventListener('resize', function () { clearTimeout(fitT); fitT = setTimeout(fitHeader, 120); });
   if (d.fonts && d.fonts.ready) d.fonts.ready.then(fitHeader);
+  // ---- the floating side bar: calculator, WhatsApp, AI assistant, referral gift, account, back to top
+  var ICON = {
+    calc: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h8M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01"/></svg>',
+    wa: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z"/><path d="M9 8.6c.2-.5.5-.6.8-.6h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .5-.1.6l-.5.6c-.1.2-.1.4 0 .6.6 1 1.4 1.8 2.4 2.4.2.1.4.1.6 0l.6-.5c.2-.1.4-.2.6-.1l1.6.7c.3.1.4.3.4.5v.5c0 .3-.2.6-.6.8-.6.3-1.4.4-2.2.1-2.2-.8-4-2.6-4.8-4.8-.3-.8-.2-1.6.1-2.2z"/></svg>',
+    gift: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-1.5-3-5-3.5-5-1s3.5 1 5 1zM12 8c1.5-3 5-3.5 5-1s-3.5 1-5 1z"/></svg>',
+    user: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
+    chat: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 01-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1121 11.5z"/></svg>',
+    top: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>'
+  };
+  function dock() {
+    if (d.querySelector('.bl-dock') || /^\/(admin|portal)/.test(location.pathname)) return;
+    var calc = calcButton();
+    var waGroup = [].filter.call(d.querySelectorAll('div.fixed'), function (x) { return x.querySelector('a[href*="wa.me"]') && /bottom-6/.test(x.className); })[0];
+    var wa = waGroup && waGroup.querySelector('a[href*="wa.me"]');
+    var top0 = waGroup && waGroup.querySelector('button');
+    var chat = d.getElementById('chatBtn');
+    var acc = d.querySelector('header a.bl-ic-user');
+    var refer = [].filter.call(d.querySelectorAll('footer h2, footer h3'), function (h) { return /referral|référence|empfehl|recomend|реферал|إحالة|tavsiye|推荐/i.test(h.textContent); })[0];
+    var bar = d.createElement('div');
+    bar.className = 'bl-dock';
+    var item = function (key, label, tag, extra) {
+      var el = d.createElement(tag || 'button');
+      if (!tag || tag === 'button') el.type = 'button';
+      el.className = 'bl-dock-btn bl-dock-' + key;
+      el.setAttribute('aria-label', label); el.setAttribute('data-tip', label);
+      el.innerHTML = ICON[key] || '';
+      if (extra) extra(el);
+      bar.appendChild(el);
+      return el;
+    };
+    if (calc) { item('calc', calc.getAttribute('aria-label') || 'Calculator').addEventListener('click', function () { dialog('calc', calc); }); calc.classList.add('bl-hidden-orig'); }
+    if (wa) { item('wa', wa.getAttribute('aria-label') || 'WhatsApp', 'a', function (el) { el.href = wa.href; el.target = '_blank'; el.rel = 'noopener noreferrer'; }); }
+    if (chat) {
+      var c = item('chat', chat.getAttribute('aria-label') || 'Chat');
+      c.addEventListener('click', function () { var cb = d.getElementById('chatBtn'); if (cb) cb.click(); });
+      // the assistant's photo, once the chat script has set it
+      var tries = 0, face = function () { var img = chat.querySelector('img'); if (img && img.src) { c.innerHTML = '<img src="' + img.src + '" alt=""><i class="bl-dock-online"></i>'; c.classList.add('bl-dock-face'); } else if (tries++ < 20) setTimeout(face, 500); };
+      face();
+    }
+    if (refer) { item('gift', refer.textContent.trim()).addEventListener('click', function () { var sec = refer.closest('div,section') || refer; scrollTo({ top: sec.getBoundingClientRect().top + scrollY - 120, behavior: 'smooth' }); }); }
+    item('user', (acc && acc.getAttribute('aria-label')) || 'My account', 'a', function (el) { el.href = '/portal'; });
+    var up = item('top', (top0 && top0.getAttribute('aria-label')) || 'Back to top');
+    up.classList.add('bl-dock-top');
+    up.addEventListener('click', function () { scrollTo({ top: 0, behavior: 'smooth' }); });
+    if (waGroup) waGroup.classList.add('bl-hidden-orig');
+    d.body.appendChild(bar);
+    d.documentElement.classList.add('bl-has-dock');
+    var showTop = function () { up.classList.toggle('is-on', scrollY > 500); };
+    addEventListener('scroll', showTop, { passive: true }); showTop();
+  }
   function start() {
+    dock();
     fitHeader();
     headerSize();
     propertySlider();
