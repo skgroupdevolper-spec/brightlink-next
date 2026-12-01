@@ -168,12 +168,32 @@
       .catch(function () {});
     return pagePromise;
   }
+  var secOrig = {};
   function norm(x) { return (x || '').split(/\s+/).join(' ').trim().slice(0, 60); }
   function sectionPress(b) {
     var sec = b.closest('section');
     if (!sec) return false;
     var si = [].indexOf.call(d.querySelectorAll('section'), sec);
-    var key = 'sec:' + si + ':' + norm(b.innerText || b.getAttribute('aria-label'));
+    var label = norm(b.innerText || b.getAttribute('aria-label'));
+    var key = 'sec:' + si + ':' + label;
+    if (secOrig[si] === undefined) secOrig[si] = sec.outerHTML;
+    // an open question pressed again closes (the section as the page first showed it, or just its answer hidden)
+    if (b.getAttribute('aria-expanded') === 'true') {
+      var o = el(secOrig[si]);
+      var same = o && [].filter.call(o.querySelectorAll('button[aria-expanded]'), function (x) { return norm(x.innerText) === label; })[0];
+      if (same && same.getAttribute('aria-expanded') !== 'true') {
+        var y0 = window.scrollY;
+        sec.replaceWith(o);
+        showAll(o);
+        window.scrollTo(0, y0);
+      } else {
+        b.setAttribute('aria-expanded', 'false');
+        [].forEach.call(b.parentElement.children, function (x) { if (x !== b) x.hidden = true; });
+        var pth = b.querySelector('svg path[d="M6 15l6-6 6 6"]');
+        if (pth) pth.setAttribute('d', 'M6 9l6 6 6-6');
+      }
+      return true;
+    }
     pageUi().then(function () {
       var h = pageParts[key];
       if (!h) return;
@@ -250,22 +270,48 @@
   }
   // questions whose answer sits right after them and opens by height (Business Setup licence types and similar):
   // one open at a time; the button's open look is copied from the one the page shows open
+  function hPanel(x) {
+    var c = x.getAttribute('aria-controls'), p = c ? d.getElementById(c) : x.nextElementSibling;
+    return p && /grid-rows-\[(0|1)fr\]/.test(p.className) ? p : null;
+  }
+  // the classes that differ between an open and a closed element and all its inner elements (same structure)
+  function lookDiff(o, s) {
+    var oe = [o].concat([].slice.call(o.querySelectorAll('*'))), se = [s].concat([].slice.call(s.querySelectorAll('*')));
+    if (oe.length !== se.length) oe = [o], se = [s];
+    return oe.map(function (x, i) {
+      var oc = [].slice.call(x.classList), sc = [].slice.call(se[i].classList);
+      return { on: oc.filter(function (c) { return sc.indexOf(c) < 0; }), off: sc.filter(function (c) { return oc.indexOf(c) < 0; }) };
+    });
+  }
+  function applyLook(el, look, on) {
+    if (!look) return;
+    var es = [el].concat([].slice.call(el.querySelectorAll('*')));
+    if (es.length !== look.length) es = [el];
+    es.forEach(function (x, i) {
+      var l = look[i]; if (!l) return;
+      l.on.forEach(function (c) { x.classList.toggle(c, on); }); l.off.forEach(function (c) { x.classList.toggle(c, !on); });
+    });
+  }
   function heightToggle(b) {
-    var p = b.nextElementSibling;
-    if (!p || !/grid-rows-\[(0|1)fr\]/.test(p.className) || b.hasAttribute('aria-controls')) return false;
-    var group = b.parentElement && b.parentElement.parentElement;
-    var all = group ? [].filter.call(group.querySelectorAll('button[aria-expanded]'), function (x) { var n = x.nextElementSibling; return n && /grid-rows-\[(0|1)fr\]/.test(n.className); }) : [b];
+    var p = hPanel(b);
+    if (!p) return false;
+    // the card holding the button and its panel (when they sit together)
+    var cardOf = function (x) { var pp = hPanel(x); return pp && pp.parentElement && pp.parentElement.contains(x) ? pp.parentElement : null; };
+    var card = cardOf(b);
+    var group = (card || b.parentElement).parentElement || d.body;
+    var all = [].filter.call(group.querySelectorAll('button[aria-expanded]'), function (x) { return !!hPanel(x); });
     var openOne = all.filter(function (x) { return x.getAttribute('aria-expanded') === 'true'; })[0], shut = all.filter(function (x) { return x.getAttribute('aria-expanded') !== 'true'; })[0];
     if (!group.__blLook && openOne && shut) {
-      var oc = [].slice.call(openOne.classList), sc = [].slice.call(shut.classList);
-      group.__blLook = { on: oc.filter(function (c) { return sc.indexOf(c) < 0; }), off: sc.filter(function (c) { return oc.indexOf(c) < 0; }) };
+      var oc = cardOf(openOne), sc = cardOf(shut);
+      group.__blLook = { btn: lookDiff(openOne, shut), card: oc && sc ? [lookDiff(oc, sc)[0]] : null };
     }
-    var look = group.__blLook || { on: [], off: [] };
+    var look = group.__blLook || {};
     var set = function (x, on) {
       x.setAttribute('aria-expanded', on ? 'true' : 'false');
-      var n = x.nextElementSibling; n.classList.toggle('grid-rows-[1fr]', on); n.classList.toggle('grid-rows-[0fr]', !on);
-      look.on.forEach(function (c) { x.classList.toggle(c, on); }); look.off.forEach(function (c) { x.classList.toggle(c, !on); });
-      var ic = x.querySelector('span.transition-transform'); if (ic) ic.classList.toggle('rotate-180', on);
+      var n = hPanel(x); n.classList.toggle('grid-rows-[1fr]', on); n.classList.toggle('grid-rows-[0fr]', !on);
+      if (look.btn) applyLook(x, look.btn, on);
+      else { var ic = x.querySelector('span.transition-transform'); if (ic) ic.classList.toggle('rotate-180', on); }
+      var c = cardOf(x); if (c && look.card) applyLook(c, look.card, on);
     };
     var on = b.getAttribute('aria-expanded') !== 'true';
     if (on) all.forEach(function (x) { if (x !== b && x.getAttribute('aria-expanded') === 'true') set(x, false); });
