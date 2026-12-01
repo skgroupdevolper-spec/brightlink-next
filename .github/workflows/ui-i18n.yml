@@ -1,0 +1,26 @@
+name: Translate admin and dashboard texts
+# One-off: translates the admin / client dashboard screen texts into the website's languages ("ui-i18n" branch).
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['scripts/admin-i18n/strings.json']
+permissions:
+  contents: write
+jobs:
+  tr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Translate
+        run: node scripts/admin-i18n/translate.mjs
+      - name: Save
+        run: |
+          mkdir -p /tmp/o && cp -r public/ui-i18n /tmp/o/ && cd /tmp/o && git init -q -b ui-i18n
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -qm "UI texts $(date -u +%F)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" ui-i18n
