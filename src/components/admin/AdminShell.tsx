@@ -29,6 +29,9 @@ import {
   Menu,
   X,
   Crown,
+  ChevronDown,
+  Volume2,
+  VolumeX,
   Languages,
   Calculator,
   Palette,
@@ -85,20 +88,39 @@ const NAV = [
 ];
 
 
-function beep() {
+// one shared audio context, opened on the first click (browsers only allow sound after the user has clicked once)
+let actx: AudioContext | null = null;
+function audio() {
   try {
     const Ctx = (window as any).AudioContext || (window as any).webkitAudioContext;
-    const ctx = new Ctx();
+    if (!actx) actx = new Ctx();
+    if (actx!.state === 'suspended') actx!.resume();
+    return actx;
+  } catch {
+    return null;
+  }
+}
+/** a soft two-note chime (like a desk bell) for new enquiries, applications and messages */
+function beep() {
+  try {
+    if (localStorage.getItem('bl_admin_sound') === 'off') return;
+  } catch {}
+  const ctx = audio();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  [[880, 0], [1318.5, 0.16]].forEach(([f, t]) => {
     const o = ctx.createOscillator();
     const g = ctx.createGain();
+    o.type = 'sine';
+    o.frequency.value = f;
     o.connect(g);
     g.connect(ctx.destination);
-    o.frequency.value = 880;
-    g.gain.setValueAtTime(0.08, ctx.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.4);
-    o.start();
-    o.stop(ctx.currentTime + 0.4);
-  } catch {}
+    g.gain.setValueAtTime(0.0001, now + t);
+    g.gain.exponentialRampToValueAtTime(0.18, now + t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, now + t + 0.9);
+    o.start(now + t);
+    o.stop(now + t + 0.95);
+  });
 }
 
 export default function AdminShell({ user, siteName, children }: { user: { name: string; email: string; role: string }; siteName: string; children: React.ReactNode }) {
@@ -109,6 +131,22 @@ export default function AdminShell({ user, siteName, children }: { user: { name:
   const prev = useRef<{ l: number; a: number; m: number } | null>(null);
   // the admin's language (each admin chooses; English is the original)
   const [lang, setLang] = useState('en');
+  const [langOpen, setLangOpen] = useState(false);
+  const [sound, setSound] = useState(true);
+  useEffect(() => {
+    try { setSound(localStorage.getItem('bl_admin_sound') !== 'off'); } catch {}
+    // browsers allow sound only after a click: open the audio on the first one
+    const unlock = () => { audio(); window.removeEventListener('pointerdown', unlock); };
+    window.addEventListener('pointerdown', unlock);
+    return () => window.removeEventListener('pointerdown', unlock);
+  }, []);
+  function toggleSound() {
+    const on = !sound;
+    setSound(on);
+    try { localStorage.setItem('bl_admin_sound', on ? 'on' : 'off'); } catch {}
+    if (on) setTimeout(beep, 50);
+    toast(on ? 'Sound alerts on' : 'Sound alerts off', 'info');
+  }
   useEffect(() => {
     let l = 'en';
     try { l = localStorage.getItem('bl_admin_lang') || 'en'; } catch {}
@@ -253,16 +291,34 @@ export default function AdminShell({ user, siteName, children }: { user: { name:
           <span className="hidden sm:flex items-center gap-1.5 text-xs text-emerald-600">
             <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" /> Live
           </span>
-          <label className="relative inline-flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-sm font-semibold hover:bg-gray-100" title="Language">
-            <Languages className="h-4 w-4" />
-            <select aria-label="Language" className="no-tr cursor-pointer appearance-none bg-transparent pr-1 font-semibold outline-none" value={lang} onChange={(e) => pickLang(e.target.value)}>
-              {UI_LANGS.map((l) => (
-                <option key={l.code} value={l.code} className="text-gray-900">
-                  {l.native}
-                </option>
-              ))}
-            </select>
-          </label>
+          <button type="button" onClick={toggleSound} className="admin-icon-btn rounded-xl p-2.5" aria-label={sound ? 'Sound alerts on' : 'Sound alerts off'} title={sound ? 'Sound alerts on (click to mute)' : 'Sound alerts off (click to turn on)'}>
+            {sound ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
+          </button>
+          <div className="relative">
+            <button type="button" onClick={() => setLangOpen(!langOpen)} className="admin-lang-btn inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold" aria-haspopup="listbox" aria-expanded={langOpen}>
+              <Languages className="h-4 w-4" />
+              <span className="no-tr">{UI_LANGS.find((l) => l.code === lang)?.native || 'English'}</span>
+              <ChevronDown className={cn('h-3.5 w-3.5 transition-transform', langOpen && 'rotate-180')} />
+            </button>
+            <AnimatePresence>
+              {langOpen && (
+                <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 8 }} className="no-tr absolute right-0 z-50 mt-2 w-[min(360px,calc(100vw-1.5rem))] overflow-hidden rounded-2xl bg-white text-gray-900 shadow-2xl ring-1 ring-gray-200" role="listbox">
+                  <div className="flex items-center justify-between border-b border-gray-100 bg-gradient-to-r from-[#fff1f1] to-white px-4 py-3">
+                    <p className="text-sm font-bold">Admin language</p>
+                    <button type="button" onClick={() => setLangOpen(false)} className="text-gray-400 hover:text-gray-700" aria-label="Close"><X className="h-4 w-4" /></button>
+                  </div>
+                  <div className="grid max-h-[60vh] grid-cols-2 gap-1 overflow-y-auto p-2 thin-scroll">
+                    {UI_LANGS.map((l) => (
+                      <button key={l.code} type="button" role="option" aria-selected={l.code === lang} onClick={() => { setLangOpen(false); if (l.code !== lang) pickLang(l.code); }} className={cn('flex items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-sm transition', l.code === lang ? 'bg-gradient-to-br from-[#ff4a50] via-[#e31e25] to-[#b40208] font-bold text-white' : 'hover:bg-[#fff1f1]')}>
+                        <span className="truncate" dir={l.rtl ? 'rtl' : 'ltr'}>{l.native}</span>
+                        <span className={cn('text-[10px] font-bold uppercase', l.code === lang ? 'text-white/80' : 'text-gray-400')}>{l.code}</span>
+                      </button>
+                    ))}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
           <UiTranslate lang={lang} />
           <a href="/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-100">
             <ExternalLink className="h-4 w-4" /> <span className="hidden sm:inline">View website</span>

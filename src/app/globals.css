@@ -734,3 +734,10 @@ main h1, main h2, main h3, main h4 { overflow-wrap: break-word; }
 /* admin header language box: as wide as the chosen language, no empty space */
 .admin-top > label { gap: 6px !important; padding: 6px 10px !important; }
 .admin-top > label select { field-sizing: content; width: auto; padding: 0 !important; margin: 0; }
+
+/* admin header: sound and language buttons */
+.admin-top .admin-icon-btn, .admin-top .admin-lang-btn { color: #fff; background: rgba(255, 255, 255, 0.12); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.28); }
+.admin-top .admin-icon-btn:hover, .admin-top .admin-lang-btn:hover, .admin-top .admin-lang-btn[aria-expanded='true'] { background: rgba(255, 255, 255, 0.24); }
+/* white pop-ups opened from the red header (notifications, language) keep dark text */
+.admin-top .bg-white { color: #1b1d1d; }
+.admin-top .bg-white .text-white { color: #fff; }
