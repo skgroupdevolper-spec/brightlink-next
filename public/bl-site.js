@@ -1153,7 +1153,47 @@
     addEventListener('scroll', function () { if (!tk) { tk = true; requestAnimationFrame(function () { tk = false; pick(); }); } }, { passive: true });
     pick();
   }
+  // card rows that scroll sideways: round arrows on both sides (only when there is more to see)
+  function sliderArrows() {
+    var rtl = (d.documentElement.dir || '') === 'rtl';
+    var svg = function (dir) { return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + (dir < 0 ? 'M15 18l-6-6 6-6' : 'M9 18l6-6-6-6') + '"/></svg>'; };
+    [].forEach.call(d.querySelectorAll('.overflow-x-auto.snap-x'), function (row) {
+      if (row.__blArrows || !row.parentElement || row.closest('header,footer,nav,table')) return;
+      row.__blArrows = 1;
+      var host = row.parentElement;
+      if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+      var mk = function (dir) {
+        var b = d.createElement('button');
+        b.type = 'button';
+        b.className = 'bl-slide-btn ' + (dir < 0 ? 'bl-slide-prev' : 'bl-slide-next');
+        b.setAttribute('aria-label', dir < 0 ? 'Previous' : 'Next');
+        b.innerHTML = svg(rtl ? -dir : dir);
+        b.style.top = (row.offsetTop + row.offsetHeight / 2) + 'px';
+        b.addEventListener('click', function (e) {
+          e.preventDefault(); e.stopPropagation();
+          var card = row.firstElementChild;
+          var step = card ? card.getBoundingClientRect().width + parseFloat(getComputedStyle(row).columnGap || 20) : row.clientWidth * 0.8;
+          row.scrollBy({ left: (rtl ? -dir : dir) * step, behavior: 'smooth' });
+        });
+        host.appendChild(b);
+        return b;
+      };
+      var prev = mk(-1), next = mk(1);
+      var upd = function () {
+        var max = row.scrollWidth - row.clientWidth - 2, x = Math.abs(row.scrollLeft);
+        var more = max > 4;
+        prev.hidden = next.hidden = !more;
+        prev.classList.toggle('is-off', x <= 2);
+        next.classList.toggle('is-off', x >= max);
+        prev.style.top = next.style.top = (row.offsetTop + row.offsetHeight / 2) + 'px';
+      };
+      row.addEventListener('scroll', function () { requestAnimationFrame(upd); }, { passive: true });
+      addEventListener('resize', upd);
+      setTimeout(upd, 300); upd();
+    });
+  }
   function start() {
+    sliderArrows();
     scrollSpy();
     fillLines();
     feedbackPopup();

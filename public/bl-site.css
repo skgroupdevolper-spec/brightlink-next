@@ -97,3 +97,11 @@ html.bl-has-dock #chatPanel{left:auto;right:86px;bottom:24px}
   .bl-calc-txt{display:none}
   html.bl-has-dock #chatPanel{left:10px;right:10px;width:auto;bottom:16px}
 }
+
+/* arrows for card rows that scroll sideways */
+.bl-slide-btn{position:absolute;z-index:5;width:46px;height:46px;margin-top:-23px;display:grid;place-items:center;border-radius:999px;border:1px solid rgba(227,30,37,.25);background:#fff;color:#e31e25;box-shadow:0 14px 30px -14px rgba(180,2,8,.55);cursor:pointer;transition:background .2s,color .2s,opacity .2s,transform .2s}
+.bl-slide-btn:hover{background:#e31e25;color:#fff;transform:scale(1.06)}
+.bl-slide-prev{left:-6px}.bl-slide-next{right:-6px}
+.bl-slide-btn.is-off{opacity:.35;pointer-events:none}
+.bl-slide-btn[hidden]{display:none}
+@media (max-width:640px){.bl-slide-btn{width:38px;height:38px;margin-top:-19px}.bl-slide-prev{left:2px}.bl-slide-next{right:2px}}
