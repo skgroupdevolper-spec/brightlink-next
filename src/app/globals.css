@@ -662,7 +662,7 @@ main h1, main h2, main h3, main h4 { overflow-wrap: break-word; }
 .admin-nav-on { color: #fff; background: var(--bl-grad); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 10px 22px -12px rgba(180, 2, 8, 0.75); }
 .admin-top { background: var(--bl-grad); border-bottom: 0; color: #fff; box-shadow: 0 12px 30px -18px rgba(180, 2, 8, 0.7); }
 .admin-top > button, .admin-top > a, .admin-top > label, .admin-top > .relative > button, .admin-top > span { color: #fff !important; }
-.admin-top > button:hover, .admin-top > a:hover, .admin-top > .relative > button:hover { background: rgba(255, 255, 255, 0.16) !important; }
+.admin-top > button:hover, .admin-top > a:hover, .admin-top > label:hover, .admin-top > .relative > button:hover { background: rgba(255, 255, 255, 0.16) !important; }
 .admin-top > span .bg-emerald-500 { background: #fff !important; }
 .admin-top .bg-red-500 { background: #fff !important; color: #b40208 !important; }
 .admin-stat { background: linear-gradient(160deg, #fff, #fffafa); border: 1px solid #f1dede; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.03); transition: transform 0.35s var(--ease), box-shadow 0.35s ease, border-color 0.35s ease; }
@@ -726,3 +726,8 @@ main h1, main h2, main h3, main h4 { overflow-wrap: break-word; }
 :root:has(.admin-root) .bg-gold svg, :root:has(.admin-root) [class*="bg-[#e31e25]"] svg { color: currentColor; }
 :root:has(.admin-root) a[href^="https://wa.me"][class*="rounded"]:not([class*="bg-white"]):not(.no-wa) { background: #25D366 !important; background-image: none !important; color: #fff !important; }
 :root:has(.admin-root) a[href^="https://wa.me"][class*="rounded"]:not([class*="bg-white"]):not(.no-wa):hover { background: #1ebe5b !important; }
+
+/* admin header: the language box keeps white text, a see-through white on hover, and readable options */
+.admin-top > label select { color: #fff; }
+.admin-top > label select option { color: #1b1d1d; background: #fff; }
+.admin-top > label:focus-within { background: rgba(255, 255, 255, 0.22) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45); }
