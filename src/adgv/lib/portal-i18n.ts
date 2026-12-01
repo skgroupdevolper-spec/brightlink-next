@@ -66,6 +66,18 @@ export const PORTAL_LANGS: { code: string; native: string; dir: 'ltr' | 'rtl'; h
   { code: 'es', native: 'Español', dir: 'ltr', html: 'es' },
   { code: 'hi', native: 'हिन्दी', dir: 'ltr', html: 'hi' },
   { code: 'ur', native: 'اردو', dir: 'rtl', html: 'ur' },
+  // the website's other languages: screen texts come from /ui-i18n/<code>.json (components/UiTranslate)
+  { code: 'fa', native: 'فارسی', dir: 'rtl', html: 'fa' },
+  { code: 'it', native: 'Italiano', dir: 'ltr', html: 'it' },
+  { code: 'pt', native: 'Português', dir: 'ltr', html: 'pt' },
+  { code: 'nl', native: 'Nederlands', dir: 'ltr', html: 'nl' },
+  { code: 'pl', native: 'Polski', dir: 'ltr', html: 'pl' },
+  { code: 'id', native: 'Bahasa Indonesia', dir: 'ltr', html: 'id' },
+  { code: 'ja', native: '日本語', dir: 'ltr', html: 'ja' },
+  { code: 'ko', native: '한국어', dir: 'ltr', html: 'ko' },
+  { code: 'bn', native: 'বাংলা', dir: 'ltr', html: 'bn' },
+  { code: 'uk', native: 'Українська', dir: 'ltr', html: 'uk' },
+  { code: 'kk', native: 'Қазақша', dir: 'ltr', html: 'kk' },
 ];
 
 const QUOTE_NOTE: Record<string, string> = {

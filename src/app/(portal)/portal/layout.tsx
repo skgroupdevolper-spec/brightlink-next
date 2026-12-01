@@ -5,6 +5,7 @@ import { SubmitterFix } from '@/adgv/components/dash/SubmitterFix';
 import { fontVars } from '@/adgv/lib/fonts';
 import { loadSite } from '@/adgv/lib/server/site';
 import { T } from '@/adgv/lib/server/portal';
+import { UiTranslate } from '@/components/UiTranslate';
 import '@/adgv/dash.css';
 
 export const metadata: Metadata = { title: { default: 'Client portal | Brightlink', template: '%s | Client portal' }, robots: { index: false, follow: false }, referrer: 'no-referrer', icons: { icon: '/icon.png' } };
@@ -20,6 +21,7 @@ export default async function PortalRoot({ children }: { children: ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: `window.__GV_PORTAL_SITE=${JSON.stringify(site).replace(/</g, '\\u003c')}` }} />
         <SubmitterFix />
         <HScroll />
+        <UiTranslate lang={lang.code} />
         {children}
       </body>
     </html>

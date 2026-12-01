@@ -39,6 +39,7 @@ import {
   FileStack,
 } from 'lucide-react';
 import { Toaster, toast } from './ui';
+import { UiTranslate, UI_LANGS } from '@/components/UiTranslate';
 import { cn, formatDateTime } from '@/lib/utils';
 
 type Counts = { newLeads: number; newApps: number; unreadMsgs: number; latestLeads: any[]; latestApps: any[]; latestMsgs: any[] };
@@ -106,6 +107,25 @@ export default function AdminShell({ user, siteName, children }: { user: { name:
   const [counts, setCounts] = useState<Counts | null>(null);
   const [bell, setBell] = useState(false);
   const prev = useRef<{ l: number; a: number; m: number } | null>(null);
+  // the admin's language (each admin chooses; English is the original)
+  const [lang, setLang] = useState('en');
+  useEffect(() => {
+    let l = 'en';
+    try { l = localStorage.getItem('bl_admin_lang') || 'en'; } catch {}
+    if (!UI_LANGS.some((x) => x.code === l)) l = 'en';
+    setLang(l);
+  }, []);
+  useEffect(() => {
+    const info = UI_LANGS.find((x) => x.code === lang);
+    document.documentElement.lang = lang;
+    document.documentElement.dir = info?.rtl ? 'rtl' : 'ltr';
+  }, [lang]);
+  function pickLang(l: string) {
+    try { localStorage.setItem('bl_admin_lang', l); } catch {}
+    // back to English: show the original texts again
+    if (l === 'en' || lang !== 'en') { location.reload(); return; }
+    setLang(l);
+  }
 
   useEffect(() => setMobile(false), [pathname]);
 
@@ -233,6 +253,17 @@ export default function AdminShell({ user, siteName, children }: { user: { name:
           <span className="hidden sm:flex items-center gap-1.5 text-xs text-emerald-600">
             <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-500" /> Live
           </span>
+          <label className="relative inline-flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-sm font-semibold hover:bg-gray-100" title="Language">
+            <Languages className="h-4 w-4" />
+            <select aria-label="Language" className="no-tr cursor-pointer appearance-none bg-transparent pr-1 font-semibold outline-none" value={lang} onChange={(e) => pickLang(e.target.value)}>
+              {UI_LANGS.map((l) => (
+                <option key={l.code} value={l.code} className="text-gray-900">
+                  {l.native}
+                </option>
+              ))}
+            </select>
+          </label>
+          <UiTranslate lang={lang} />
           <a href="/" target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-sm font-semibold text-gray-600 hover:bg-gray-100">
             <ExternalLink className="h-4 w-4" /> <span className="hidden sm:inline">View website</span>
           </a>
