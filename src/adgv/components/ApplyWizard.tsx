@@ -29,7 +29,8 @@ function pageOf(s: ApplyService, data: Record<string, VisaInfo>): string | null 
   if (/golden|gv-|10-year/.test(l)) {
     if (/abu dhabi|abu-dhabi/.test(l)) return gv('/abu-dhabi-golden-visa');
     if (/\brak\b|ras al/.test(l)) return gv('/rak-golden-visa');
-    if (/retire/.test(l)) return gv('/five-year-retirement-visa');
+    if (/dependent|dependant|family visa|family-visa|spouse|newborn/.test(l)) return gv('/family-visa');
+  if (/retire/.test(l)) return gv('/five-year-retirement-visa');
     return gv('/dubai-golden-visa');
   }
   if (/retire/.test(l)) return gv('/five-year-retirement-visa');
