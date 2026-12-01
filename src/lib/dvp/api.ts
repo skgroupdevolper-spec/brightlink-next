@@ -293,6 +293,52 @@ export async function lead(req: Request) {
   return json(200, { ok: true });
 }
 
+/* ---------- website feedback popup ("How was your experience with Brightlink?") ---------- */
+const RATING = ['', 'Poor', 'Fair', 'Okay', 'Good', 'Outstanding'];
+export async function feedback(req: Request) {
+  if (throttled(req)) return json(429, { ok: false });
+  const data = await readBody(req);
+  if (data === 'too-large') return json(413, { ok: false, error: 'payload too large' });
+  if (!data) return json(400, { ok: false });
+  if (data.hp) return json(200, { ok: true }); // filled in by robots only
+  const rating = Math.round(Number(data.rating));
+  if (!(rating >= 1 && rating <= 5)) return json(400, { ok: false });
+  const tags = Array.isArray(data.tags) ? data.tags.slice(0, 12).map((t: unknown) => clean(t, 60)).filter(Boolean) : [];
+  const message = cleanMulti(data.message, 500);
+  const name = clean(data.name, 120);
+  const email = clean(data.email, 160);
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json(400, { ok: false });
+  const phone = clean(data.phone, 40);
+  const page = clean(data.page, 160);
+  const lines = [`Rating: ${rating}/5 (${RATING[rating]})`];
+  if (tags.length) lines.push((rating >= 4 ? 'Liked: ' : 'Could improve: ') + tags.join(', '));
+  if (message) lines.push(message);
+  if (data.consent && (email || phone)) lines.push('May be contacted about this feedback.');
+  await prisma.lead.create({
+    data: {
+      name: name || 'Website feedback',
+      email: email || null,
+      phone: phone || null,
+      message: lines.join('\n'),
+      source: 'Website feedback' + (page ? ' · ' + page : ''),
+      seen: false,
+    },
+  });
+  notifyAdmin(
+    `Website feedback: ${rating}/5 (${RATING[rating]})`,
+    `<h2 style="margin-top:0">New website feedback</h2>${rowsTable([
+      ['Rating', `${rating}/5 (${RATING[rating]})`],
+      ['Name', name],
+      ['Contact', email || phone],
+      ['Page', page],
+      ['Feedback', lines.slice(1).join('\n')],
+    ])}`,
+    email || undefined,
+    'leads'
+  );
+  return json(200, { ok: true });
+}
+
 /* ---------- status (tracking page, chat, client portal) ---------- */
 type Full = Application & { documents: Document[]; messages: Message[]; payments: Payment[] };
 const withAll = { documents: { orderBy: { createdAt: 'asc' as const } }, messages: { orderBy: { createdAt: 'asc' as const } }, payments: { orderBy: { createdAt: 'asc' as const } } };

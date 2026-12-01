@@ -3,6 +3,7 @@
 (function () {
   'use strict';
   var d = document, html = d.documentElement;
+  var VER = ((d.currentScript && d.currentScript.src || '').match(/[?&]v=(\d+)/) || [])[1] || '1';
   var OWN = ['en', 'ar', 'ru', 'de', 'es', 'fr', 'tr', 'zh'];
   var LANGS = [
     ['en', 'English'], ['ar', 'العربية'], ['ru', 'Русский'], ['de', 'Deutsch'], ['es', 'Español'], ['fr', 'Français'], ['tr', 'Türkçe'], ['zh', '中文'],
@@ -966,7 +967,62 @@
     var showTop = function () { up.classList.toggle('is-on', scrollY > 500); };
     addEventListener('scroll', showTop, { passive: true }); showTop();
   }
+  // ---- "Step 1 … 4" cards: the dark card moves on by itself every 6 seconds with a filling red bar; a card can be picked
+  var SC = {
+    card: ['border-ink bg-ink shadow-2xl shadow-ink/25 lg:-translate-y-2', 'border-line bg-white shadow-sm hover:-translate-y-1 hover:border-primary/30 hover:shadow-xl hover:shadow-primary/10'],
+    icon: ['bg-primary text-white', 'bg-primary/10 text-primary'],
+    num: ['text-white/15', 'text-ink/[0.07]'],
+    step: ['text-primary', 'text-muted'],
+    title: ['text-white', 'text-ink'],
+    desc: ['text-white/75', 'text-muted'],
+    strong: ['text-white', 'text-ink']
+  };
+  function swap(el, key, on) { if (!el) return; var a = SC[key][on ? 1 : 0].split(' '), b = SC[key][on ? 0 : 1].split(' '); a.forEach(function (c) { el.classList.remove(c); }); b.forEach(function (c) { el.classList.add(c); }); }
+  function stepCards() {
+    d.querySelectorAll('.grid').forEach(function (grid) {
+      var cards = [].filter.call(grid.querySelectorAll('.rounded-3xl.border.cursor-pointer'), function (c) { return /duration-500/.test(c.className) && c.querySelector('h3'); });
+      if (cards.length < 3 || grid.hasAttribute('data-bl-steps')) return;
+      grid.setAttribute('data-bl-steps', '1');
+      var cur = Math.max(0, cards.findIndex(function (c) { return c.classList.contains('bg-ink'); })), timer = null;
+      var set = function (k) {
+        cur = k;
+        cards.forEach(function (c, i) {
+          var on = i === k;
+          swap(c, 'card', on);
+          var head = c.firstElementChild, spans = head ? head.children : [];
+          swap(spans[0], 'icon', on); swap(spans[1], 'num', on);
+          var ps = c.querySelectorAll(':scope > p');
+          swap(ps[0], 'step', on); swap(ps[1], 'desc', on);
+          swap(c.querySelector('h3 > *'), 'title', on);
+          c.querySelectorAll('p strong').forEach(function (x) { swap(x, 'strong', on); });
+          var bar = c.querySelector(':scope > span.absolute');
+          if (bar) bar.remove();
+          if (on) {
+            bar = d.createElement('span');
+            bar.className = 'absolute inset-x-0 bottom-0 h-1 bg-white/10';
+            bar.innerHTML = '<span class="hx-anim block h-full origin-left bg-primary" style="transform:scaleX(0);animation:hx-progress 6000ms linear both"></span>';
+            c.appendChild(bar);
+          }
+        });
+        clearTimeout(timer);
+        timer = setTimeout(function () { set((cur + 1) % cards.length); }, 6000);
+      };
+      cards.forEach(function (c, i) { c.addEventListener('click', function () { set(i); }); });
+      // starts when the cards come into view
+      if ('IntersectionObserver' in window) {
+        var io2 = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { io2.disconnect(); set(cur); } }, { threshold: 0.3 });
+        io2.observe(grid);
+      } else set(cur);
+    });
+  }
+  // the feedback popup, in its own small file (it decides itself whether to show)
+  function feedbackPopup() {
+    if (/^\/(admin|portal)/.test(location.pathname)) return;
+    var sc = d.createElement('script'); sc.src = '/bl-feedback.js?v=' + VER; sc.defer = true; d.body.appendChild(sc);
+  }
   function start() {
+    feedbackPopup();
+    stepCards();
     dock();
     fitHeader();
     headerSize();
