@@ -32,14 +32,19 @@ ul[role="listbox"][aria-label]{scrollbar-width:thin}
 @media (max-width:350px){.bl-cta-copy .bl-ic-user{display:none!important}}
 /* desktop header: when a language's words are long (German, Russian…), it is tightened step by step so that
    everything, the language button included, stays on screen */
+/* desktop menu: clear space between the items; on smaller screens the logo and buttons give way first */
+@media (min-width:1024px){header.sticky nav ul{column-gap:26px!important}}
+header.bl-fit1 nav ul{column-gap:20px!important}
 header.bl-fit1 .bl-cta{gap:6px!important}
 header.bl-fit1 .bl-cta .bl-apply{padding-left:16px!important;padding-right:16px!important;font-size:15px!important}
+header.bl-fit2 nav ul{column-gap:18px!important}
 header.bl-fit2 nav{padding-left:0!important;padding-right:0!important}
-header.bl-fit2 nav ul{gap:10px!important}
+header.bl-fit2 a[aria-label*="home"] img,header.bl-fit2 a[aria-label*="Brightlink"] img{max-width:104px!important;height:auto!important}
 header.bl-fit2 .bl-cta .bl-apply{font-size:14px!important;padding-left:14px!important;padding-right:14px!important}
-header.bl-fit3 nav ul{gap:8px!important}
-header.bl-fit3 nav ul .text-18{font-size:16px!important}
-header.bl-fit4 nav ul{gap:4px!important}
+header.bl-fit3 nav ul{column-gap:16px!important}
+header.bl-fit3 nav ul .text-18,header.bl-fit3 nav ul .text-17{font-size:16px!important}
+header.bl-fit3 a[aria-label*="home"] img,header.bl-fit3 a[aria-label*="Brightlink"] img{max-width:92px!important}
+header.bl-fit4 nav ul{column-gap:14px!important}
 header.bl-fit4 nav ul .text-18,header.bl-fit4 nav ul .text-17,header.bl-fit4 nav ul li > *{font-size:15px!important}
 header.bl-fit4 .bl-cta .bl-apply{font-size:13.5px!important;padding-left:12px!important;padding-right:12px!important}
 /* desktop header: all menu items one size, and on wide screens the header row may use more of the screen width,

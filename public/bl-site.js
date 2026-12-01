@@ -601,7 +601,7 @@
     if (ctl && (ctl === 'mobile-nav' || /^_R_[a-z0-9]+_$/i.test(ctl))) {
       e.preventDefault();
       // with a mouse the menu is already open from hovering: a click keeps it open
-      if (finePointer && ctl !== 'mobile-nav' && open && open.btn === b) return;
+      if (ctl !== 'mobile-nav' && open && open.btn === b && hoverOpened === b) { hoverOpened = null; return; }
       toggleCtl(b);
       return;
     }
@@ -622,14 +622,17 @@
   });
   // desktop menus open when the mouse is over them (as on the website) and close when it leaves
   var hoverT = null;
-  if (finePointer) {
-    d.addEventListener('mouseover', function (e) {
+  var hoverOpened = null;
+  {
+    // any mouse (also on touch-screen laptops); fingers keep tapping to open
+    d.addEventListener('pointerover', function (e) {
+      if (e.pointerType && e.pointerType !== 'mouse' && e.pointerType !== 'pen') return;
       // the whole menu item (its word and its arrow) opens the drop-down, not only the arrow
       var li = e.target.closest && e.target.closest('header nav li');
       var b = (e.target.closest && e.target.closest('header button[aria-controls^="_R_"]')) || (li && li.querySelector('button[aria-controls^="_R_"]'));
       var inOpen = open && open.btn.getAttribute('aria-controls') !== 'mobile-nav' && (open.el.contains(e.target) || open.btn.parentElement.contains(e.target));
       if (inOpen) { clearTimeout(hoverT); hoverT = null; }
-      if (b && (!open || open.btn !== b)) { clearTimeout(hoverT); toggleCtl(b); return; }
+      if (b && (!open || open.btn !== b)) { clearTimeout(hoverT); toggleCtl(b); hoverOpened = b; return; }
       if (!inOpen && open && open.btn.getAttribute('aria-controls') !== 'mobile-nav' && /^_R_/.test(open.btn.getAttribute('aria-controls') || '') && !hoverT) {
         hoverT = setTimeout(function () { hoverT = null; if (open && /^_R_/.test(open.btn.getAttribute('aria-controls') || '')) closeOpen(); }, 250);
       }
