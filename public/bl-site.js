@@ -248,6 +248,30 @@
     var card = q.closest('h3') && q.closest('h3').parentElement;
     if (card && /rounded-2xl/.test(card.className)) { CARD_ON.forEach(function (c) { card.classList.toggle(c, on); }); CARD_OFF.forEach(function (c) { card.classList.toggle(c, !on); }); }
   }
+  // questions whose answer sits right after them and opens by height (Business Setup licence types and similar):
+  // one open at a time; the button's open look is copied from the one the page shows open
+  function heightToggle(b) {
+    var p = b.nextElementSibling;
+    if (!p || !/grid-rows-\[(0|1)fr\]/.test(p.className) || b.hasAttribute('aria-controls')) return false;
+    var group = b.parentElement && b.parentElement.parentElement;
+    var all = group ? [].filter.call(group.querySelectorAll('button[aria-expanded]'), function (x) { var n = x.nextElementSibling; return n && /grid-rows-\[(0|1)fr\]/.test(n.className); }) : [b];
+    var openOne = all.filter(function (x) { return x.getAttribute('aria-expanded') === 'true'; })[0], shut = all.filter(function (x) { return x.getAttribute('aria-expanded') !== 'true'; })[0];
+    if (!group.__blLook && openOne && shut) {
+      var oc = [].slice.call(openOne.classList), sc = [].slice.call(shut.classList);
+      group.__blLook = { on: oc.filter(function (c) { return sc.indexOf(c) < 0; }), off: sc.filter(function (c) { return oc.indexOf(c) < 0; }) };
+    }
+    var look = group.__blLook || { on: [], off: [] };
+    var set = function (x, on) {
+      x.setAttribute('aria-expanded', on ? 'true' : 'false');
+      var n = x.nextElementSibling; n.classList.toggle('grid-rows-[1fr]', on); n.classList.toggle('grid-rows-[0fr]', !on);
+      look.on.forEach(function (c) { x.classList.toggle(c, on); }); look.off.forEach(function (c) { x.classList.toggle(c, !on); });
+      var ic = x.querySelector('span.transition-transform'); if (ic) ic.classList.toggle('rotate-180', on);
+    };
+    var on = b.getAttribute('aria-expanded') !== 'true';
+    if (on) all.forEach(function (x) { if (x !== b && x.getAttribute('aria-expanded') === 'true') set(x, false); });
+    set(b, on);
+    return true;
+  }
   function faq(q) {
     var on = q.getAttribute('aria-expanded') !== 'true';
     var list = q.closest('.space-y-3') || q.closest('section') || d;
@@ -524,6 +548,7 @@
     var ctl = b.getAttribute('aria-controls') || '';
     if (b.getAttribute('aria-haspopup') === 'listbox' && b.closest('[role="group"]')) { e.preventDefault(); langList(b); return; }
     if (/-a-\d+$/.test(ctl)) { e.preventDefault(); faq(b); return; }
+    if (b.hasAttribute('aria-expanded') && heightToggle(b)) { e.preventDefault(); return; }
     if (ctl && (ctl === 'mobile-nav' || /^_R_[a-z0-9]+_$/i.test(ctl))) {
       e.preventDefault();
       // with a mouse the menu is already open from hovering: a click keeps it open
@@ -781,14 +806,17 @@
       var full = tn.textContent, m = full.match(/\d[\d,.\s\u00a0\u202f]*\d|\d/);
       if (!m) return;
       var sep = (m[0].match(/[,.\s\u00a0\u202f](?=\d{3}(\D|$))/) || [''])[0];
-      var target = +m[0].replace(/[^\d]/g, '');
+      // a decimal number (4.9) keeps its decimals; otherwise separators are thousands (7,500)
+      var dp = /^\d+\.\d{1,2}$/.test(m[0].trim()) ? m[0].trim().split('.')[1].length : 0;
+      var target = dp ? parseFloat(m[0]) : +m[0].replace(/[^\d]/g, '');
       if (!target) return;
+      if (dp) sep = '';
       var t0 = null, dur = 1600;
-      var fmt = function (v) { return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, sep); };
+      var fmt = function (v) { return dp ? v.toFixed(dp) : String(v).replace(/\B(?=(\d{3})+(?!\d))/g, sep); };
       var step = function (ts) {
         if (!t0) t0 = ts;
         var k = Math.min(1, (ts - t0) / dur), ease = 1 - Math.pow(1 - k, 3);
-        tn.textContent = full.slice(0, m.index) + fmt(Math.round(target * ease)) + full.slice(m.index + m[0].length);
+        tn.textContent = full.slice(0, m.index) + fmt(dp ? target * ease : Math.round(target * ease)) + full.slice(m.index + m[0].length);
         if (k < 1) requestAnimationFrame(step);
       };
       requestAnimationFrame(step);
