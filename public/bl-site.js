@@ -298,8 +298,11 @@
     // the card holding the button and its panel (when they sit together)
     var cardOf = function (x) { var pp = hPanel(x); return pp && pp.parentElement && pp.parentElement.contains(x) ? pp.parentElement : null; };
     var card = cardOf(b);
+    // the nearest box holding more than one such question (one open at a time inside it)
+    var list = function (g) { return [].filter.call(g.querySelectorAll('button[aria-expanded]'), function (x) { return !!hPanel(x); }); };
     var group = (card || b.parentElement).parentElement || d.body;
-    var all = [].filter.call(group.querySelectorAll('button[aria-expanded]'), function (x) { return !!hPanel(x); });
+    for (var up = 0; up < 4 && list(group).length < 2 && group.parentElement && group.tagName !== 'SECTION'; up++) group = group.parentElement;
+    var all = list(group);
     var openOne = all.filter(function (x) { return x.getAttribute('aria-expanded') === 'true'; })[0], shut = all.filter(function (x) { return x.getAttribute('aria-expanded') !== 'true'; })[0];
     if (!group.__blLook && openOne && shut) {
       var oc = cardOf(openOne), sc = cardOf(shut);
