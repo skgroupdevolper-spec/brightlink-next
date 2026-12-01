@@ -251,14 +251,80 @@ export const OTHER_STEPS: StepDef[] = [
 /** golden: Golden Visa steps; other: the standard list for every other service; groups: own lists per service group */
 export type StepSettings = { golden: StepDef[]; other: StepDef[]; groups?: Record<string, StepDef[]> };
 
-/** Service groups that can have their own step list (Admin > Application steps), as on the Abu Dhabi site */
-/** Brightlink: every application (tourist and transit visas) follows one step list */
-export const STEP_SERVICES = ['Visas'] as const;
+/** Service groups with their own step list (Admin > Application steps). A file follows the list of its service's group. */
+export const STEP_SERVICES = ['Visas', 'Golden Visa', 'Residence & family', 'Company formation', 'PRO & documents', 'Banking & tax', 'Other services'] as const;
 
 /** Which step list a service follows, from its name. */
-export function stepGroupFor(_service?: string | null): string {
-  return 'Visas';
+export function stepGroupFor(service?: string | null): string {
+  const s = String(service || '').toLowerCase();
+  if (/golden/.test(s)) return 'Golden Visa';
+  if (/tourist|transit|visit visa|\bvisit\b|e-?visa|tour|holiday|multiple entry|single entry|30 days|60 days|90 days|96 hours|48 hours/.test(s)) return 'Visas';
+  if (/residen|family|dependent|dependant|spouse|maid|domestic|newborn|employment|employee|investor visa|work visa|work permit|virtual work|freelance|retire|partner visa|sponsor/.test(s)) return 'Residence & family';
+  if (/business setup|company|licen[cs]e|free ?zone|mainland|offshore|trading|holding|liquidation|nominee|flexi|virtual office|establish|e-commerce|industrial|commercial|professional/.test(s)) return 'Company formation';
+  if (/bank|vat|tax|accounting|bookkeeping|audit|esr|aml/.test(s)) return 'Banking & tax';
+  if (/\bpro\b|attest|translat|power of attorney|\bwill|testament|amer|tasheel|emirates id|document|notar|typing|medical/.test(s)) return 'PRO & documents';
+  if (/visa/.test(s)) return 'Residence & family';
+  return 'Other services';
 }
+
+// the start every service shares: enquiry, documents, quote and payment (quotes and payments move files to these steps)
+const F1 = 'Enquiry, quotation & payment';
+const start = (doc = 'We are checking your documents and will tell you if anything is missing.'): StepDef[] => [
+  { id: 'enquiry', group: F1, name: 'Application received', next: 'Thank you. Our team has received your request and will contact you about the documents needed.' },
+  { id: 'docs-check', group: F1, name: 'Documents check', next: doc },
+  { id: 'quote-sent', group: F1, name: 'Quote sent', next: 'Your quotation is ready in your dashboard.' },
+  { id: 'quote-ok', group: F1, name: 'Quote accepted', next: 'Thank you for accepting the quotation. Please complete the payment to start.' },
+  { id: 'pay-wait', group: F1, name: 'Waiting for payment', next: 'Your request is waiting for payment. Please use the payment button in your dashboard.' },
+  { id: 'paid', group: F1, name: 'Payment received', next: 'Your payment has been received. We are now preparing your application.' },
+];
+/** each service group's own procedure, as the website describes it */
+export const GROUP_STEPS: Record<string, StepDef[]> = {
+  'Golden Visa': [
+    { id: 'enquiry', group: F1, name: 'Application received', next: 'Thank you. Our team has received your Golden Visa request.' },
+    { id: 'elig-check', group: F1, name: 'Eligibility check', next: 'We are checking your Golden Visa route and eligibility.' },
+    ...start('We are checking your documents for your Golden Visa route.').slice(1),
+    { id: 'pre-approval', group: 'Golden Visa approval', name: 'Golden Visa approval', next: 'Your Golden Visa application has been filed and is waiting for approval from the immigration authority.' },
+    { id: 'entry-permit', group: 'Golden Visa approval', name: 'Entry permit / change of status', next: 'Your entry permit is issued, or your status is being changed inside the UAE.' },
+    { id: 'medical', group: 'Residency', name: 'Medical fitness test', next: 'Please attend your medical fitness test. We will share the place and time.' },
+    { id: 'eid-app', group: 'Residency', name: 'Emirates ID biometrics', next: 'Your Emirates ID application is filed. Please attend biometrics if asked.' },
+    { id: 'approved', group: 'Residency', name: 'Golden Visa issued', next: 'Congratulations! Your Golden Visa has been issued.' },
+    { id: 'eid-delivered', group: 'Residency', name: 'Emirates ID delivered', next: 'Your Emirates ID has been delivered. Your Golden Visa is complete. Thank you for choosing Brightlink.' },
+  ],
+  'Residence & family': [
+    ...start(),
+    { id: 'entry-permit', group: 'Immigration', name: 'Entry permit issued', next: 'The entry permit has been issued. We will share it with you.' },
+    { id: 'cos', group: 'Immigration', name: 'Change of status / entry', next: 'The status is being changed inside the UAE, or the visa holder is entering the UAE.' },
+    { id: 'medical', group: 'Residency', name: 'Medical fitness test', next: 'Please attend the medical fitness test. We will share the place and time.' },
+    { id: 'insurance', group: 'Residency', name: 'Health insurance', next: 'Health insurance is being arranged for the visa holder.' },
+    { id: 'eid-app', group: 'Residency', name: 'Emirates ID biometrics', next: 'The Emirates ID application is filed. Please attend biometrics if asked.' },
+    { id: 'approved', group: 'Residency', name: 'Residence visa issued', next: 'The residence visa has been issued.' },
+    { id: 'completed', group: 'Residency', name: 'Emirates ID delivered', next: 'The Emirates ID has been delivered. Your file is complete. Thank you for choosing Brightlink.' },
+  ],
+  'Company formation': [
+    ...start('We are checking the shareholders’ documents and your business activity.'),
+    { id: 'name-res', group: 'Licensing', name: 'Trade name reserved', next: 'Your trade name has been reserved.' },
+    { id: 'initial-approval', group: 'Licensing', name: 'Initial approval', next: 'Initial approval for your company has been received.' },
+    { id: 'moa', group: 'Licensing', name: 'MOA / legal documents signed', next: 'Your company’s legal documents are ready to sign.' },
+    { id: 'approved', group: 'Licensing', name: 'Trade licence issued', next: 'Congratulations! Your trade licence has been issued.' },
+    { id: 'est-card', group: 'After the licence', name: 'Establishment / immigration card', next: 'Your establishment and immigration cards are being issued.' },
+    { id: 'completed', group: 'After the licence', name: 'Company ready', next: 'Your company is set up. Next: visas and a bank account, whenever you are ready.' },
+  ],
+  'PRO & documents': [
+    ...start(),
+    { id: 'submitted', group: 'Processing', name: 'Submitted to the authority', next: 'Your documents have been submitted to the authority.' },
+    { id: 'in-process', group: 'Processing', name: 'In process', next: 'Your request is being processed.' },
+    { id: 'approved', group: 'Completion', name: 'Approved / attested', next: 'Your request has been approved.' },
+    { id: 'completed', group: 'Completion', name: 'Documents delivered', next: 'Your documents are ready and delivered. Thank you for choosing Brightlink.' },
+  ],
+  'Banking & tax': [
+    ...start(),
+    { id: 'submitted', group: 'Processing', name: 'Application submitted', next: 'Your application has been submitted to the bank or the Federal Tax Authority.' },
+    { id: 'in-process', group: 'Processing', name: 'Review and compliance', next: 'The bank or authority is reviewing your application. They may ask a few questions.' },
+    { id: 'approved', group: 'Completion', name: 'Account opened / registered', next: 'Your account is opened or your registration is approved.' },
+    { id: 'completed', group: 'Completion', name: 'Completed', next: 'Your service is complete. Thank you for choosing Brightlink.' },
+  ],
+};
+
 /** Dubai visa steps: the ten stages the website's tracking page and client portal show (ids = the old status keys,
  * their names are translated on the site; the text is what the client reads at that stage) */
 const V1 = 'Application';
@@ -276,7 +342,15 @@ export const VS_STEPS: StepDef[] = [
   { id: 'issued', group: V3, name: 'E-Visa Ready for Download', next: 'Your e-visa has been issued. You can securely download it from your client portal.' },
   { id: 'completed', group: V3, name: 'Application Completed', next: 'Your visa application has been completed. Thank you for choosing Brightlink.' },
 ];
-export const defaultSteps: StepSettings = { golden: VS_STEPS, other: VS_STEPS };
+export const defaultSteps: StepSettings = { golden: GROUP_STEPS['Golden Visa'], other: OTHER_STEPS };
+/** the list a service group follows: its own (edited in the admin), else the one made for it */
+export function groupSteps(s: Partial<StepSettings> | null | undefined, g: string): StepDef[] {
+  const own = s?.groups?.[g];
+  if (Array.isArray(own) && own.length) return own;
+  if (g === 'Visas') return VS_STEPS;
+  if (g === 'Other services') return Array.isArray(s?.other) && s!.other!.length && s!.other![0]?.id !== 'new' ? s!.other! : OTHER_STEPS;
+  return GROUP_STEPS[g] || OTHER_STEPS;
+}
 
 export type PortalSettings = {
   /** address of the client dashboard, e.g. https://app.brightlink.ae — empty: the main site's /account */

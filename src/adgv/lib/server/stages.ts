@@ -11,12 +11,9 @@ export async function stepsFor(a: Pick<Application, 'route'>): Promise<StageDef[
 /** Step names of both lists (Admin > Client system > Application steps). */
 export async function allStepNames(): Promise<Record<string, string[]>> {
   const s = await getSetting();
-  const { STEP_SERVICES } = await import('@/lib/portal/config');
+  const { STEP_SERVICES, groupSteps } = await import('@/lib/portal/config');
   const out: Record<string, string[]> = {};
-  for (const g of STEP_SERVICES) {
-    const own = s.groups?.[g];
-    out[g] = (Array.isArray(own) && own.length ? own : s.other).map((x) => x.name);
-  }
+  for (const g of STEP_SERVICES) out[g] = groupSteps(s, g).map((x) => x.name);
   return out;
 }
 async function getSetting() {

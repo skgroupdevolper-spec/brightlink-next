@@ -2,7 +2,7 @@
 // Admin → Client system: dashboard address & advisor, payments, WhatsApp, client messages, PDFs, steps.
 import { useEffect, useRef, useState } from 'react';
 import { Save, Send, Plus, Eye, EyeOff } from 'lucide-react';
-import { VS_STEPS, STEP_SERVICES } from '@/lib/portal/config';
+import { VS_STEPS, STEP_SERVICES, groupSteps } from '@/lib/portal/config';
 import { SERVICE_STEPS0 } from '@/adgv/lib/stage-defs';
 import { Btn, Card, PageTitle, Spinner, api, toast, Toggle } from './ui';
 import { useSetting } from './SettingsEditors';
@@ -878,14 +878,15 @@ function WaBox({ value, onChange, placeholder, preview }: { value: string; onCha
 function StepsTab() {
   const { value: v, setValue, save, saving } = useSetting<any>('steps');
   const [which, setWhich] = useState<string>('Visas');
+  void VS_STEPS;
   const [counts, setCounts] = useState<any>(null);
   useEffect(() => { api<any>('/api/admin/client-system/step-counts').then(setCounts).catch(() => null); }, []);
   if (!v) return <Spinner />;
   const own = v.groups?.[which];
-  const list: any[] = (which === 'Golden Visa' ? v.golden : Array.isArray(own) && own.length ? own : v.other) || [];
-  const shared = which !== 'Golden Visa' && !(Array.isArray(own) && own.length);
+  const list: any[] = groupSteps(v, which);
+  const shared = !(Array.isArray(own) && own.length);
   const per: Record<string, number> = counts?.[which]?.perStep || {};
-  const setList = (l: any[]) => setValue(which === 'Golden Visa' ? { ...v, golden: l } : { ...v, groups: { ...(v.groups || {}), [which]: l } });
+  const setList = (l: any[]) => setValue({ ...v, groups: { ...(v.groups || {}), [which]: l } });
   const upd = (i: number, p: any) => setList(list.map((x, k) => (k === i ? { ...x, ...p } : x)));
   const move = (i: number, d: number) => {
     const l = [...list];
@@ -925,7 +926,7 @@ function StepsTab() {
         <div className="space-y-4 p-5">
           <div>
             <h3 className="text-lg font-bold text-gray-900">{label} <small className="font-normal text-gray-400">· {list.length} steps</small></h3>
-            {shared && <p className="mt-1 rounded-lg bg-[#f6f1f1] px-3 py-2 text-xs text-[#8a161a]">This service group uses the standard list for other services. Change anything and press Save to give {label} its own steps, or restore its standard steps below.</p>}
+            {shared && <p className="mt-1 rounded-lg bg-[#f6f1f1] px-3 py-2 text-xs text-[#8a161a]">These are the standard {label} steps (made from the website’s procedure). Change anything and press Save to keep your own version.</p>}
             <p className="mt-1 text-xs text-gray-500">
               Each list has its own steps; a file follows the steps of its service. Rename a step, change the message the client gets, move it up or down, add or remove steps. Untick “Send this message on
               WhatsApp &amp; email” for steps the client does not need to hear about. Keep the steps quote-sent, quote-ok, pay-wait, paid and approved: quotes, payments and decisions move files to them
@@ -987,7 +988,7 @@ function StepsTab() {
                 variant="dark"
                 onClick={() => {
                   if (!window.confirm(`Replace the ${label} steps with the standard ones? Press Save afterwards.`)) return;
-                  setList(VS_STEPS.map((x: any) => ({ ...x })));
+                  setList(groupSteps({}, which).map((x: any) => ({ ...x })));
                 }}
               >
                 Restore the standard steps

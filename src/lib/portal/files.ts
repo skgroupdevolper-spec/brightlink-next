@@ -72,11 +72,8 @@ export const charged = (p: Pick<Payment, 'amount' | 'fee'>) => num(p.amount + (p
 /** Golden Visa services follow the long step list, every other service the short one */
 export async function stepsFor(service: string): Promise<StepDef[]> {
   const s = await getSetting('steps');
-  const { stepGroupFor } = await import('./config');
-  const g = stepGroupFor(service);
-  const own = s.groups?.[g];
-  const list = g === 'Golden Visa' ? s.golden : Array.isArray(own) && own.length ? own : s.other;
-  return Array.isArray(list) && list.length ? list : (await import('./config')).VS_STEPS;
+  const { stepGroupFor, groupSteps } = await import('./config');
+  return groupSteps(s, stepGroupFor(service));
 }
 
 /** State of one step: a hand-set state wins; otherwise steps up to the current one are done and the next is in progress */
