@@ -1195,6 +1195,7 @@ h1, h2, h3, .ph h2, .panel-h h2, .qa h2 { font-family: var(--display); font-weig
 .ccy-pick select { border: 0; background: transparent; height: 38px; padding: 0 26px 0 8px; font: 600 13.5px var(--body, system-ui); max-width: 150px; cursor: pointer; outline: none; }
 .fx-eq { color: inherit; opacity: 0.85; font-size: 0.8em; font-weight: 600; white-space: nowrap; margin-inline-start: 4px; }
 .fx-eq { text-shadow: none; }
+.fx-eq.fx-big { display: block; margin: 4px 0 0; font-size: 15px; letter-spacing: 0; font-family: var(--body, system-ui); }
 @media (max-width: 640px) {
   .ccy-pick { width: 44px; height: 44px; padding: 0; justify-content: center; }
   .ccy-pick select { position: absolute; inset: 0; width: 100%; max-width: none; height: 100%; opacity: 0; }

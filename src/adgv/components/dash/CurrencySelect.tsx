@@ -52,6 +52,9 @@ export function CurrencySelect({ label = 'Currency' }: { label?: string }) {
           sp.title = tip;
           sp.textContent = ` ≈ ${eq}`;
           after.parentNode?.insertBefore(sp, after.nextSibling);
+          // next to a big amount: on its own small line underneath
+          const host = after.parentElement;
+          if (host && parseFloat(getComputedStyle(host).fontSize) >= 22) sp.classList.add('fx-big');
         };
         // an element whose text is only an amount, even when it is written in several pieces ("AED " + "500.00")
         const leaf = (e: Element) => {
