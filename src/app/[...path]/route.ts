@@ -9,6 +9,7 @@ import { logView } from '@/lib/vs/apps';
 import { payReturn } from '@/lib/vs/pay';
 import { siteSources } from '@/lib/vs/sources';
 import { markPlaces } from '@/lib/vs/visual-core';
+import { markSections, onlySection } from '@/lib/vs/builder';
 import { siteSitemap } from '@/lib/vs/header-core';
 import { cookies } from 'next/headers';
 import { SESSION_COOKIE, verifySession } from '@/lib/jwt';
@@ -113,7 +114,7 @@ async function handle(req: Request) {
     const txt = `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\nDisallow: /portal\nDisallow: /portal-login\nDisallow: /portal-reset\n\nSitemap: ${site}/sitemap.xml\n`;
     return new Response(txt, { headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'public, max-age=3600' } });
   }
-  const editing = url.searchParams.get('vs-edit') === '1';
+  const editing = url.searchParams.get('vs-edit') === '1' || url.searchParams.has('vs-only');
   const key = pathname + url.search;
   const hit = !editing && req.method !== 'POST' ? pages.get(key) : undefined;
   if (hit && Date.now() - hit.at < PAGE_TTL && hit.ver === contentVersion()) {
@@ -138,11 +139,18 @@ async function handle(req: Request) {
     if (r.status === 200 && !r.mime && url.searchParams.get('vs-edit') === '1') {
       const s = await verifySession((await cookies()).get(SESSION_COOKIE)?.value).catch(() => null);
       if (s && (s.role === 'ADMIN' || s.role === 'EDITOR')) {
-        let body = markPlaces(r.body);
-        const tag = `<script src="/vs-edit.js?v=7" data-langs="en,${LANG_LIST.join(',')}" defer></script>`;
+        let body = markSections(markPlaces(r.body));
+        const tag = `<script src="/vs-edit.js?v=8" data-langs="en,${LANG_LIST.join(',')}" defer></script>`;
         const i = body.lastIndexOf('</body>');
         body = i < 0 ? body + tag : body.slice(0, i) + tag + body.slice(i);
         return new Response(body, { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
+      }
+    }
+    // Admin → add a section: a preview of one section of a page (team only)
+    if (r.status === 200 && !r.mime && url.searchParams.has('vs-only')) {
+      const s = await verifySession((await cookies()).get(SESSION_COOKIE)?.value).catch(() => null);
+      if (s && (s.role === 'ADMIN' || s.role === 'EDITOR')) {
+        return new Response(onlySection(r.body, Number(url.searchParams.get('vs-only'))), { status: 200, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
       }
     }
     if (editing) return new Response(r.body, { status: r.status, headers: { 'Content-Type': r.mime || 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });

@@ -573,6 +573,62 @@
     if (editing && e.key === 'Escape') stopText(false);
   });
 
+  /* ---------- "+ Add section": between any two sections, opens the section picker in the admin ---------- */
+  var plusSt = document.createElement('style');
+  plusSt.textContent =
+    '.vsplus{position:fixed;z-index:2147483500;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;padding:5px 12px 5px 5px;border-radius:999px;background:#e31e25;color:#fff;font-size:12px;font-weight:700;border:2px solid #fff;box-shadow:0 8px 22px rgba(180,2,8,.45);cursor:pointer;opacity:.9;transition:opacity .15s,transform .15s}' +
+    '.vsplus:hover{opacity:1;transform:translate(-50%,-50%) scale(1.06)}' +
+    '.vsplus i{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#fff;color:#e31e25;font-style:normal;font-size:17px;line-height:1}' +
+    '.vsline{position:fixed;z-index:2147483400;height:0;border-top:2px dashed rgba(227,30,37,.55);pointer-events:none}';
+  root.appendChild(plusSt);
+  var plusWrap = document.createElement('div');
+  root.appendChild(plusWrap);
+  function sections() {
+    return Array.prototype.filter.call(document.querySelectorAll('[data-vs-i]'), function (el) {
+      return el.tagName !== 'TEMPLATE' && el.getClientRects().length;
+    });
+  }
+  function plusBtn(y, at, label) {
+    if (y < 70 || y > innerHeight - 20) return;
+    var line = document.createElement('div');
+    line.className = 'vsline';
+    line.style.top = y + 'px';
+    line.style.left = '6%';
+    line.style.width = '88%';
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'vsplus';
+    b.innerHTML = '<i>+</i>Add section';
+    b.title = label;
+    b.style.top = y + 'px';
+    b.style.left = '50%';
+    b.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      window.parent.postMessage({ vs: 'add-section', at: at, path: PATH }, location.origin);
+    });
+    plusWrap.appendChild(line);
+    plusWrap.appendChild(b);
+  }
+  var plusT = 0;
+  function plusDraw() {
+    plusT = 0;
+    plusWrap.innerHTML = '';
+    if (editing) return;
+    var list = sections();
+    list.forEach(function (el) {
+      var i = +el.getAttribute('data-vs-i');
+      plusBtn(el.getBoundingClientRect().top, i - 1, 'Add a section above this one');
+    });
+    var last = list[list.length - 1];
+    if (last) plusBtn(last.getBoundingClientRect().bottom, +last.getAttribute('data-vs-i'), 'Add a section at the end');
+  }
+  function plusLater() { if (!plusT) plusT = requestAnimationFrame(plusDraw); }
+  window.addEventListener('scroll', plusLater, true);
+  window.addEventListener('resize', plusLater);
+  setTimeout(plusDraw, 600);
+  setInterval(plusDraw, 2500);
+
   api('GET')
     .then(function (d) {
       items = d.items || {};

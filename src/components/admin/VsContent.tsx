@@ -1505,7 +1505,7 @@ function BuiltPageEditor({ d, engine, onClose, reload }: { d: any; engine: { pro
         </div>
       )}
       {tab === 'preview' && <LivePreview path={path} />}
-      {tab === 'visual' && <VisualEditor path={path} />}
+      {tab === 'visual' && <VisualEditor path={path} pages={allPages} onChanged={reload} />}
       {tab === 'sections' && <SectionsPanel path={path} pages={allPages} onChanged={reload} />}
       {tab === 'pictures' && <PicturesPanel path={path} onChanged={reload} />}
       <AllLanguagesModal src={allOf} engine={engine} onClose={() => setAllOf(null)} onSaved={reload} />
@@ -1514,9 +1514,19 @@ function BuiltPageEditor({ d, engine, onClose, reload }: { d: any; engine: { pro
 }
 
 /** Admin → Pages → Visual editor: the page itself; click any part to change its text, picture, colours and sizes */
-function VisualEditor({ path }: { path: string }) {
+function VisualEditor({ path, pages = [], onChanged }: { path: string; pages?: { path: string; title: string }[]; onChanged?: () => void }) {
   const [lang, setLang] = useState('');
   const [k, setK] = useState(0);
+  // "+ Add section" inside the page: open the section picker at that place
+  const [addAt, setAddAt] = useState<number | null>(null);
+  useEffect(() => {
+    const on = (e: MessageEvent) => {
+      if (e.origin !== location.origin || !e.data || e.data.vs !== 'add-section') return;
+      setAddAt(Number(e.data.at));
+    };
+    window.addEventListener('message', on);
+    return () => window.removeEventListener('message', on);
+  }, []);
   const [count, setCount] = useState<number | null>(null);
   const url = (lang ? '/' + lang : '') + (path === '/' && lang ? '/' : path);
   const load = useCallback(() => api(`/api/admin/visual?path=${encodeURIComponent(path)}`).then((d) => setCount(d.count)).catch(() => setCount(null)), [path]);
@@ -1566,6 +1576,17 @@ function VisualEditor({ path }: { path: string }) {
         Text, pictures, links, colours, text size, spacing, rounded corners, width, background picture, hide. In English a changed text is translated into all languages automatically; on another language&apos;s page a text is changed only there. Pictures, colours and sizes change in every language.
       </p>
       <iframe key={url + k} src={url + '?vs-edit=1'} title="Visual editor" className="h-[80vh] w-full rounded-b-2xl bg-white" />
+      <AddSectionModal
+        at={addAt}
+        path={path}
+        pages={pages}
+        onClose={() => setAddAt(null)}
+        onDone={() => {
+          setAddAt(null);
+          setK((x) => x + 1);
+          onChanged?.();
+        }}
+      />
     </Card>
   );
 }
@@ -2141,7 +2162,8 @@ export function SectionsPanel({ path, onChanged, pages }: { path: string; onChan
 }
 
 function AddSectionModal({ at, path, pages, onClose, onDone }: { at: number | null; path: string; pages: { path: string; title: string }[]; onClose: () => void; onDone: () => void }) {
-  const [mode, setMode] = useState<'text' | 'copy' | 'html'>('text');
+  const [mode, setMode] = useState<'copy' | 'text' | 'html'>('copy');
+  const [pq, setPq] = useState('');
   const [body, setBody] = useState('## New section\n\nWrite the text here.');
   const [sand, setSand] = useState(false);
   const [html, setHtml] = useState('<section><div class="wrap">\n  <h2>New section</h2>\n  <p>Text</p>\n</div></section>');
@@ -2189,8 +2211,8 @@ function AddSectionModal({ at, path, pages, onClose, onDone }: { at: number | nu
         <div className="flex flex-wrap gap-2">
           {(
             [
-              ['text', 'Write text'],
-              ['copy', 'Copy a section from a page'],
+              ['copy', 'Choose a section from the website'],
+              ['text', 'Write a new text section'],
               ['html', 'HTML'],
             ] as const
           ).map(([m, l]) => (
@@ -2207,26 +2229,44 @@ function AddSectionModal({ at, path, pages, onClose, onDone }: { at: number | nu
         )}
         {mode === 'html' && <textarea spellCheck={false} className="admin-input min-h-[40vh] font-mono text-[11px]" value={html} onChange={(e) => setHtml(e.target.value)} />}
         {mode === 'copy' && (
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label className="admin-label">From the page</label>
-              <select className="admin-input" value={from} onChange={(e) => setFrom(e.target.value)}>
-                {[{ path, title: 'This page' }, ...pages.filter((p) => p.path !== path)].map((p) => (
-                  <option key={p.path} value={p.path}>
-                    {p.title} — {p.path}
-                  </option>
-                ))}
-              </select>
+          <div className="grid gap-3 lg:grid-cols-[230px_260px_1fr]">
+            {/* 1. any page of the website */}
+            <div className="flex min-h-0 flex-col rounded-2xl ring-1 ring-gray-200">
+              <input className="admin-input !rounded-b-none !border-0 !border-b text-sm" placeholder="Find a page…" value={pq} onChange={(e) => setPq(e.target.value)} />
+              <div className="max-h-[52vh] overflow-y-auto p-1 thin-scroll">
+                {[{ path, title: 'This page' }, ...pages.filter((p) => p.path !== path)]
+                  .filter((p) => !pq || (p.title + ' ' + p.path).toLowerCase().includes(pq.toLowerCase()))
+                  .map((p) => (
+                    <button key={p.path} type="button" onClick={() => setFrom(p.path)} className={cn('block w-full rounded-lg px-2.5 py-1.5 text-left text-xs', from === p.path ? 'bg-gradient-to-br from-[#ff4a50] to-[#b40208] font-bold text-white' : 'hover:bg-[#fff1f1]')}>
+                      <span className="block truncate font-semibold">{p.title}</span>
+                      <span className={cn('block truncate font-mono text-[10px]', from === p.path ? 'text-white/75' : 'text-gray-400')}>{p.path}</span>
+                    </button>
+                  ))}
+              </div>
             </div>
-            <div>
-              <label className="admin-label">Section</label>
-              <select className="admin-input" value={fromI} onChange={(e) => setFromI(Number(e.target.value))}>
-                {fromList.map((s, k) => (
-                  <option key={s.i} value={k}>
-                    {k + 1}. {s.title} ({s.kind})
-                  </option>
-                ))}
-              </select>
+            {/* 2. its sections */}
+            <div className="max-h-[56vh] overflow-y-auto rounded-2xl p-1 ring-1 ring-gray-200 thin-scroll">
+              {!fromList.length && <p className="p-3 text-xs text-gray-400">No sections on this page.</p>}
+              {fromList.map((s, k) => (
+                <button key={s.i} type="button" onClick={() => setFromI(k)} className={cn('mb-1 flex w-full items-start gap-2 rounded-xl px-2.5 py-2 text-left text-xs ring-1', fromI === k ? 'bg-[#fff1f1] ring-[#e31e25]' : 'ring-transparent hover:bg-gray-50')}>
+                  <span className={cn('mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full text-[10px] font-bold', fromI === k ? 'bg-[#e31e25] text-white' : 'bg-gray-100 text-gray-500')}>{k + 1}</span>
+                  <span className="min-w-0">
+                    <span className="block font-semibold leading-snug">{s.title}</span>
+                    {s.hidden && <span className="text-[10px] text-gray-400">hidden on its page</span>}
+                  </span>
+                </button>
+              ))}
+            </div>
+            {/* 3. what it looks like */}
+            <div className="overflow-hidden rounded-2xl bg-gray-50 ring-1 ring-gray-200">
+              <p className="border-b border-gray-200 bg-white px-3 py-2 text-xs font-bold text-gray-500">Preview{fromList[fromI] ? ` · ${fromList[fromI].title}` : ''}</p>
+              {fromList[fromI] ? (
+                <div className="relative h-[50vh] overflow-hidden">
+                  <iframe key={from + ':' + fromList[fromI].i} src={`${from}?vs-only=${fromList[fromI].i}`} title="Section preview" className="pointer-events-none absolute left-0 top-0 h-[200%] w-[200%] origin-top-left scale-50 border-0 bg-white" />
+                </div>
+              ) : (
+                <p className="p-6 text-center text-xs text-gray-400">Choose a section to see it.</p>
+              )}
             </div>
           </div>
         )}

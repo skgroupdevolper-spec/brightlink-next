@@ -66,6 +66,20 @@ export function splitPage(html: string) {
   const els = topElements(html, start, end);
   return { pre: html.slice(0, els.length ? els[0].a : start), items: els.map((e) => html.slice(e.a, e.b)), gaps: els.map((e, k) => html.slice(e.b, k + 1 < els.length ? els[k + 1].a : e.b)), post: html.slice(els.length ? els[els.length - 1].b : end) };
 }
+/** Visual editor: every section between the header and the footer carries its number (data-vs-i) */
+export function markSections(html: string) {
+  const sp = splitPage(html);
+  sp.items = sp.items.map((el, k) => el.replace(/^<([a-z][a-z0-9-]*)/i, `<$1 data-vs-i="${k}"`));
+  return joinPage(sp);
+}
+/** Section picker preview: the page with only section i (no header, footer or side buttons) */
+export function onlySection(html: string, i: number) {
+  const sp = splitPage(html);
+  if (!sp.items[i]) return html;
+  const el = showEl(sp.items[i]);
+  const style = '<style>header,footer,.bl-dock,#chatBtn,#chatPanel,[id*="cookie" i],[class*="cookie" i]{display:none!important}body{background:#fff}</style>';
+  return sp.pre.replace('</head>', style + '</head>') + el + sp.post;
+}
 export function joinPage(p: ReturnType<typeof splitPage>) {
   return p.pre + p.items.map((x, k) => x + (p.gaps[k] ?? '\n')).join('') + p.post;
 }
