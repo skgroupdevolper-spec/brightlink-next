@@ -1000,9 +1000,10 @@
   // ---- the floating side bar: calculator, WhatsApp, AI assistant, referral gift, account, back to top
   var ICON = {
     calc: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2.5"/><path d="M8 7h8M8.5 11h.01M12 11h.01M15.5 11h.01M8.5 14.5h.01M12 14.5h.01M15.5 14.5h.01M8.5 18h.01M12 18h.01M15.5 18h.01"/></svg>',
-    wa: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 20.5l1.3-4.2A8.5 8.5 0 1 1 8 19.4z"/><path d="M9 8.6c.2-.5.5-.6.8-.6h.5c.2 0 .4.1.5.4l.7 1.6c.1.2 0 .5-.1.6l-.5.6c-.1.2-.1.4 0 .6.6 1 1.4 1.8 2.4 2.4.2.1.4.1.6 0l.6-.5c.2-.1.4-.2.6-.1l1.6.7c.3.1.4.3.4.5v.5c0 .3-.2.6-.6.8-.6.3-1.4.4-2.2.1-2.2-.8-4-2.6-4.8-4.8-.3-.8-.2-1.6.1-2.2z"/></svg>',
-    gift: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="8" width="17" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8c-1.5-3-5-3.5-5-1s3.5 1 5 1zM12 8c1.5-3 5-3.5 5-1s-3.5 1-5 1z"/></svg>',
+    wa: '<svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35zM12.05 21.5h-.01a9.43 9.43 0 01-4.8-1.31l-.35-.2-3.57.93.95-3.48-.22-.36a9.42 9.42 0 01-1.45-5.03c0-5.2 4.24-9.44 9.45-9.44 2.52 0 4.89.99 6.67 2.77a9.37 9.37 0 012.76 6.68c0 5.2-4.24 9.44-9.43 9.44zm8.04-17.48A11.3 11.3 0 0012.05.7C5.78.7.67 5.8.67 12.07c0 2 .52 3.96 1.52 5.69L.57 23.7l6.08-1.6a11.33 11.33 0 005.4 1.38h.01c6.27 0 11.38-5.1 11.38-11.37 0-3.04-1.18-5.9-3.35-8.05z"/></svg>',
+    gift: '<svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 17l2 2a1.4 1.4 0 002-2"/><path d="M14 14l2.5 2.5a1.4 1.4 0 002-2L15 11"/><path d="M21 11l-5.5-5.5a1.5 1.5 0 00-1.5-.4L11 6.5 9 5 3 11"/><path d="M3 11l5.5 5.5a1.4 1.4 0 002-2"/><path d="M8.5 13.5L11 16"/><path d="M11 6.5L8 9.5a1.4 1.4 0 002 2L12.5 9l3 3"/></svg>',
     user: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',
+    bot: '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20.5c1.2-3.6 4.1-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/><path d="M7.6 8.4a4.4 4.4 0 018.8 0"/><path d="M7.2 8.6v2M16.8 8.6v2M16.8 10.6c0 1.3-1.1 2.1-2.5 2.2"/></svg>',
     chat: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.5 8.5 0 01-8.5 8.5c-1.5 0-3-.4-4.2-1.1L3 20l1.1-5.3A8.5 8.5 0 1121 11.5z"/></svg>',
     top: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19V5M5 12l7-7 7 7"/></svg>'
   };
@@ -1021,8 +1022,9 @@
       var el = d.createElement(tag || 'button');
       if (!tag || tag === 'button') el.type = 'button';
       el.className = 'bl-dock-btn bl-dock-' + key;
-      el.setAttribute('aria-label', label); el.setAttribute('data-tip', label);
-      el.innerHTML = ICON[key] || '';
+      el.setAttribute('aria-label', label);
+      // like the calculator: a round button that widens on hover and shows its name
+      el.innerHTML = '<span class="bl-di">' + (ICON[key] || '') + '</span><span class="bl-dl">' + label.replace(/[<>&]/g, '') + '</span>';
       if (extra) extra(el);
       bar.appendChild(el);
       return el;
@@ -1039,10 +1041,11 @@
     }
     if (wa) { item('wa', wa.getAttribute('aria-label') || 'WhatsApp', 'a', function (el) { el.href = wa.href; el.target = '_blank'; el.rel = 'noopener noreferrer'; }); }
     if (chat) {
-      var c = item('chat', chat.getAttribute('aria-label') || 'Chat');
+      var c = item('chat', chat.getAttribute('aria-label') || 'AI assistant');
+      c.querySelector('.bl-di').innerHTML = ICON.bot + '<i class="bl-dock-online"></i>';
       c.addEventListener('click', function () { var cb = d.getElementById('chatBtn'); if (cb) cb.click(); });
-      // the assistant's photo, once the chat script has set it
-      var tries = 0, face = function () { var img = chat.querySelector('img'); if (img && img.src) { c.innerHTML = '<img src="' + img.src + '" alt=""><i class="bl-dock-online"></i>'; c.classList.add('bl-dock-face'); } else if (tries++ < 20) setTimeout(face, 500); };
+      // the assistant's own photo as the avatar, once the chat script has set it
+      var tries = 0, face = function () { var img = chat.querySelector('img'); if (img && img.src) { c.querySelector('.bl-di').innerHTML = '<img src="' + img.src + '" alt=""><i class="bl-dock-online"></i>'; c.classList.add('bl-dock-face'); } else if (tries++ < 20) setTimeout(face, 500); };
       face();
     }
     if (refer) { item('gift', refer.textContent.trim()).addEventListener('click', function () { var sec = refer.closest('div,section') || refer; scrollTo({ top: sec.getBoundingClientRect().top + scrollY - 120, behavior: 'smooth' }); }); }

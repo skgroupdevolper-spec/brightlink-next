@@ -1078,14 +1078,14 @@ tr.bulk-on > td, li.bulk-on { background: #f5f0f0; }
 /* =====================================================================================
    Brightlink polish: brightlink.ae fonts and colours, readable text on every red area
    ===================================================================================== */
-@font-face { font-family: 'Actay'; src: url(/fonts/Actay-Regular.woff2) format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Actay'; src: url(/fonts/Actay-Regular.woff2) format('woff2'); font-weight: 400 600; font-display: swap; }
 @font-face { font-family: 'Actay Wide'; src: url(/fonts/ActayWide-Bold.woff2) format('woff2'); font-weight: 700; font-display: swap; }
 @font-face { font-family: 'Space Grotesk'; src: url(/fonts/SpaceGrotesk-Regular.woff2) format('woff2'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'Space Grotesk'; src: url(/fonts/SpaceGrotesk-Medium.woff2) format('woff2'); font-weight: 500; font-display: swap; }
 @font-face { font-family: 'Space Grotesk'; src: url(/fonts/SpaceGrotesk-Bold.woff2) format('woff2'); font-weight: 700; font-display: swap; }
 :root {
-  --display: 'Actay Wide', 'Space Grotesk', system-ui, sans-serif;
-  --body: 'Space Grotesk', 'Actay', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --display: 'Actay Wide', 'Actay', system-ui, sans-serif;
+  --body: 'Actay', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --bl-red: #e31e25; --bl-red-2: #b40208; --bl-deep: #7a0a10; --bl-ink: #1b1d1d; --bl-line: #ececec; --bl-soft: #f6f6f6;
   /* neutral greys instead of the old olive tones; green only for "done / paid" */
   --ink-soft: #474747; --muted: #767676; --cream: #fdf3f3; --line: rgba(27, 29, 29, 0.1); --ok: #157f3c; --gold-light: #ffb8ba;
@@ -1201,3 +1201,17 @@ h1, h2, h3, .ph h2, .panel-h h2, .qa h2 { font-family: var(--display); font-weig
   .ccy-pick select { position: absolute; inset: 0; width: 100%; max-width: none; height: 100%; opacity: 0; }
   .fx-eq { display: block; margin: 2px 0 0; }
 }
+
+/* the website's fonts everywhere in the client dashboard (Actay text, Actay Wide headings, Space Grotesk figures) */
+body, button, input, select, textarea, .btn { font-family: var(--body); }
+.stat b, .kpi b, .num, .tabular, .oh-amt, .paybox b, .amount, [class*="amount"], .money { font-family: 'Space Grotesk', var(--body); }
+/* the floating WhatsApp button: WhatsApp green */
+.wa-float, a.wa-fab, .fab-wa, a[class*="wa-float"], a[aria-label*="WhatsApp" i].fab { background: #25D366 !important; color: #fff !important; box-shadow: 0 14px 30px -12px rgba(37, 211, 102, 0.7) !important; }
+.cs-fab, a.cs-fab { background: #25D366 !important; color: #fff !important; box-shadow: 0 14px 30px -12px rgba(37, 211, 102, 0.75) !important; }
+.cs-fab:hover { background: #1ebe5b !important; }
+.cs-ic[aria-label="WhatsApp"] { color: #1aa851; }
+/* WhatsApp buttons in the client dashboard: green */
+.btn-wa, a.btn-wa { background: #25D366 !important; border-color: #25D366 !important; color: #fff !important; }
+.btn-wa:hover { background: #1ebe5b !important; border-color: #1ebe5b !important; }
+a.fab[aria-label*="WhatsApp" i] { background: #25D366 !important; color: #fff !important; box-shadow: 0 14px 30px -12px rgba(37, 211, 102, 0.75) !important; }
+a.fab[aria-label*="WhatsApp" i]:hover { background: #1ebe5b !important; }

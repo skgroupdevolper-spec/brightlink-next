@@ -119,3 +119,26 @@ html.bl-dock-off .bl-dock{opacity:0;visibility:hidden;pointer-events:none}
   main .grid>*{min-width:0}
   main h1,main h2,main h3,main h4,main p,main li,main dt,main dd,main label,main blockquote{overflow-wrap:break-word;hyphens:auto}
 }
+
+/* side bar: every button like the calculator: round, widens on hover to show its name */
+.bl-dock .bl-dock-btn:not(.bl-dock-calc){display:flex;align-items:center;justify-content:flex-start;gap:10px;width:auto;max-width:52px;height:52px;padding:0 14px 0 0;border-radius:999px;overflow:hidden;white-space:nowrap;transition:max-width .32s ease-out,background-color .25s,color .25s,box-shadow .25s,transform .2s}
+.bl-dock .bl-di{position:relative;flex:none;display:grid;place-items:center;width:50px;height:50px;border-radius:50%}
+.bl-dock .bl-di img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:2px solid #fff}
+.bl-dock .bl-dl{font:700 14px/1 var(--font-display,inherit);opacity:0;transition:opacity .2s}
+.bl-dock .bl-dock-btn:not(.bl-dock-calc):hover,.bl-dock .bl-dock-btn:not(.bl-dock-calc):focus-visible{max-width:240px;transform:none;background:#b40208;color:#fff;box-shadow:0 16px 32px -14px rgba(180,2,8,.75)}
+.bl-dock .bl-dock-btn:hover .bl-dl,.bl-dock .bl-dock-btn:focus-visible .bl-dl{opacity:1;transition-delay:.1s}
+.bl-dock .bl-dock-btn::after{display:none!important}
+/* WhatsApp in its own green */
+.bl-dock .bl-dock-wa{background:#25D366;color:#fff;border-color:#25D366;box-shadow:0 12px 26px -12px rgba(37,211,102,.75)}
+.bl-dock .bl-dock-wa:hover{background:#1ebe5b!important;box-shadow:0 16px 32px -14px rgba(37,211,102,.8)!important}
+/* the AI assistant as an avatar with the online dot */
+.bl-dock .bl-dock-chat{border:2px solid #e31e25}
+.bl-dock .bl-dock-chat .bl-dock-online{right:6px;bottom:6px}
+.bl-dock .bl-dock-face .bl-di{background:#fff}
+.bl-dock .bl-dock-top{max-width:44px;height:44px}
+.bl-dock .bl-dock-top .bl-di{width:42px;height:42px}
+@media (max-width:1023px){
+  .bl-dock .bl-dock-btn:not(.bl-dock-calc),.bl-dock .bl-dock-btn:not(.bl-dock-calc):hover{max-width:46px;height:46px;padding:0}
+  .bl-dock .bl-di{width:44px;height:44px}
+  .bl-dock .bl-dl{display:none}
+}

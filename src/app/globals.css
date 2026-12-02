@@ -741,3 +741,9 @@ main h1, main h2, main h3, main h4 { overflow-wrap: break-word; }
 /* white pop-ups opened from the red header (notifications, language) keep dark text */
 .admin-top .bg-white { color: #1b1d1d; }
 .admin-top .bg-white .text-white { color: #fff; }
+/* dashboard welcome banner: the website's dark theme (charcoal into deep burgundy) with a red glow, so it stands apart from the red header */
+.admin-hero { background: linear-gradient(120deg, #141516 0%, #2a1013 48%, #6d0b11 100%) !important; box-shadow: 0 30px 70px -32px rgba(109, 11, 17, 0.85) !important; }
+.admin-hero::before { background: radial-gradient(28% 60% at 88% 10%, rgba(227, 30, 37, 0.55), transparent 70%), radial-gradient(30% 50% at 8% 120%, rgba(227, 30, 37, 0.25), transparent 70%) !important; filter: blur(30px); }
+.admin-hero .kicker { color: #ff8f93 !important; }
+.admin-hero .admin-btn-red { background: linear-gradient(135deg, #ff4a50, #e31e25 55%, #b40208) !important; color: #fff !important; }
+.admin-hero .admin-btn-red:hover { filter: brightness(1.08); }
