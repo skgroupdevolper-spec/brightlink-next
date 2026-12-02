@@ -23,7 +23,11 @@ const W = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function open(url) {
   const ctx = await browser.newContext(PHONE);
-  await ctx.addInitScript(() => { try { localStorage.setItem('bl_feedback_v1', JSON.stringify({ state: 'done', at: Date.now() })); } catch {} });
+  await ctx.addInitScript(() => {
+    try { localStorage.setItem('bl_feedback_v1', JSON.stringify({ state: 'done', at: Date.now() })); } catch {}
+    // a visitor who already answered the cookie question: the banner stays away, also after a reload
+    addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '#cookie-banner,[aria-label*="cookie" i],[class*="cookie" i][role="dialog"]{display:none!important}'; document.head.appendChild(s); });
+  });
   const page = await ctx.newPage();
   const res = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 }).catch(() => null);
   await page.waitForTimeout(1500);
