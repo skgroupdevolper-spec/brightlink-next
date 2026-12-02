@@ -142,3 +142,14 @@ html.bl-dock-off .bl-dock{opacity:0;visibility:hidden;pointer-events:none}
   .bl-dock .bl-di{width:44px;height:44px}
   .bl-dock .bl-dl{display:none}
 }
+
+/* side bar: sharp (no half-pixel centring) and lighter shadows */
+.bl-dock{top:0!important;bottom:0;margin:auto 0;height:max-content;transform:none!important}
+.bl-dock .bl-dock-btn{box-shadow:0 4px 12px -6px rgba(27,29,29,.28)!important;-webkit-font-smoothing:antialiased}
+.bl-dock .bl-dock-btn:hover{box-shadow:0 8px 18px -8px rgba(180,2,8,.45)!important}
+.bl-dock .bl-dock-wa{box-shadow:0 4px 12px -6px rgba(37,211,102,.55)!important}
+.bl-dock .bl-dock-calc{box-shadow:0 6px 16px -8px rgba(227,30,37,.55)!important}
+.bl-dock .bl-calc-shake svg{filter:none}
+.bl-dock .bl-dock-face .bl-di svg{width:46px;height:46px;border-radius:50%;display:block}
+.bl-dock .bl-dock-chat{border-color:#e31e25;background:#fff}
+@media (max-width:1023px){.bl-dock{top:auto!important;bottom:16px!important;margin:0}.bl-dock .bl-dock-face .bl-di svg{width:40px;height:40px}}
