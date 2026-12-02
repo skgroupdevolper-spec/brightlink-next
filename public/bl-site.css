@@ -112,3 +112,10 @@ html:has(#chatPanel:not([hidden])) .bl-dock,
 html:has(.fb-overlay) .bl-dock,
 html:has(button[aria-controls="mobile-nav"][aria-expanded="true"]) .bl-dock,
 html.bl-dock-off .bl-dock{opacity:0;visibility:hidden;pointer-events:none}
+
+/* phones: long button texts wrap instead of running off the screen; long words (German, Russian) break with a hyphen */
+@media (max-width:640px){
+  main a.min-w-max,main button.min-w-max{min-width:0!important;white-space:normal;height:auto!important;min-height:3.125rem;padding-top:.65rem;padding-bottom:.65rem;text-align:center;line-height:1.25}
+  main .grid>*{min-width:0}
+  main h1,main h2,main h3,main h4,main p,main li,main dt,main dd,main label,main blockquote{overflow-wrap:break-word;hyphens:auto}
+}

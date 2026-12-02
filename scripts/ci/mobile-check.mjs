@@ -102,7 +102,9 @@ async function features(page) {
   const calc = page.locator('.bl-dock-calc, button[aria-label*="calculator" i]:visible').first();
   if (await calc.count()) {
     await calc.tap().catch(() => {});
-    await W(1500);
+    // the calculator's content is loaded the first time it opens: give it time
+    await page.waitForFunction(() => [...document.querySelectorAll('[role="dialog"][aria-modal="true"]')].some((d) => d.getClientRects().length), null, { timeout: 8000 }).catch(() => {});
+    await W(600);
     out.calc = await page.evaluate(COVER);
     await page.keyboard.press('Escape').catch(() => {});
     await page.reload({ waitUntil: 'domcontentloaded' }).catch(() => {});
