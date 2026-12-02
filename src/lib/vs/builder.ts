@@ -63,7 +63,19 @@ export function splitPage(html: string) {
   const fs = html.indexOf('<footer');
   const start = he >= 0 ? he + 9 : html.indexOf('>', html.indexOf('<body')) + 1;
   const end = fs >= 0 ? fs : html.lastIndexOf('</body>');
-  const els = topElements(html, start, end);
+  let els = topElements(html, start, end);
+  // the website's pages keep all their sections inside one <main> (or one wrapper): the sections are its children
+  for (let depth = 0; depth < 3; depth++) {
+    const real = els.filter((e) => !/^<(script|style|template|link|noscript)\b/i.test(html.slice(e.a, e.a + 12)));
+    if (real.length !== 1) break;
+    const w = real[0];
+    const open = html.indexOf('>', w.a) + 1;
+    const close = html.lastIndexOf('</', w.b - 1);
+    if (open <= 0 || close <= open) break;
+    const inner = topElements(html, open, close);
+    if (inner.length < 2) break;
+    els = inner;
+  }
   return { pre: html.slice(0, els.length ? els[0].a : start), items: els.map((e) => html.slice(e.a, e.b)), gaps: els.map((e, k) => html.slice(e.b, k + 1 < els.length ? els[k + 1].a : e.b)), post: html.slice(els.length ? els[els.length - 1].b : end) };
 }
 /** Visual editor: every section between the header and the footer carries its number (data-vs-i) */
