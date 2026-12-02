@@ -1,0 +1,44 @@
+name: Phone check
+# Read only: every page at iPhone size on the test site and on brightlink.ae (layout, side bar, menu, calculator, buttons).
+on:
+  workflow_dispatch:
+    inputs:
+      site:
+        description: Site to check
+        default: https://solitary-hamlet.1wp.site
+      only:
+        description: One language only (empty = all)
+        default: ''
+permissions:
+  contents: read
+jobs:
+  phone:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        langs: ['en', 'ar', 'ru', 'de', 'es', 'fr', 'tr', 'zh']
+    steps:
+      - uses: actions/checkout@v4
+        if: ${{ inputs.only == '' || inputs.only == matrix.langs }}
+      - uses: actions/setup-node@v4
+        if: ${{ inputs.only == '' || inputs.only == matrix.langs }}
+        with:
+          node-version: 22
+      - name: Browser
+        if: ${{ inputs.only == '' || inputs.only == matrix.langs }}
+        run: |
+          mkdir -p /tmp/c && cd /tmp/c && npm init -y >/dev/null && npm i playwright@1.49.1 >/dev/null
+          npx playwright install --with-deps chromium >/dev/null
+      - name: Check
+        if: ${{ inputs.only == '' || inputs.only == matrix.langs }}
+        env:
+          LANGS: ${{ matrix.langs }}
+          NODE_PATH: /tmp/c/node_modules
+        run: |
+          cp scripts/ci/mobile-check.mjs /tmp/c/
+          cd /tmp/c && node mobile-check.mjs "${{ inputs.site }}" https://brightlink.ae report.md
+          cat report.md >> "$GITHUB_STEP_SUMMARY"
+          echo "=====REPORT=====" && cat report.md
