@@ -38,7 +38,6 @@ import {
   DatabaseBackup,
   ListChecks,
   Wallet,
-  MessageCircle,
   FileStack,
 } from 'lucide-react';
 import { Toaster, toast } from './ui';
@@ -46,6 +45,15 @@ import { UiTranslate, UI_LANGS } from '@/components/UiTranslate';
 import { cn, formatDateTime } from '@/lib/utils';
 
 type Counts = { newLeads: number; newApps: number; unreadMsgs: number; latestLeads: any[]; latestApps: any[]; latestMsgs: any[] };
+
+/** the WhatsApp logo, sized like the menu's other icons */
+function WhatsAppIcon({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true" style={{ color: '#25D366' }}>
+      <path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.64.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.61-.92-2.21-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.48s1.07 2.88 1.21 3.08c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.49 1.69.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.69.25-1.29.17-1.41-.07-.12-.27-.2-.57-.35zM12.05 21.5h-.01a9.43 9.43 0 01-4.8-1.31l-.35-.2-3.57.93.95-3.48-.22-.36a9.42 9.42 0 01-1.45-5.03c0-5.2 4.24-9.44 9.45-9.44 2.52 0 4.89.99 6.67 2.77a9.37 9.37 0 012.76 6.68c0 5.2-4.24 9.44-9.43 9.44zm8.04-17.48A11.3 11.3 0 0012.05.7C5.78.7.67 5.8.67 12.07c0 2 .52 3.96 1.52 5.69L.57 23.7l6.08-1.6a11.33 11.33 0 005.4 1.38h.01c6.27 0 11.38-5.1 11.38-11.37 0-3.04-1.18-5.9-3.35-8.05z" />
+    </svg>
+  );
+}
 
 const NAV = [
   { group: '', items: [{ href: '/admin', label: 'Dashboard', icon: LayoutDashboard }] },
@@ -57,7 +65,7 @@ const NAV = [
       { href: '/admin/customers', label: 'Customers', icon: Users },
       { href: '/admin/steps', label: 'Application steps', icon: ListChecks, adminOnly: true },
       { href: '/admin/payments', label: 'Online payments', icon: Wallet, adminOnly: true },
-      { href: '/admin/whatsapp', label: 'WhatsApp', icon: MessageCircle, adminOnly: true },
+      { href: '/admin/whatsapp', label: 'WhatsApp', icon: WhatsAppIcon, adminOnly: true },
       { href: '/admin/documents', label: 'Emails & PDFs', icon: FileStack, adminOnly: true },
     ],
   },

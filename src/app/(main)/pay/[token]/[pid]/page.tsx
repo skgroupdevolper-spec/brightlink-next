@@ -33,19 +33,18 @@ export default async function PayPage({ params, searchParams }: { params: Promis
 
   return (
     <section className="grid min-h-[100svh] place-items-center bg-[#f1e9e9] bg-[radial-gradient(ellipse_at_top,#fbf8ef_0%,#f3ecda_70%)] px-4 py-10">
-      <div className="w-full max-w-[400px]">
+      <div className="w-full max-w-[480px]">
         <div className="overflow-hidden rounded-2xl bg-white shadow-[0_30px_80px_rgba(10,40,30,0.16)] ring-1 ring-[#e8c8c9]">
-          <div className="flex items-center justify-center gap-2.5 bg-gradient-to-br from-[#1b1d1d] via-[#1b1d1d] to-[#5f0b0d] px-5 py-4">
-            <img src="/brand/vs-emblem-64.png" alt="" width={30} height={30} className="h-[30px] w-[30px] rounded-full" />
-            <span className="text-sm font-bold tracking-wide text-[#e86468]">{site.name || 'Brightlink'}</span>
+          <div className="flex items-center justify-center gap-2.5 bg-gradient-to-br from-[#1b1d1d] via-[#1b1d1d] to-[#5f0b0d] px-6 py-6">
+            <img src="/Brightlinklogofooter.png" alt={site.name || 'Brightlink Management Consultancy'} className="h-12 w-auto max-w-[230px] object-contain" />
           </div>
 
-          <div className="px-5 pb-6 pt-6 text-center">
-            <h1 className="text-[1.45rem] font-bold text-[#a91b20]">{paid ? 'Payment received' : 'Choose your card'}</h1>
+          <div className="px-6 pb-8 pt-8 text-center sm:px-8">
+            <h1 className="text-[1.7rem] font-bold text-[#a91b20]">{paid ? 'Payment received' : 'Choose your card'}</h1>
             <p className="mt-2 text-[0.8rem] text-gray-500">
               {p.label} · {a.refNo}
             </p>
-            <p className="mt-0.5 text-base font-bold text-[#43544d]">{money(p.amount, cur)}</p>
+            <p className="mt-1 text-lg font-bold text-[#1b1d1d]">{money(p.amount, cur)}</p>
 
             {paid && (
               <p className="mt-5 flex items-center justify-center gap-2 rounded-xl bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-800 ring-1 ring-emerald-200">
@@ -77,7 +76,7 @@ export default async function PayPage({ params, searchParams }: { params: Promis
                 {(['local', 'intl'] as const).map((k) => {
                   const fee = cardFee(cfg, p.amount, k);
                   return (
-                    <a key={k} href={`${base}?card=${k}`} className="group flex items-center justify-between gap-3 rounded-xl px-4 py-3.5 text-left ring-1 ring-[#f0a2a5] transition hover:bg-[#f8f3f4] hover:ring-[#ce2227] hover:shadow-md">
+                    <a key={k} href={`${base}?card=${k}`} className="group flex items-center justify-between gap-3 rounded-xl px-5 py-4 text-left ring-1 ring-[#f0a2a5] transition hover:bg-[#f8f3f4] hover:ring-[#ce2227] hover:shadow-md">
                       <span className="min-w-0">
                         <span className="block text-sm font-bold text-gray-900">{k === 'local' ? 'UAE bank card' : 'International bank card'}</span>
                         <span className="mt-0.5 block text-[0.68rem] leading-snug text-gray-500">
