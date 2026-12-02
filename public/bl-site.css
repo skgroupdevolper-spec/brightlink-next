@@ -55,7 +55,7 @@ header.bl-fit4 .bl-cta .bl-apply{font-size:13.5px!important;padding-left:12px!im
 }
 /* ---- floating side bar (calculator, WhatsApp, AI assistant, referral, account, back to top) ---- */
 .bl-hidden-orig,html.bl-has-dock #chatBtn{display:none!important}
-.bl-dock{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:80;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
+.bl-dock{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:45;transition:opacity .2s,visibility .2s;display:flex;flex-direction:column;align-items:flex-end;gap:12px}
 .bl-dock-top{margin-right:4px}
 .bl-dock-btn{position:relative;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#fff;color:#e31e25;border:1px solid rgba(227,30,37,.28);box-shadow:0 10px 24px -14px rgba(27,29,29,.45);cursor:pointer;transition:transform .2s ease,box-shadow .2s ease,background-color .2s ease,color .2s ease;text-decoration:none;padding:0}
 .bl-dock-btn:hover{transform:translateY(-2px) scale(1.05);background:#e31e25;color:#fff;box-shadow:0 14px 30px -12px rgba(227,30,37,.7)}
@@ -105,3 +105,10 @@ html.bl-has-dock #chatPanel{left:auto;right:86px;bottom:24px}
 .bl-slide-btn.is-off{opacity:.35;pointer-events:none}
 .bl-slide-btn[hidden]{display:none}
 @media (max-width:640px){.bl-slide-btn{width:38px;height:38px;margin-top:-19px}.bl-slide-prev{left:2px}.bl-slide-next{right:2px}}
+
+/* the side bar steps back while a pop-up, the chat, the feedback box or the phone menu is open */
+html:has([role="dialog"][aria-modal="true"]:not([hidden])) .bl-dock,
+html:has(#chatPanel:not([hidden])) .bl-dock,
+html:has(.fb-overlay) .bl-dock,
+html:has(button[aria-controls="mobile-nav"][aria-expanded="true"]) .bl-dock,
+html.bl-dock-off .bl-dock{opacity:0;visibility:hidden;pointer-events:none}
