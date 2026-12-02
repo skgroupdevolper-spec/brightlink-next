@@ -316,12 +316,12 @@ export async function orderPayment(a: Pick<Application, 'id' | 'quote' | 'servic
   return p.id;
 }
 
-/** Ziina shows the message in one short line: the file number and the service in a few whole words (no "(…)" details) */
+/** Ziina shows the message in one line: the file number and the full service name (no "· full payment" or "(…)" details; Ziina accepts up to 40 characters) */
 export function ziinaMessage(ref: string, label: string) {
-  const short = String(label || '').replace(/\([^)]*\)?/g, ' ').replace(/[–—-]\s*$/, '').replace(/\s+/g, ' ').trim();
+  const short = String(label || '').split(/\s+·\s+/)[0].replace(/\([^)]*\)?/g, ' ').replace(/[–—-]\s*$/, '').replace(/\s+/g, ' ').trim();
   let out = ref;
   for (const w of short.split(' ')) {
-    if ((out + ' ' + w).length > 30) break;
+    if ((out + ' ' + w).length > 40) break;
     out += ' ' + w;
   }
   return out.replace(/\s+[–—-]\s*\S{0,3}$/, '').trim();
