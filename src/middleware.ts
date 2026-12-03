@@ -44,7 +44,7 @@ export async function middleware(req: NextRequest) {
   // a PORTAL_ON_MAIN left over from testing does not keep them on the website
   let mainHost = '';
   try { mainHost = bare(new URL(main).host); } catch { /* ignore */ }
-  const portalOnMain = /\.1wp\.site$/.test(reqHost) || (process.env.PORTAL_ON_MAIN === '1' && reqHost !== mainHost);
+  const portalOnMain = /\.1wp\.site$/.test(reqHost) || (process.env.PORTAL_ON_MAIN === '1' && (reqHost !== mainHost || /^(localhost|127\.0\.0\.1)$/.test(reqHost)));
   const raw = req.nextUrl.pathname;
   // trailing slash: kept only on the language home pages (/ar/), removed elsewhere (as Next.js did before)
   if (raw.length > 1 && raw.endsWith('/') && !/^\/[a-z]{2}\/$/.test(raw) && !raw.startsWith('/api/')) {
