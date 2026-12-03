@@ -1225,3 +1225,7 @@ a.fab[aria-label*="WhatsApp" i]:hover { background: #1ebe5b !important; }
 [dir="rtl"] .auth-top .auth-back:hover svg { transform: scaleX(-1) translateX(-3px); }
 .auth-top select { min-height: 42px; border: 1px solid rgba(227,30,37,.28); background-color: #fff; font-weight: 600; box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 2px 8px rgba(227,30,37,.08); cursor: pointer; }
 .auth-top select:hover, .auth-top select:focus { border-color: #e31e25; outline: none; }
+
+/* sign-in pages: the rotating service name on the red panel in white */
+.auth-left .auth-word { color: #fff; }
+.auth-left .auth-word .caret { background: #fff; }
