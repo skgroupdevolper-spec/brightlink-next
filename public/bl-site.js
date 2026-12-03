@@ -664,7 +664,10 @@
   function appHref(href) {
     var b = appBase();
     if (!b || !/^\/portal(\/|$|\?)/.test(href || '')) return href;
-    return b + (href.slice(7) || '/');
+    // "?w=1": browsers that saved the old permanent redirect of app.brightlink.ae (when it still pointed
+    // to the website) would keep following it; the small extra makes the address new for them
+    var u = b + (href.slice(7) || '/');
+    return u + (u.indexOf('?') < 0 ? '?w=1' : '&w=1');
   }
   function appLinks(root) {
     if (!appBase()) return;
