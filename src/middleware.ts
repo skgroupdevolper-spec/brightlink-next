@@ -35,9 +35,12 @@ export async function middleware(req: NextRequest) {
   const pathname = path;
 
   // Client dashboard subdomain (app.brightlink.ae): serves the account pages; everything else lives on the main site
-  const reqHost = bare(String(req.headers.get('x-forwarded-host') || req.headers.get('host') || '').split(',')[0].trim());
+  // the web server can pass an old test address (*.1wp.site) in one header and the real one in the other:
+  // the real address wins
+  const hosts = [req.headers.get('x-forwarded-host'), req.headers.get('host')].map((h) => bare(String(h || '').split(',')[0].trim())).filter(Boolean);
+  const reqHost = hosts.find((h) => !/\.1wp\.site$/.test(h) && !/^(localhost|127\.0\.0\.1)$/.test(h)) || hosts[0] || '';
   const portalHost = bare(process.env.PORTAL_HOST || 'app.brightlink.ae');
-  const onPortal = !!reqHost && reqHost === portalHost;
+  const onPortal = hosts.includes(portalHost);
   // a test copy (xCloud's *.1wp.site address) keeps the client pages on its own address
   const main = (process.env.NEXT_PUBLIC_SITE_URL || 'https://brightlink.ae').replace(/\/+$/, '');
   // on the live address (brightlink.ae) the client pages always move to the dashboard address, so
