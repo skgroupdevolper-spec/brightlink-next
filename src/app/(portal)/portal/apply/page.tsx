@@ -61,7 +61,7 @@ export default async function PortalApply() {
     <div className="apply-public">
       <div className="auth-top">
         <a href={`${SITE.url}/`} className="auth-logo"><img decoding="async" src={SITE.brand?.logo || `${BRAND_DIR}/vs-logo.png`} alt={SITE.name} /></a>
-        <a href={`${SITE.url}/`} className="auth-back">‹ {t.backToSite}</a>
+        <a href={`${SITE.url}/`} className="auth-back"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7" /></svg><span>{t.backToSite}</span></a>
         <LangSelect action={setLang} current={lang.code} back={`${base}/apply`} label={t.language} />
       </div>
       <div className="ph"><h2>Apply online</h2><p className="muted">Five short steps. Your advisor checks everything and sends a written quote before you pay. Already a client? <a href={`${base}/login`}>Sign in</a> and your details are filled in.</p></div>

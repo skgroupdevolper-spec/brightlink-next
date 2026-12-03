@@ -217,7 +217,7 @@ export function ApplyWizard({ services, me = null, base = '/portal' }: { service
             <div className="wstep">
               <div className="aw-head">
                 <div><h3><T>{"Which visa or service do you need?"}</T></h3><p className="muted"><T>{"Pick one. You can add family members in a later step."}</T></p></div>
-                <label className="aw-search"><Icon name="grid" size={17} /><input type="search" placeholder="Search services" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search services" /></label>
+                <label className="aw-search"><Icon name="search" size={17} /><input type="search" placeholder="Search services" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Search services" /></label>
               </div>
               <div className="aw-cats" role="tablist" aria-label="Service categories">
                 {['All', ...allGroups].map((g) => (

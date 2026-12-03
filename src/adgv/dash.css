@@ -1215,3 +1215,13 @@ body, button, input, select, textarea, .btn { font-family: var(--body); }
 .btn-wa:hover { background: #1ebe5b !important; border-color: #1ebe5b !important; }
 a.fab[aria-label*="WhatsApp" i] { background: #25D366 !important; color: #fff !important; box-shadow: 0 14px 30px -12px rgba(37, 211, 102, 0.75) !important; }
 a.fab[aria-label*="WhatsApp" i]:hover { background: #1ebe5b !important; }
+
+/* "Back to website" and the language picker on the sign-in / apply pages: clear pill buttons */
+.auth-top .auth-back { gap: 8px; min-height: 42px; padding: 0 18px 0 14px; border-color: rgba(227,30,37,.28); color: #1b1d1d; box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 2px 8px rgba(227,30,37,.08); transition: border-color .15s, box-shadow .15s, background-color .15s, color .15s; }
+.auth-top .auth-back svg { flex: none; color: #e31e25; transition: transform .2s; }
+.auth-top .auth-back:hover { border-color: #e31e25; background: #fff5f5; color: #b40208; box-shadow: 0 4px 14px rgba(227,30,37,.16); }
+.auth-top .auth-back:hover svg { transform: translateX(-3px); }
+[dir="rtl"] .auth-top .auth-back svg { transform: scaleX(-1); }
+[dir="rtl"] .auth-top .auth-back:hover svg { transform: scaleX(-1) translateX(-3px); }
+.auth-top select { min-height: 42px; border: 1px solid rgba(227,30,37,.28); background-color: #fff; font-weight: 600; box-shadow: 0 1px 2px rgba(16,24,40,.06), 0 2px 8px rgba(227,30,37,.08); cursor: pointer; }
+.auth-top select:hover, .auth-top select:focus { border-color: #e31e25; outline: none; }
