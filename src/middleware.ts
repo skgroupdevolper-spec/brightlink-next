@@ -39,8 +39,12 @@ export async function middleware(req: NextRequest) {
   const portalHost = bare(process.env.PORTAL_HOST || 'app.brightlink.ae');
   const onPortal = !!reqHost && reqHost === portalHost;
   // a test copy (xCloud's *.1wp.site address) keeps the client pages on its own address
-  const portalOnMain = process.env.PORTAL_ON_MAIN === '1' || /\.1wp\.site$/.test(reqHost);
   const main = (process.env.NEXT_PUBLIC_SITE_URL || 'https://brightlink.ae').replace(/\/+$/, '');
+  // on the live address (brightlink.ae) the client pages always move to the dashboard address, so
+  // a PORTAL_ON_MAIN left over from testing does not keep them on the website
+  let mainHost = '';
+  try { mainHost = bare(new URL(main).host); } catch { /* ignore */ }
+  const portalOnMain = /\.1wp\.site$/.test(reqHost) || (process.env.PORTAL_ON_MAIN === '1' && reqHost !== mainHost);
   const raw = req.nextUrl.pathname;
   // trailing slash: kept only on the language home pages (/ar/), removed elsewhere (as Next.js did before)
   if (raw.length > 1 && raw.endsWith('/') && !/^\/[a-z]{2}\/$/.test(raw) && !raw.startsWith('/api/')) {
