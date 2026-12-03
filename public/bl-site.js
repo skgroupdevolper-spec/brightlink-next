@@ -645,15 +645,36 @@
 
   // smaller desktops and tablets: the phone button and "Apply now" also next to the menu button
   function ctaCopy() {
-    var cta = d.querySelector('header a[href="/portal/apply"]');
+    var cta = d.querySelector('header a.bl-apply');
     var menuBtn = d.querySelector('header button[aria-controls="mobile-nav"]');
     if (!cta || !menuBtn || d.querySelector('.bl-cta-copy')) return;
     var c = cta.parentElement.cloneNode(true);
     c.className = 'bl-cta-copy items-center gap-2';
-    var a = c.querySelector('a[href="/portal/apply"]');
+    var a = c.querySelector('a.bl-apply');
     if (a) { a.classList.remove('px-6', 'py-3'); a.classList.add('px-5', 'py-2.5'); }
     menuBtn.parentElement.insertBefore(c, menuBtn.parentElement.firstChild);
   }
+  // client pages live on the dashboard address (app.brightlink.ae): "Apply now", "My account" and other
+  // /portal links point straight there (a test copy on *.1wp.site keeps them on its own address)
+  function appBase() {
+    var h = location.hostname.replace(/^www\./, '');
+    if (/\.1wp\.site$|^localhost$|^127\.0\.0\.1$|^app\./.test(h)) return '';
+    return 'https://app.' + h;
+  }
+  function appHref(href) {
+    var b = appBase();
+    if (!b || !/^\/portal(\/|$|\?)/.test(href || '')) return href;
+    return b + (href.slice(7) || '/');
+  }
+  function appLinks(root) {
+    if (!appBase()) return;
+    [].forEach.call((root || d).querySelectorAll('a[href^="/portal"]'), function (a) { a.setAttribute('href', appHref(a.getAttribute('href'))); });
+  }
+  d.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="/portal"]');
+    if (!a || !appBase()) return;
+    a.setAttribute('href', appHref(a.getAttribute('href')));
+  }, true);
   // phones: the AI chat sits just above the calculator button (same side), smaller
   // the round fee-calculator button fixed in a bottom corner (any language)
   function calcButton() {
@@ -1053,7 +1074,7 @@
     }
     var short = function (t) { t = t.replace(/\s+/g, ' ').trim(); if (t.length <= 24) return t; var w = t.split(' '); return w.slice(-3).join(' '); };
     if (refer) { item('gift', short(refer.textContent.trim())).addEventListener('click', function () { var sec = refer.closest('div,section') || refer; scrollTo({ top: sec.getBoundingClientRect().top + scrollY - 120, behavior: 'smooth' }); }); }
-    item('user', (acc && acc.getAttribute('aria-label')) || 'My account', 'a', function (el) { el.href = '/portal'; });
+    item('user', (acc && acc.getAttribute('aria-label')) || 'My account', 'a', function (el) { el.href = appHref('/portal'); });
     var up = item('top', (top0 && top0.getAttribute('aria-label')) || 'Back to top');
     up.classList.add('bl-dock-top');
     up.addEventListener('click', function () { scrollTo({ top: 0, behavior: 'smooth' }); });
@@ -1229,6 +1250,8 @@
     if ('requestIdleCallback' in window) requestIdleCallback(pre, { timeout: 2500 }); else setTimeout(pre, 1200);
     ['pointerover', 'touchstart', 'focusin'].forEach(function (ev) { var h = d.querySelector('header'); if (h) h.addEventListener(ev, function () { ui(); }, { once: true, passive: true }); });
     ctaCopy();
+    appLinks();
+    setTimeout(appLinks, 1500);
     setTimeout(chatAboveCalc, 300);
     learnFaq();
     watch(d);
