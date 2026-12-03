@@ -1,0 +1,9 @@
+{
+  "name": "brightlink-app-gateway",
+  "version": "1.0.0",
+  "private": true,
+  "description": "app.brightlink.ae: passes requests to the Brightlink app on the same server",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "build": "echo no build" },
+  "engines": { "node": ">=18" }
+}
