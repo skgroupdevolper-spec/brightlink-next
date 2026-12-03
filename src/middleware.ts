@@ -42,13 +42,21 @@ export async function middleware(req: NextRequest) {
   const portalHost = bare(process.env.PORTAL_HOST || 'app.brightlink.ae');
   const onPortal = hosts.includes(portalHost);
   // a test copy (xCloud's *.1wp.site address) keeps the client pages on its own address
-  const main = (process.env.NEXT_PUBLIC_SITE_URL || 'https://brightlink.ae').replace(/\/+$/, '');
-  // on the live address (brightlink.ae) the client pages always move to the dashboard address, so
-  // a PORTAL_ON_MAIN left over from testing does not keep them on the website
+  const testHost = (h: string) => /\.1wp\.site$/.test(h) || /^(localhost|127\.0\.0\.1)$/.test(h);
+  let main = (process.env.NEXT_PUBLIC_SITE_URL || 'https://brightlink.ae').replace(/\/+$/, '');
   let mainHost = '';
   try { mainHost = bare(new URL(main).host); } catch { /* ignore */ }
-  const portalOnMain = /\.1wp\.site$/.test(reqHost) || (process.env.PORTAL_ON_MAIN === '1' && (reqHost !== mainHost || /^(localhost|127\.0\.0\.1)$/.test(reqHost)));
+  // the site moved from its test address to the real one: links follow the real address
+  if (testHost(mainHost) && reqHost && !testHost(reqHost)) {
+    mainHost = onPortal ? portalHost.replace(/^app\./, '') : reqHost;
+    main = 'https://' + mainHost;
+  }
+  // PORTAL_ON_MAIN (client pages under /portal on the website) only for a local copy; on a real address the
+  // client pages always move to the dashboard address
+  const portalOnMain = /\.1wp\.site$/.test(reqHost) || (process.env.PORTAL_ON_MAIN === '1' && testHost(reqHost));
   const raw = req.nextUrl.pathname;
+  // which address the web server passes (for checking the live set-up; no private data)
+  if (raw === '/api/host-check') return NextResponse.json({ hosts, reqHost, mainHost, onPortal, portalOnMain });
   // trailing slash: kept only on the language home pages (/ar/), removed elsewhere (as Next.js did before)
   if (raw.length > 1 && raw.endsWith('/') && !/^\/[a-z]{2}\/$/.test(raw) && !raw.startsWith('/api/')) {
     // a plain URL (a cloned NextURL keeps the slash it came with, which made the redirect point to itself)
