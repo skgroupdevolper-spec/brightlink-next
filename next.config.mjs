@@ -1,6 +1,8 @@
 // The website's own address: NEXT_PUBLIC_SITE_URL, or the hosting's APP_URL (xCloud sets it), so links in emails,
 // WhatsApp messages and payment pages point to the address the site actually runs on
 if (!process.env.NEXT_PUBLIC_SITE_URL && process.env.APP_URL) process.env.NEXT_PUBLIC_SITE_URL = process.env.APP_URL.replace(/\/+$/, '');
+// brightlink.ae is live: an old test address (xCloud *.1wp.site) left in the settings must not end up in links
+if (/\.1wp\.site/i.test(process.env.NEXT_PUBLIC_SITE_URL || '')) process.env.NEXT_PUBLIC_SITE_URL = 'https://brightlink.ae';
 
 import createNextIntlPlugin from 'next-intl/plugin';
 
