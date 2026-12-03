@@ -20,7 +20,15 @@ const RTL: Record<string, 1> = Object.fromEntries(RTL_LANGS.map((l) => [l, 1 as 
 /** the folder of the English pages */
 export const EN_ROOT = path.join(SITE_ROOT, DEFAULT_LANG);
 export const NOT_FOUND_HTML = notFoundPage('en');
-const notFound = (lang: string | null) => ({ kind: 'html' as const, status: 404, body: notFoundPage(lang || 'en') });
+const notFound = (lang: string | null) => {
+  const l = lang || 'en';
+  let body = notFoundPage(l);
+  // languages without their own pages: the English 404 in the visitor's language
+  if (l !== 'en' && !OWN_LANGS.includes(l)) {
+    try { body = translateHtml(body, l, '/404', {}); } catch { /* English */ }
+  }
+  return { kind: 'html' as const, status: 404, body };
+};
 
 export type Edits = Record<string, Record<string, string>>; // lang -> source text -> replacement
 export type GuideOverride = {
@@ -322,6 +330,7 @@ export async function renderPage(pathname: string, search: string, src: RenderSo
   }
   // a page or post made in the admin
   let html: string | null = null;
+  let is404 = false;
   let own = false; // texts already in the visitor's language
   if (changed) {
     const cp = ex.pages.find((x) => '/' + x.slug === p && x.published);
@@ -339,12 +348,18 @@ export async function renderPage(pathname: string, search: string, src: RenderSo
     // the page file: <path>/index.html in the language's folder (English for the added languages)
     const base = reqLang && ownFiles ? path.join(SITE_ROOT, reqLang) : EN_ROOT;
     const found = findFile(base, p);
-    if (!found) return notFound(reqLang);
-    if (!found.endsWith('.html')) {
-      return { kind: 'file', status: 200, path: found, mime: MIME[path.extname(found).toLowerCase()] || 'application/octet-stream', cache: 'public, max-age=86400' };
+    if (!found) {
+      // the 404 page goes through the same steps as every page (header button, styling, admin texts, language)
+      is404 = true;
+      html = notFoundPage(reqLang && ownFiles ? reqLang : 'en');
+      if (reqLang && ownFiles) own = true;
+    } else {
+      if (!found.endsWith('.html')) {
+        return { kind: 'file', status: 200, path: found, mime: MIME[path.extname(found).toLowerCase()] || 'application/octet-stream', cache: 'public, max-age=86400' };
+      }
+      html = fs.readFileSync(found, 'utf8');
+      if (reqLang && ownFiles) own = true; // the language's own finished file
     }
-    html = fs.readFileSync(found, 'utf8');
-    if (reqLang && ownFiles) own = true; // the language's own finished file
   }
   const styling = await src.styling();
   // the newest version of the site's own script and styles (browsers keep older ones otherwise)
@@ -383,6 +398,7 @@ export async function renderPage(pathname: string, search: string, src: RenderSo
     const v = (await src.visual())[p];
     if (v) page = applyVisual(page, v, reqLang || 'en');
   }
+  if (is404) return { kind: 'html', status: 404, body: page };
   page = withAlternates(page, p === '/' ? '' : p);
   return { kind: 'html', status: 200, body: page };
 }
