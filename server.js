@@ -6,7 +6,7 @@ const http = require('http');
 
 const TARGET_HOST = process.env.TARGET_HOST || '127.0.0.1';
 const TARGET_PORT = Number(process.env.TARGET_PORT || 3006);
-const PORT = Number(process.env.PORT || 3031);
+const PORT = Number(process.env.PORT || 3007);
 const PUBLIC_HOST = process.env.PUBLIC_HOST || 'app.brightlink.ae';
 
 const server = http.createServer((req, res) => {
