@@ -241,6 +241,55 @@
   }
 
   // ---- phone menu: Services, Business Setup and Golden Visa open their own list; "Back" returns
+  // phone menu groups (Banking, Visas & PRO, Property…): open with the same links as the desktop Services menu
+  function mobileGroup(b) {
+    var box = b.parentElement, nav = b.closest('#mobile-nav');
+    if (!nav || !box || b.getAttribute('aria-expanded') === null) return false;
+    var label = norm(b.innerText).toLowerCase();
+    var panel = b.nextElementSibling;
+    var chev = b.querySelector(':scope > svg');
+    var flip = function (on) { if (chev) chev.style.transform = on ? 'rotate(180deg)' : ''; };
+    if (b.getAttribute('aria-expanded') === 'true') {
+      if (panel) panel.hidden = true;
+      b.setAttribute('aria-expanded', 'false'); flip(false);
+      return true;
+    }
+    if (!panel) {
+      var links = null;
+      Object.keys(parts).some(function (k) {
+        if (k.indexOf('ctl:') !== 0) return false;
+        var n = el('<div>' + parts[k] + '</div>');
+        var h = n && [].filter.call(n.querySelectorAll('h2,h3'), function (x) { return norm(x.textContent).toLowerCase() === label; })[0];
+        if (!h) return false;
+        var col = h.parentElement.parentElement;
+        links = [].map.call(col.querySelectorAll('a[href]'), function (a) { return { href: a.getAttribute('href'), text: norm(a.textContent) }; });
+        return links.length > 0;
+      });
+      if (!links || !links.length) return false;
+      var proto = nav.querySelector('div > button[aria-expanded] + div a[href]');
+      var cls = proto ? proto.className : 'flex items-center justify-between border-b border-line-soft/50 px-4 py-3 text-14 text-ink/80 last:border-b-0 hover:bg-primary/5 hover:text-primary';
+      var arrow = proto && proto.querySelector('svg') ? proto.querySelector('svg').outerHTML : '';
+      panel = d.createElement('div');
+      panel.className = 'border-t border-line-soft/50';
+      links.forEach(function (l) {
+        var a = d.createElement('a'); a.className = cls; a.href = l.href;
+        var sp = d.createElement('span'); sp.textContent = l.text; a.appendChild(sp);
+        if (arrow) a.insertAdjacentHTML('beforeend', arrow);
+        panel.appendChild(a);
+      });
+      box.appendChild(panel);
+    }
+    // one group open at a time
+    [].forEach.call(nav.querySelectorAll('button[aria-expanded="true"]'), function (o) {
+      if (o === b || !o.nextElementSibling) return;
+      o.nextElementSibling.hidden = true; o.setAttribute('aria-expanded', 'false');
+      var c = o.querySelector(':scope > svg'); if (c) c.style.transform = '';
+    });
+    panel.hidden = false;
+    b.setAttribute('aria-expanded', 'true'); flip(true);
+    return true;
+  }
+
   function mobilePress(b) {
     var nav = b.closest('#mobile-nav');
     if (!nav || !open) return false;
@@ -593,7 +642,7 @@
       closeOpen();
     }
     if (!b) return;
-    if (b.closest('#mobile-nav') && !b.getAttribute('aria-controls')) { if (mobilePress(b)) e.preventDefault(); return; }
+    if (b.closest('#mobile-nav') && !b.getAttribute('aria-controls')) { if ((b.closest('#mobile-nav').getAttribute('data-bl-sub') && b.hasAttribute('aria-expanded') && mobileGroup(b)) || mobilePress(b)) e.preventDefault(); return; }
     var ctl = b.getAttribute('aria-controls') || '';
     if (b.getAttribute('aria-haspopup') === 'listbox' && b.closest('[role="group"]')) { e.preventDefault(); langList(b); return; }
     if (/-a-\d+$/.test(ctl)) { e.preventDefault(); faq(b); return; }
