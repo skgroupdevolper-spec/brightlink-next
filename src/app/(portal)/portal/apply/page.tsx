@@ -35,7 +35,7 @@ async function applyServices(): Promise<ApplyService[]> {
       price: r.price || undefined,
       docs: DOCS[group] || OTHER_DOCS,
       // family members can be added to visa applications
-      family: group === 'Visas & PRO services' && /visa|residen|dependent|golden/i.test(r.title),
+      family: /visa|residen|dependent|dependant|golden|family|sponsor|spouse|newborn/i.test(`${r.title} ${r.slug || ''}`),
     };
   });
   list.sort((a, b) => (ORDER.indexOf(a.group) + 99) % 99 - (ORDER.indexOf(b.group) + 99) % 99);
