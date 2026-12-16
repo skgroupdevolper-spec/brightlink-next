@@ -1,3 +1,6 @@
+import path from 'path';
+import os from 'os';
+import fs from 'fs';
 // The website's own address: NEXT_PUBLIC_SITE_URL, or the hosting's APP_URL (xCloud sets it), so links in emails,
 // WhatsApp messages and payment pages point to the address the site actually runs on
 if (!process.env.NEXT_PUBLIC_SITE_URL && process.env.APP_URL) process.env.NEXT_PUBLIC_SITE_URL = process.env.APP_URL.replace(/\/+$/, '');
@@ -14,8 +17,22 @@ const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 const vercelUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL;
 if (!process.env.NEXT_PUBLIC_SITE_URL && vercelUrl) process.env.NEXT_PUBLIC_SITE_URL = `https://${vercelUrl}`;
 
+
+// Link to the private security console: .vault-gate.json in the website user's home folder (never in git, kept across deploys).
+function vaultGate() {
+  for (const f of ['.vault-gate.json', path.join(os.homedir(), '.vault-gate.json')]) {
+    try {
+      const v = JSON.parse(fs.readFileSync(f, 'utf8'));
+      if (v.site && v.secret && v.url) return { VAULT_SITE_ID: String(v.site), VAULT_SECRET: String(v.secret), VAULT_URL: String(v.url) };
+    } catch {
+      /* not linked */
+    }
+  }
+  return {};
+}
+const VAULT = vaultGate();
 const nextConfig = {
-  env: process.env.NEXT_PUBLIC_SITE_URL ? { NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL } : {},
+  env: { ...(process.env.NEXT_PUBLIC_SITE_URL ? { NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL } : {}), ...VAULT },
   reactStrictMode: true,
   poweredByHeader: false,
   // the language home pages live at /ar/, /de/ … (with the slash, as on the old server); other
