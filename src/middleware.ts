@@ -46,7 +46,7 @@ export async function middleware(req: NextRequest) {
   }
   if (vaultOn() && (/^\/admin(\/|$)/.test(path) || /^\/api\/admin(\/|$)/.test(req.nextUrl.pathname)) && !(await gateOk(req.cookies.get(VAULT_COOKIE)?.value))) {
     if (req.nextUrl.pathname.startsWith('/api/')) return new NextResponse('Not Found', { status: 404, headers: { 'Content-Type': 'text/plain' } });
-    return NextResponse.rewrite(new URL('/page-not-found-x/', req.url));
+    return NextResponse.rewrite(new URL('/page-not-found-x', req.url));
   }
 
   // Client dashboard subdomain (app.brightlink.ae): serves the account pages; everything else lives on the main site
