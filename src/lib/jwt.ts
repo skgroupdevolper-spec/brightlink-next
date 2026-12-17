@@ -6,6 +6,7 @@ export type SessionPayload = {
   role: 'ADMIN' | 'EDITOR' | 'CUSTOMER';
   name: string;
   email: string;
+  pv?: string; // password version: a changed password ends the login
 };
 
 // one login for the website and the client dashboard address (app.<domain>): the cookie belongs to the whole domain
