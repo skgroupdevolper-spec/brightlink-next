@@ -94,13 +94,15 @@ export function translateHtml(html: string, lang: string, cleanPath: string, edi
   }
   let out = tokens.join('');
   const base = cleanPath === '/' ? '' : cleanPath;
-  return withAlternates(out, base);
+  return withAlternates(out, base, lang);
 }
 
 /** hreflang links of a page in every language (Google shows each visitor the page in their language) */
-export function withAlternates(html: string, base: string) {
-  if (html.includes('hreflang="x-default"')) return html;
+export function withAlternates(html: string, base: string, lang?: string) {
   const u = (l: string) => SITE_URL + '/' + l + base;
+  // each page names its own address as the main one (without it Google picks one of the 21 language copies itself)
+  if (lang && !/<link[^>]+rel="canonical"/i.test(html)) html = html.replace('</head>', '<link rel="canonical" href="' + u(lang) + '"></head>');
+  if (html.includes('hreflang="x-default"')) return html;
   const alts = ['<link rel="alternate" hreflang="x-default" href="' + u(DEFAULT_LANG) + '">', '<link rel="alternate" hreflang="' + DEFAULT_LANG + '" href="' + u(DEFAULT_LANG) + '">']
     .concat(LANG_LIST.map((l) => '<link rel="alternate" hreflang="' + l + '" href="' + u(l) + '">'))
     .join('');
@@ -399,7 +401,7 @@ export async function renderPage(pathname: string, search: string, src: RenderSo
     if (v) page = applyVisual(page, v, reqLang || 'en');
   }
   if (is404) return { kind: 'html', status: 404, body: page };
-  page = withAlternates(page, p === '/' ? '' : p);
+  page = withAlternates(page, p === '/' ? '' : p, reqLang || DEFAULT_LANG);
   return { kind: 'html', status: 200, body: page };
 }
 
