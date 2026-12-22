@@ -267,6 +267,9 @@ export async function lead(req: Request) {
   const contact = clean(d.email || d.phone, 120);
   const name = clean(d.name, 120) || (kind === 'whatsapp_click' ? 'WhatsApp click' : 'Website visitor');
   const isMail = /^\S+@\S+\.\S+$/.test(contact);
+  // an empty form (no contact, no message) is not an enquiry: answered "ok" so the page goes on, but not saved
+  // (bots sent empty forms that showed up as leads without a name or number)
+  if (kind !== 'whatsapp_click' && !contact && !bits.length && !clean(d.name, 120)) return json(200, { ok: true });
   await prisma.lead.create({
     data: {
       name,
