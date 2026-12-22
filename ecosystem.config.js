@@ -23,7 +23,9 @@ module.exports = {
       script: 'server.js',
       cwd: __dirname,
       env: { NODE_ENV: 'production', PORT },
-      max_memory_restart: '700M',
+      // Restarts only near 2 GB (the server has 32 GB): a restart at a low limit gave visitors 502 errors (22 Dec 2026).
+      max_memory_restart: '2000M',
+      kill_timeout: 8000,
     },
   ],
 };
