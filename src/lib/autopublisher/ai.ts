@@ -72,7 +72,7 @@ export async function complete(opts: CompleteOpts): Promise<string> {
     return await run(id);
   } catch (err: any) {
     // a wrong or missing key must not stop the publisher when another provider has a working key
-    if ((err.kind === 'auth' || err.kind === 'config') && !opts.provider) {
+    if ((err.kind === 'auth' || err.kind === 'config') && !opts.provider && cfg.onlyChosenAi === false) {
       const backup = await workingBackup(cfg, id);
       if (backup) {
         await noteFallback(id, backup, err.message);

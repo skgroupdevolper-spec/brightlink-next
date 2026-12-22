@@ -290,13 +290,28 @@ function AiTab({ cfg, patch, providers, act }: { cfg: any; patch: (fn: (c: any) 
         <div className="grid gap-5 p-5 md:grid-cols-2">
           <div>
             <label className="admin-label">Picture provider</label>
-            <p className="admin-input bg-gray-50 text-sm">ChatGPT (OpenAI) only, for every picture on the blog. Gemini is never used for pictures.</p>
+            <select className="admin-input" value={cfg.images.provider || 'openai'} onChange={(e) => patch((c) => ((c.images.provider = e.target.value as typeof c.images.provider), c))}>
+              <option value="openai">ChatGPT (OpenAI)</option>
+              <option value="gemini">Google Gemini</option>
+              <option value="openrouter">OpenRouter (many picture AIs with one key)</option>
+            </select>
+            <p className="mt-1 text-xs text-gray-500">Every picture (cover and inside the article) comes from this AI. Its key is the one under AI &amp; pictures.</p>
+            {cfg.images.provider === 'openrouter' && (
+              <div className="mt-3">
+                <label className="admin-label">OpenRouter picture model</label>
+                <input className="admin-input font-mono" value={cfg.images.openrouterModel || ''} placeholder="google/gemini-2.5-flash-image" onChange={(e) => patch((c) => ((c.images.openrouterModel = e.target.value), c))} />
+              </div>
+            )}
+            <label className="mt-3 flex items-start gap-2 text-sm">
+              <input type="checkbox" className="mt-1" checked={cfg.onlyChosenAi !== false} onChange={(e) => patch((c) => ((c.onlyChosenAi = e.target.checked), c))} />
+              <span><b>Use only the AI I chose</b> for the article text and the pictures. Off: when the chosen AI fails (no credit, wrong key), another AI with a key takes over so the publisher never stops.</span>
+            </label>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="admin-label">OpenAI image model</label>
               <input className="admin-input font-mono" value={cfg.images.openaiModel} onChange={(e) => patch((c) => ((c.images.openaiModel = e.target.value), c))} />
-              <p className="mt-1 text-xs text-gray-500">Usually gpt-image-2. If your account does not have this model, the publisher tries OpenAI's other picture models and then Google Gemini by itself.</p>
+              <p className="mt-1 text-xs text-gray-500">Usually gpt-image-2. If your account does not have this model, the publisher tries OpenAI's other picture models.</p>
             </div>
             <div>
               <label className="admin-label">Gemini image model</label>

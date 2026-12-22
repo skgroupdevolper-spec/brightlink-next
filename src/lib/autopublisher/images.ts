@@ -28,23 +28,30 @@ export { buildImagePrompt, peopleAllowed } from './image-prompt';
 
 export async function generateImage(prompt: string, cfg: AutoConfig, reference?: Buffer | null, opts: { openaiOnly?: boolean } = {}): Promise<Buffer> {
   if (isFakeAi()) return fakeImage(prompt);
-  // every picture on the blog (cover and inside pictures) comes only from ChatGPT (OpenAI): no other picture AI
-  // is ever used. When OpenAI is not available (no credit, wrong key) the article waits and tries again
-  // later (every 30 minutes).
   void opts;
-  try {
-    const out = await generateWith('openai', prompt, cfg, reference);
-    return out;
-  } catch (e) {
-    if (e instanceof AiError && (e.kind === 'quota' || e.kind === 'auth' || e.kind === 'config'))
-      throw new AiError('quota', `Waiting for ChatGPT (OpenAI) pictures: ${e.message.slice(0, 200)}`);
-    throw e;
+  // the picture AI chosen in Auto Publisher → Pictures; with "Use only the AI I chose" off, the others (with a key)
+  // take over when it fails. When none can draw (no credit, wrong key) the article waits and tries again later.
+  const chosen = cfg.images.provider || 'openai';
+  const order = [...new Set([chosen, ...(cfg.onlyChosenAi === false ? (['openai', 'gemini', 'openrouter'] as const) : [])])] as PictureAi[];
+  let last: unknown = null;
+  for (const which of order) {
+    try {
+      return await generateWith(which, prompt, cfg, reference);
+    } catch (e) {
+      last = e;
+      if (!(e instanceof AiError) || !(e.kind === 'quota' || e.kind === 'auth' || e.kind === 'config')) throw e;
+    }
   }
+  const name = PICTURE_AI_NAME[chosen as PictureAi] || chosen;
+  throw new AiError('quota', `Waiting for ${name} pictures: ${String((last as Error)?.message || last).slice(0, 200)}`);
 }
 
-async function generateWith(which: 'openai' | 'gemini', prompt: string, cfg: AutoConfig, reference?: Buffer | null): Promise<Buffer> {
-  const key = await providerKey(cfg, which === 'openai' ? 'openai' : 'gemini');
-  if (!key) throw new AiError('config', `No ${which === 'openai' ? 'OpenAI' : 'Gemini'} key for pictures. Add it in AI & pictures.`);
+type PictureAi = 'openai' | 'gemini' | 'openrouter';
+const PICTURE_AI_NAME: Record<PictureAi, string> = { openai: 'ChatGPT (OpenAI)', gemini: 'Google Gemini', openrouter: 'OpenRouter' };
+
+async function generateWith(which: PictureAi, prompt: string, cfg: AutoConfig, reference?: Buffer | null): Promise<Buffer> {
+  const key = await providerKey(cfg, which);
+  if (!key) throw new AiError('config', `No ${PICTURE_AI_NAME[which]} key for pictures. Add it in AI & pictures.`);
   await countAiCall();
   if (which === 'openai') {
     // the chosen model first, then OpenAI's other picture models (accounts differ in which ones they have)
@@ -64,7 +71,29 @@ async function generateWith(which: 'openai' | 'gemini', prompt: string, cfg: Aut
     }
     throw new AiError('config', `None of the OpenAI picture models works on this account (${tried.join(', ')}). Verify the organization at platform.openai.com → Settings → Organization.`);
   }
+  if (which === 'openrouter') return openRouterPicture(key, prompt, cfg, reference);
   return geminiPicture(key, prompt, cfg, reference);
+}
+
+/** A picture from OpenRouter (one key, many picture AIs): the model chosen in Auto Publisher → Pictures. */
+async function openRouterPicture(key: string, prompt: string, cfg: AutoConfig, reference?: Buffer | null): Promise<Buffer> {
+  const model = (cfg.images.openrouterModel || 'google/gemini-2.5-flash-image').trim();
+  const content: unknown[] = [{ type: 'text', text: prompt }];
+  if (reference) content.push({ type: 'image_url', image_url: { url: `data:image/png;base64,${reference.toString('base64')}` } });
+  const j = await http('https://openrouter.ai/api/v1/chat/completions', {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ model, modalities: ['image', 'text'], messages: [{ role: 'user', content }] }),
+  }, 180_000, 'OpenRouter pictures');
+  const msg = j?.choices?.[0]?.message;
+  const url: string = msg?.images?.[0]?.image_url?.url || msg?.images?.[0]?.url || '';
+  const m = url.match(/^data:image\/[a-z+]+;base64,(.+)$/i);
+  if (m) return Buffer.from(m[1], 'base64');
+  if (/^https:\/\//.test(url)) {
+    const r = await fetch(url, { signal: AbortSignal.timeout(60_000) });
+    if (r.ok) return Buffer.from(await r.arrayBuffer());
+  }
+  throw new AiError('bad_output', `OpenRouter model "${model}" did not return a picture. Choose a picture model (for example google/gemini-2.5-flash-image).`);
 }
 
 const OPENAI_IMAGE_MODELS = ['gpt-image-2', 'gpt-image-1.5', 'gpt-image-1', 'gpt-image-1-mini'];

@@ -25,11 +25,13 @@ export type AutoConfig = {
   enabled: boolean;
   pausedUntil: string; // ISO date; publisher idles until then
   writer: ProviderId;
+  onlyChosenAi: boolean; // true = only the AI chosen here writes and draws; false = another AI with a key takes over when it fails
   editor: ProviderId | ''; // '' = same as writer
   providers: Record<ProviderId, { key: string; model: string; baseUrl?: string }>;
   useTranslationGeminiKey: boolean; // reuse the Gemini key from Languages when none is set here
   images: {
-    provider: 'openai' | 'gemini';
+    provider: 'openai' | 'gemini' | 'openrouter';
+    openrouterModel: string; // a picture model on openrouter.ai, e.g. google/gemini-2.5-flash-image
     openaiModel: string;
     geminiModel: string;
     quality: 'low' | 'medium' | 'high';
@@ -71,6 +73,7 @@ export const DEFAULT_CONFIG: AutoConfig = {
   enabled: false,
   pausedUntil: '',
   writer: 'gemini',
+  onlyChosenAi: true,
   editor: '',
   providers: {
     gemini: { key: '', model: 'gemini-3.8-flash' },
@@ -80,7 +83,7 @@ export const DEFAULT_CONFIG: AutoConfig = {
     kingmaker: { key: '', model: 'qwen2.5:7b', baseUrl: KING_MAKER_BASE },
   },
   useTranslationGeminiKey: true,
-  images: { provider: 'openai', openaiModel: 'gpt-image-2', geminiModel: 'gemini-2.5-flash-image', quality: 'medium', inline: 2, saveCredit: true, coverOpenAiOnly: true, houseStyle: '', onFail: 'skip', minSharpness: 60, minRealism: 7, coverStyle: 'banner', showLogo: true, ribbonText: '', officialSymbols: false, visaCard: 'off' },
+  images: { provider: 'openai', openaiModel: 'gpt-image-2', geminiModel: 'gemini-2.5-flash-image', openrouterModel: 'google/gemini-2.5-flash-image', quality: 'medium', inline: 2, saveCredit: true, coverOpenAiOnly: true, houseStyle: '', onFail: 'skip', minSharpness: 60, minRealism: 7, coverStyle: 'banner', showLogo: true, ribbonText: '', officialSymbols: false, visaCard: 'off' },
   quality: {
     minQuality: 80,
     minSeo: 80,
@@ -139,8 +142,11 @@ export async function saveAutoConfig(incoming: Partial<AutoConfig>): Promise<Aut
   next.images.ribbonText = String(next.images.ribbonText || '').trim().slice(0, 40);
   next.images.officialSymbols = false; // no national emblems or official wording in pictures
   next.images.saveCredit = next.images.saveCredit !== false;
-  next.images.coverOpenAiOnly = true;
-  next.images.provider = 'openai'; // all pictures come from ChatGPT only // featured images always come from ChatGPT, never another picture AI
+  // the picture AI chosen in the admin is the one used (ChatGPT, Gemini or OpenRouter)
+  next.images.provider = next.images.provider === 'gemini' || next.images.provider === 'openrouter' ? next.images.provider : 'openai';
+  next.images.openrouterModel = String(next.images.openrouterModel || 'google/gemini-2.5-flash-image').trim().slice(0, 120);
+  next.images.coverOpenAiOnly = false;
+  next.onlyChosenAi = next.onlyChosenAi !== false;
   // the credit saver never pays for the most expensive picture quality
   if (next.images.saveCredit && next.images.quality === 'high') next.images.quality = 'medium';
   // the drawn gold card reads UAE GOLDEN VISA: not used on this tourist / transit visa website
