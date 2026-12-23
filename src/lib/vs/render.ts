@@ -222,6 +222,13 @@ export function listBuiltGuides() {
   });
 }
 
+const RTL_CSS = [
+  'html[dir="rtl"] .relative.font-display>ul.absolute.right-0.top-full{right:auto;left:0;max-height:70vh;overflow-y:auto;overscroll-behavior:contain}',
+  'html[dir="rtl"] .relative.font-display>ul.absolute.right-0.top-full button{text-align:right}',
+  'html[dir="rtl"] .relative.font-display>ul.absolute.right-0.top-full button>span:first-child{direction:auto}',
+  'html[dir="rtl"] body{overflow-x:clip}',
+].join('');
+
 /** Adds the admin's page styling (if any) just before </head>; without styling the page is untouched */
 export function applyStyling(html: string, cleanPath: string, s?: Styling | null) {
   if (!s) return html;
@@ -395,6 +402,8 @@ export async function renderPage(pathname: string, search: string, src: RenderSo
   if (reqLang) page = own ? applyEditsEn(page, await src.edits(reqLang)) : translateHtml(page, reqLang, p, await src.edits(reqLang));
   else page = applyEditsEn(page, await src.edits('en'));
   page = applyStyling(page, p, styling);
+  // right-to-left languages (Arabic, Urdu, Persian): the language list opens inside the screen, not off its left edge
+  if (/<html[^>]*\sdir="rtl"/.test(page.slice(0, 600))) page = page.replace('</head>', '<style id="bl-rtl">' + RTL_CSS + '</style></head>');
   if (changed && ex.chrome?.rules?.length) page = applyRules(page, ex.chrome.rules);
   if (src.visual) {
     const v = (await src.visual())[p];
