@@ -154,6 +154,8 @@ function closeAt(html: string, at: number, tag: string) {
   return -1;
 }
 
+const IC_DATE = '<svg style="display:inline-block;vertical-align:-2px;margin-right:6px;flex:none" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/></svg>';
+
 /**
  * The /articles page of the current design (one "Featured" card in #articles-grid): the newest article takes the
  * featured card, every other article (the added ones and the page's own guide) follows in a grid of cards made
@@ -181,7 +183,7 @@ function injectArticlesGrid(html: string, posts: VsPost[], lang: string | null) 
       .replace(/(<h2\b[^>]*>)[\s\S]*?(<\/h2>)/, (m, x, y) => x + escText(p.title) + y)
       .replace(/(<\/h2><p\b[^>]*>)[\s\S]*?(<\/p>)/, (m, x, y) => x + escText(p.excerpt || '') + y)
       .replace(/(<span class="rounded-full bg-primary\/10[^"]*">)[\s\S]*?(<\/span>)/, (m, x, y) => x + escText(p.cat || 'News') + y)
-      .replace(/<time datetime="[^"]*"([^>]*)>[\s\S]*?<\/time>/, (m, x) => (p0.date ? '<time datetime="' + escAttr(p0.date) + '"' + x + '>' + escText(fmt(p0.date)) + '</time>' : ''));
+      .replace(/<time datetime="[^"]*"([^>]*)>[\s\S]*?<\/time>/, (m, x) => (p0.date ? '<time datetime="' + escAttr(p0.date) + '"' + x + '>' + IC_DATE + escText(fmt(p0.date)) + '</time>' : ''));
     out = p0.image
       ? out.replace(/<img src="[^"]*" alt="[^"]*"/, '<img src="' + escAttr(rootImg(p0.image)) + '" alt="' + escAttr(p.title) + '"')
       : out.replace(/<img [^>]*>/, '');
@@ -192,8 +194,8 @@ function injectArticlesGrid(html: string, posts: VsPost[], lang: string | null) 
     card
       .replace(/<span class="inline-flex items-center gap-1\.5 rounded-full bg-primary [^"]*">[\s\S]*?<\/span>/, '')
       .replace('class="grid lg:grid-cols-12"', 'class="grid" style="display:flex;flex-direction:column;height:100%"')
-      .replace(/class="relative aspect-\[16\/10\][^"]*"/, 'class="relative overflow-hidden bg-gradient-to-br from-primary/15 to-canvas" style="aspect-ratio:1200/630"')
-      .replace(/class="h-full w-full object-cover/, 'class="h-full w-full object-contain')
+      .replace(/class="relative aspect-\[16\/10\][^"]*"/, 'class="relative overflow-hidden" style="line-height:0"')
+      .replace(/class="h-full w-full object-cover/, 'style="display:block;height:auto" class="w-full')
       .replace(/class="flex flex-col justify-center p-6 sm:p-8 lg:col-span-5"/, 'class="flex flex-col justify-center p-6" style="flex:1"')
       .replace(/class="mt-4 font-display text-\[clamp\([^"]*\)\]/, 'style="font-size:1.25rem;line-height:1.3" class="mt-4 font-display')
       .replace(/<a href="([^"]*)" class="group relative/, '<a href="$1" style="display:flex;height:100%" class="group relative');
@@ -201,7 +203,7 @@ function injectArticlesGrid(html: string, posts: VsPost[], lang: string | null) 
   const own = tpl; // the page's own guide stays, as the last card
   const featured = fill(tpl, sorted[0]);
   const rest = sorted.slice(1).map((p, i) => small(fill(tpl, p)).replace('transition-delay:0ms', 'transition-delay:' + Math.min(i, 5) * 80 + 'ms'));
-  rest.push(small(own));
+  rest.push(small(own).replace(/(<time [^>]*>)(?!<svg)/, '$1' + IC_DATE));
   const grid = '<div class="bl-post-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:24px;margin-top:28px">' + rest.join('') + '</div>';
   html = html.slice(0, c0) + featured + grid + html.slice(c1);
   const n = posts.length + 1;
