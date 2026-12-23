@@ -350,7 +350,9 @@ export async function renderPage(pathname: string, search: string, src: RenderSo
       own = cp.mode !== 'html';
     } else if (post) {
       html = buildPost(post, reqLang);
-      own = true;
+      // the post text is already in the visitor's language; the header, menu, footer and the page's language and
+      // direction (right-to-left for Arabic, Urdu, Persian) still come from the language's texts
+      own = !reqLang;
     } else if (ex.html[p] && (!reqLang || !ownFiles)) html = ex.html[p]; // the English page's own HTML (each own language keeps its own file)
   }
   if (html === null) {
