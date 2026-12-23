@@ -90,6 +90,8 @@ export function buildPost(post0: VsPost, lang: string | null) {
   html = setHead(html, { title: post.title + BRAND_TAIL, description: post.excerpt || post.title, url: SITE_BASE + POSTS_BASE + '/' + post0.slug, image: post0.image || undefined });
   // remove structured data that described the template guide
   html = html.replace(/<head>([\s\S]*?)<\/head>/, (m, h) => '<head>' + h.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, '') + '</head>');
+  // the current design (an exported article page with #article-body): its own builder
+  if (html.includes('id="article-body"')) return buildPostCurrent(html, post0, post);
   const a = html.indexOf('<section class="artsec">');
   const b = html.indexOf('<div class="authorcard">', a);
   if (a < 0 || b < 0) return html;
@@ -209,6 +211,62 @@ function injectArticlesGrid(html: string, posts: VsPost[], lang: string | null) 
   const n = posts.length + 1;
   html = html.replace(/(<p>Showing<!-- --> <strong class="text-ink">)\d+(<\/strong> <!-- -->)articles?/, (m, x, y) => x + n + y + (n === 1 ? 'article' : 'articles'));
   return html;
+}
+
+
+/**
+ * An added post on the current article design (the exported guide page): title, category, date, reading time,
+ * cover, text, "In this guide" and the share links all become the post's own, so every article shows its own
+ * content instead of the template guide.
+ */
+function buildPostCurrent(html: string, post0: VsPost, post: VsPost) {
+  const tplTitle = decEnt(((html.match(/<h1\b[^>]*>([\s\S]*?)<\/h1>/) || [])[1] || '').replace(/<[^>]+>/g, '')).trim();
+  // the template guide's own address, from its share links (the head already has the post's)
+  const tplSlug = (html.match(/%2Farticles%2F([a-z0-9-]+)/) || [])[1] || 'types-of-business-visas-in-dubai';
+  const cat = post.cat || 'News';
+  const catSlug = cat.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+  const fmt = (d?: string) => {
+    try {
+      return d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+    } catch {
+      return '';
+    }
+  };
+  const art = post.html ? htmlArticle(post.html) : { html: richToHtml(post.body), headings: richHeadings(post.body) };
+  const body0 = html.indexOf('<div id="article-body"');
+  // hero: category, title, date, reading time
+  let top = html.slice(0, body0);
+  top = top.replace(/(<h1\b[^>]*>)[\s\S]*?(<\/h1>)/, (m, x, y) => x + escText(post.title) + y);
+  const lastCat = [...top.matchAll(/<a\b[^>]*href="\/en\/articles\?category=[^"]*"[^>]*>[^<]*<\/a>/g)].pop();
+  if (lastCat && lastCat.index !== undefined)
+    top = top.slice(0, lastCat.index) + lastCat[0].replace(/category=[^"]*"/, 'category=' + escAttr(catSlug) + '"').replace(/>[^<]*<\/a>$/, '>' + escText(cat) + '</a>') + top.slice(lastCat.index + lastCat[0].length);
+  top = top.replace(/<time datetime="[^"]*">[^<]*<\/time>/, post0.date ? '<time datetime="' + escAttr(post0.date) + '">' + escText(fmt(post0.date)) + '</time>' : '');
+  top = top.replace(/\d+<!-- --> <!-- -->min read/, readingMinutes(post.html ? plainText(post.html) : post.body) + '<!-- --> <!-- -->min read');
+  // cover picture (the one just before the text)
+  const imgs = [...top.matchAll(/<img src="[^"]*" alt="[^"]*" class="h-auto w-full rounded-3xl[^>]*>/g)];
+  const cov = imgs.pop();
+  if (cov && cov.index !== undefined)
+    top = top.slice(0, cov.index) + (post0.image ? cov[0].replace(/<img src="[^"]*" alt="[^"]*"/, '<img src="' + escAttr(rootImg(post0.image)) + '" alt="' + escAttr(post.title) + '"') : '') + top.slice(cov.index + cov[0].length);
+  // the text
+  const open = html.indexOf('>', body0) + 1;
+  const end = closeAt(html, body0, 'div');
+  if (end < 0) return html;
+  let rest = html.slice(end);
+  // "In this guide": the post's own headings
+  rest = rest.replace(/(<nav aria-label="Table of contents"[\s\S]*?<ol\b[^>]*>)([\s\S]*?)(<\/ol>)/, (m, x, items: string, y) => {
+    const a = (items.match(/<a href="#[^"]*" class="([^"]*)"/) || [])[1] || '';
+    return art.headings.length ? x + art.headings.map((h, i) => '<li><a href="#sec-' + i + '" class="' + a + '">' + escText(h) + '</a></li>').join('') + y : x + y;
+  });
+  if (!art.headings.length) rest = rest.replace(/<nav aria-label="Table of contents"[\s\S]*?<\/nav>/, '');
+  // topics and share links of this post, up to the side column
+  const side = rest.indexOf('<aside');
+  let share = side > 0 ? rest.slice(0, side) : rest;
+  share = share
+    .split(encodeURIComponent(tplTitle)).join(encodeURIComponent(post.title))
+    .split(tplSlug).join(escAttr(post0.slug))
+    .replace(/(href="\/en\/articles\?category=)[^"]*("[^>]*>)[^<]*(<\/a>)/g, (m, x, y, z) => x + escAttr(catSlug) + y + escText(cat) + z);
+  rest = share + (side > 0 ? rest.slice(side) : '');
+  return top + html.slice(body0, open) + art.html + '</div>' + rest;
 }
 
 /* ---------------------------------------------------------------- simple pages */
