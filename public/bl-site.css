@@ -177,3 +177,5 @@ header.bl-fit5 a[aria-label*="home"] img,header.bl-fit5 a[aria-label*="Brightlin
 .bl-toc-pop a:hover{color:#e31e25}
 [dir="rtl"] .bl-toc-pop{direction:rtl}
 @media (max-width:1023px){.bl-toc-pop{right:68px;top:auto;bottom:16px;transform:translateY(8px) scale(.96)}.bl-toc-pop.is-on{transform:none}}
+/* article pages on phones and tablets: the featured picture sits up into the dark top block, as on a computer */
+@media (max-width:1023px){main article[class~="lg:-mt-16"]{margin-top:-64px}}
