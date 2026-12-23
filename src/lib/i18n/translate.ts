@@ -372,6 +372,9 @@ export function notReadyReason(cfg: Cfg) {
 export type TrOpts = { packOnly?: boolean };
 
 /** Translate plain strings (multi-line strings are translated line by line). Returns same-length array. */
+/** After the paid engine fails (no credit…), Google is used for 10 minutes without asking it again. */
+let paidDownUntil = 0;
+
 export async function translateTexts(texts: string[], locale: string, opts: TrOpts = {}): Promise<string[]> {
   if (texts.some((t) => t && t.includes('\n'))) {
     const flat: string[] = [];
@@ -409,11 +412,20 @@ async function translateLines(texts: string[], locale: string, opts: TrOpts = {}
       idx.forEach((i) => (result[i] = map.get(texts[i]) || texts[i]));
       return result;
     }
-    if (cfg.provider === 'gemini') translated = await geminiMany(todo, locale, providerKey(cfg), providerModel(cfg));
-    else if (cfg.provider === 'claude') translated = await claudeMany(todo, locale, cfg.apiKey, providerModel(cfg));
-    else if (cfg.provider === 'deepl') translated = await deeplMany(todo, locale, cfg.apiKey);
-    else if (cfg.provider === 'kingmaker') translated = await kingMany(todo, locale, cfg);
-    else translated = await googleMany(todo, localeInfo(locale).google);
+    try {
+      if (cfg.provider !== 'google' && Date.now() < paidDownUntil) throw new Error('paid engine failed a moment ago');
+      if (cfg.provider === 'gemini') translated = await geminiMany(todo, locale, providerKey(cfg), providerModel(cfg));
+      else if (cfg.provider === 'claude') translated = await claudeMany(todo, locale, cfg.apiKey, providerModel(cfg));
+      else if (cfg.provider === 'deepl') translated = await deeplMany(todo, locale, cfg.apiKey);
+      else if (cfg.provider === 'kingmaker') translated = await kingMany(todo, locale, cfg);
+      else translated = await googleMany(todo, localeInfo(locale).google);
+    } catch (e) {
+      // the paid engine failed (no credit, limit, network): Google (free) translates instead, so posts are never left in English
+      if (cfg.provider === 'google') throw e;
+      paidDownUntil = Date.now() + 10 * 60_000;
+      console.warn('[translate] ' + cfg.provider + ' failed, using Google:', String((e as Error)?.message || e).slice(0, 160));
+      translated = await googleMany(todo, localeInfo(locale).google);
+    }
     todo.forEach((t, k) => translated[k] && map.set(t, translated[k]));
     await memSet(locale, todo.map((t, k) => [t, translated[k]] as [string, string]));
   }
@@ -434,22 +446,29 @@ export async function translateHtml(html: string, locale: string, opts: TrOpts =
 
   if (opts.packOnly || notReadyReason(cfg)) return html; // no API key and no built-in translation for this text
   if (cfg.provider === 'claude' || cfg.provider === 'deepl' || cfg.provider === 'gemini' || cfg.provider === 'kingmaker') {
-    let out: string;
-    const ask = `Translate the text inside this HTML. Keep every HTML tag and attribute (href, src, class, id) exactly as it is, translate image alt text and titles. Reply with ONLY the translated HTML.\n\n${html}`;
-    if (cfg.provider === 'claude') {
-      out = await claudeCall(cfg.apiKey, providerModel(cfg), SYS(localeInfo(locale).name), ask);
-      out = out.replace(/^```(?:html)?\s*|\s*```$/g, '').trim();
-    } else if (cfg.provider === 'gemini') {
-      out = await geminiCall(providerKey(cfg), providerModel(cfg), SYS(localeInfo(locale).name), ask, false);
-      out = out.replace(/^```(?:html)?\s*|\s*```$/g, '').trim();
-    } else if (cfg.provider === 'kingmaker') {
-      out = await kingCall(cfg, SYS(localeInfo(locale).name), ask);
-      out = out.replace(/^```(?:html)?\s*|\s*```$/g, '').trim();
-    } else {
-      out = (await deeplMany([html], locale, cfg.apiKey, true))[0];
+    try {
+      if (Date.now() < paidDownUntil) throw new Error('paid engine failed a moment ago');
+      let out: string;
+      const ask = `Translate the text inside this HTML. Keep every HTML tag and attribute (href, src, class, id) exactly as it is, translate image alt text and titles. Reply with ONLY the translated HTML.\n\n${html}`;
+      if (cfg.provider === 'claude') {
+        out = await claudeCall(cfg.apiKey, providerModel(cfg), SYS(localeInfo(locale).name), ask);
+        out = out.replace(/^```(?:html)?\s*|\s*```$/g, '').trim();
+      } else if (cfg.provider === 'gemini') {
+        out = await geminiCall(providerKey(cfg), providerModel(cfg), SYS(localeInfo(locale).name), ask, false);
+        out = out.replace(/^```(?:html)?\s*|\s*```$/g, '').trim();
+      } else if (cfg.provider === 'kingmaker') {
+        out = await kingCall(cfg, SYS(localeInfo(locale).name), ask);
+        out = out.replace(/^```(?:html)?\s*|\s*```$/g, '').trim();
+      } else {
+        out = (await deeplMany([html], locale, cfg.apiKey, true))[0];
+      }
+      await memSet(locale, [[html, out]]);
+      return out;
+    } catch (e) {
+      // the paid engine failed: Google (free) below translates the HTML instead
+      paidDownUntil = Date.now() + 10 * 60_000;
+      console.warn('[translate] ' + cfg.provider + ' failed, using Google:', String((e as Error)?.message || e).slice(0, 160));
     }
-    await memSet(locale, [[html, out]]);
-    return out;
   }
 
   // Google: split into "runs" of text + inline tags between block-level tags

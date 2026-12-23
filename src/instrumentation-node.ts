@@ -46,3 +46,18 @@ if (process.env.ADMIN_EMAIL && process.env.ADMIN_PASSWORD) {
     }
   }, 1_000);
 }
+
+// Blog posts: every published post is translated into every language of the website (missing ones filled in
+// 90 seconds after start, then every 30 minutes). DISABLE_POST_TRANSLATE=1 turns it off.
+if (process.env.DISABLE_POST_TRANSLATE !== '1' && !process.env.VERCEL) {
+  const g = globalThis as unknown as { __postTr?: NodeJS.Timeout };
+  if (!g.__postTr) {
+    const run = async () => {
+      try { const { translateAllPosts } = await import('./lib/vs/autopost'); await translateAllPosts(); }
+      catch (e) { console.error('[posts] background translation failed:', (e as Error).message); }
+    };
+    setTimeout(run, 90_000);
+    g.__postTr = setInterval(run, 30 * 60_000);
+    g.__postTr.unref?.();
+  }
+}

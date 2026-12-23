@@ -92,7 +92,7 @@ export async function translatePostInBackground(slug: string) {
         await saveVs('vs.posts', fresh);
       } catch (e) {
         console.error(`[posts] translation of /blog/${slug} into ${lang} failed:`, e instanceof Error ? e.message : e);
-        return;
+        continue; // the next language still gets its translation
       }
     }
   } finally {
@@ -100,6 +100,26 @@ export async function translatePostInBackground(slug: string) {
   }
 }
 
+
+/** Every published post (added in the admin or by the Auto Publisher) gets every language of the website:
+    run at start and every 30 minutes, one post after another, so a missed or failed translation is filled in later. */
+let allRunning = false;
+export async function translateAllPosts() {
+  if (allRunning) return;
+  allRunning = true;
+  try {
+    const posts = await getVs('vs.posts');
+    for (const p of posts) {
+      if (!p.published) continue;
+      if (LANG_LIST.every((l) => p.tr?.[l])) continue;
+      await translatePostInBackground(p.slug);
+    }
+  } catch (e) {
+    console.error('[posts] translating all posts failed:', e instanceof Error ? e.message : e);
+  } finally {
+    allRunning = false;
+  }
+}
 
 /** Brings every Auto Publisher article into the posts list (new, changed, published / unpublished, deleted) */
 export async function syncAutoPosts() {
