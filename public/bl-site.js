@@ -1127,15 +1127,25 @@
     var short = function (t) { t = t.replace(/\s+/g, ' ').trim(); if (t.length <= 24) return t; var w = t.split(' '); return w.slice(-3).join(' '); };
     if (refer) { item('gift', short(refer.textContent.trim())).addEventListener('click', function () { var sec = refer.closest('div,section') || refer; scrollTo({ top: sec.getBoundingClientRect().top + scrollY - 120, behavior: 'smooth' }); }); }
     item('user', (acc && acc.getAttribute('aria-label')) || 'My account', 'a', function (el) { el.href = appHref('/portal'); });
-    // article pages: on phones the buttons fold into one, so the picture and text are not covered; a tap opens them
+    // article pages: an "On this page" button; a tap opens a small window with the article's headings
     if (/\/articles\/[^/]+\/?$/.test(location.pathname)) {
-      bar.classList.add('bl-dock-mini');
-      var more = d.createElement('button'); more.type = 'button'; more.className = 'bl-dock-btn bl-dock-more';
-      more.setAttribute('aria-label', 'Contact options'); more.setAttribute('aria-expanded', 'false');
-      more.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
-      more.addEventListener('click', function (e) { e.stopPropagation(); var on = bar.classList.toggle('is-open'); more.setAttribute('aria-expanded', on ? 'true' : 'false'); });
-      d.addEventListener('click', function (e) { if (!bar.contains(e.target)) { bar.classList.remove('is-open'); more.setAttribute('aria-expanded', 'false'); } });
-      bar.appendChild(more);
+      var heads = [].filter.call(d.querySelectorAll('main article h2'), function (h) { return h.textContent.trim() && !h.closest('.bl-dock,.bl-toc-pop'); });
+      if (heads.length > 1) {
+        var lang2 = (d.documentElement.lang || 'en').slice(0, 2);
+        var tocLabel = { ar: 'في هذه الصفحة', ru: 'На этой странице', de: 'Auf dieser Seite', es: 'En esta página', fr: 'Sur cette page', tr: 'Bu sayfada', zh: '本页内容', hi: 'इस पेज पर', ur: 'اس صفحے پر', fa: 'در این صفحه' }[lang2] || 'On this page';
+        var tb = item('toc', tocLabel);
+        tb.querySelector('.bl-di').innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.2" fill="currentColor"/><circle cx="4.5" cy="12" r="1.2" fill="currentColor"/><circle cx="4.5" cy="18" r="1.2" fill="currentColor"/></svg>';
+        var pop = d.createElement('div'); pop.className = 'bl-toc-pop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', tocLabel);
+        var html = '<div class="bl-toc-h"><b></b><button type="button" class="bl-toc-x" aria-label="Close">×</button></div><ol>';
+        heads.forEach(function (h, k) { if (!h.id) h.id = 'bl-sec-' + (k + 1); html += '<li><a href="#' + h.id + '"></a></li>'; });
+        pop.innerHTML = html + '</ol>';
+        pop.querySelector('b').textContent = tocLabel;
+        [].forEach.call(pop.querySelectorAll('a'), function (a, k) { a.textContent = heads[k].textContent.trim(); a.addEventListener('click', function (e) { e.preventDefault(); pop.classList.remove('is-on'); scrollTo({ top: heads[k].getBoundingClientRect().top + scrollY - 110, behavior: 'smooth' }); }); });
+        pop.querySelector('.bl-toc-x').addEventListener('click', function () { pop.classList.remove('is-on'); });
+        tb.addEventListener('click', function (e) { e.stopPropagation(); pop.classList.toggle('is-on'); });
+        d.addEventListener('click', function (e) { if (!pop.contains(e.target) && !tb.contains(e.target)) pop.classList.remove('is-on'); });
+        d.body.appendChild(pop);
+      }
     }
     var up = item('top', (top0 && top0.getAttribute('aria-label')) || 'Back to top');
     up.classList.add('bl-dock-top');

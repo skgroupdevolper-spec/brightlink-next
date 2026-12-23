@@ -167,13 +167,13 @@ header button[aria-haspopup="listbox"].rounded-full:hover,header button[aria-has
 /* last step only on very narrow desktops: the logo a little smaller, never tiny (same look in every language) */
 header.bl-fit5 nav ul{column-gap:12px!important}
 header.bl-fit5 a[aria-label*="home"] img,header.bl-fit5 a[aria-label*="Brightlink"] img{height:3.25rem!important;width:auto!important;max-width:none!important}
-/* article pages on phones and tablets: the side buttons fold into one round button; a tap opens them above it */
-@media (min-width:1024px){.bl-dock .bl-dock-btn.bl-dock-more{display:none!important}}
-@media (max-width:1023px){
-  .bl-dock .bl-dock-more{display:grid!important;place-items:center;width:50px;height:50px;max-width:none!important;padding:0!important;background:#e31e25!important;color:#fff!important;border:0!important;box-shadow:0 14px 30px -12px rgba(227,30,37,.75)}
-  .bl-dock-more svg{width:22px!important;height:22px!important;transition:transform .2s}
-  .bl-dock.is-open .bl-dock-more svg{transform:rotate(45deg)}
-  .bl-dock.bl-dock-mini>.bl-dock-btn:not(.bl-dock-more):not(.bl-dock-top){display:none!important}
-  .bl-dock.bl-dock-mini.is-open>.bl-dock-btn:not(.bl-dock-more):not(.bl-dock-top){display:flex!important;animation:bl-dock-pop .18s ease-out both}
-}
-@keyframes bl-dock-pop{from{opacity:0;transform:translateY(10px) scale(.9)}to{opacity:1;transform:none}}
+/* article pages: "On this page" window opened from the side button */
+.bl-toc-pop{position:fixed;right:84px;top:50%;transform:translateY(-50%) scale(.96);z-index:46;width:min(340px,calc(100vw - 110px));max-height:min(70vh,520px);overflow:auto;background:#fff;border:1px solid rgba(227,30,37,.2);border-radius:18px;box-shadow:0 24px 60px -24px rgba(27,29,29,.45);padding:14px 16px 10px;opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s,transform .18s,visibility .18s}
+.bl-toc-pop.is-on{opacity:1;visibility:visible;pointer-events:auto;transform:translateY(-50%)}
+.bl-toc-h{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.bl-toc-h b{font:800 15px/1.2 var(--font-display,inherit);color:#1b1d1d}
+.bl-toc-x{border:0;background:#fde8e9;color:#e31e25;width:28px;height:28px;border-radius:50%;font-size:18px;line-height:1;cursor:pointer}
+.bl-toc-pop ol{list-style:none;margin:0;padding:0;counter-reset:bt}.bl-toc-pop li{counter-increment:bt;border-top:1px solid #f3e1e2}
+.bl-toc-pop a{display:flex;gap:10px;padding:10px 2px;color:#1b1d1d;text-decoration:none;font-size:14px;line-height:1.4}.bl-toc-pop a::before{content:counter(bt);flex:none;width:22px;height:22px;border-radius:50%;background:#fde8e9;color:#e31e25;font-weight:700;font-size:12px;display:grid;place-items:center}
+.bl-toc-pop a:hover{color:#e31e25}
+[dir="rtl"] .bl-toc-pop{direction:rtl}
+@media (max-width:1023px){.bl-toc-pop{right:68px;top:auto;bottom:16px;transform:translateY(8px) scale(.96)}.bl-toc-pop.is-on{transform:none}}
