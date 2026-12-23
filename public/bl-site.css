@@ -167,11 +167,13 @@ header button[aria-haspopup="listbox"].rounded-full:hover,header button[aria-has
 /* last step only on very narrow desktops: the logo a little smaller, never tiny (same look in every language) */
 header.bl-fit5 nav ul{column-gap:12px!important}
 header.bl-fit5 a[aria-label*="home"] img,header.bl-fit5 a[aria-label*="Brightlink"] img{height:3.25rem!important;width:auto!important;max-width:none!important}
-/* phones and tablets: only WhatsApp and the AI assistant stay on the right edge (as on brightlinkconsulting.ae),
-   so pictures and text are not covered (the account button is also in the header) */
+/* article pages on phones and tablets: the side buttons fold into one round button; a tap opens them above it */
+@media (min-width:1024px){.bl-dock .bl-dock-btn.bl-dock-more{display:none!important}}
 @media (max-width:1023px){
-  .bl-dock .bl-dock-calc,.bl-dock .bl-dock-gift,.bl-dock .bl-dock-user{display:none!important}
-  .bl-dock .bl-dock-btn:not(.bl-dock-calc){max-width:46px;height:46px}
-  .bl-dock .bl-di{width:44px;height:44px}
-  .bl-dock .bl-di img{width:38px;height:38px}
+  .bl-dock .bl-dock-more{display:grid!important;place-items:center;width:50px;height:50px;max-width:none!important;padding:0!important;background:#e31e25!important;color:#fff!important;border:0!important;box-shadow:0 14px 30px -12px rgba(227,30,37,.75)}
+  .bl-dock-more svg{width:22px!important;height:22px!important;transition:transform .2s}
+  .bl-dock.is-open .bl-dock-more svg{transform:rotate(45deg)}
+  .bl-dock.bl-dock-mini>.bl-dock-btn:not(.bl-dock-more):not(.bl-dock-top){display:none!important}
+  .bl-dock.bl-dock-mini.is-open>.bl-dock-btn:not(.bl-dock-more):not(.bl-dock-top){display:flex!important;animation:bl-dock-pop .18s ease-out both}
 }
+@keyframes bl-dock-pop{from{opacity:0;transform:translateY(10px) scale(.9)}to{opacity:1;transform:none}}

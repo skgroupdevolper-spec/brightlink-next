@@ -1127,6 +1127,16 @@
     var short = function (t) { t = t.replace(/\s+/g, ' ').trim(); if (t.length <= 24) return t; var w = t.split(' '); return w.slice(-3).join(' '); };
     if (refer) { item('gift', short(refer.textContent.trim())).addEventListener('click', function () { var sec = refer.closest('div,section') || refer; scrollTo({ top: sec.getBoundingClientRect().top + scrollY - 120, behavior: 'smooth' }); }); }
     item('user', (acc && acc.getAttribute('aria-label')) || 'My account', 'a', function (el) { el.href = appHref('/portal'); });
+    // article pages: on phones the buttons fold into one, so the picture and text are not covered; a tap opens them
+    if (/\/articles\/[^/]+\/?$/.test(location.pathname)) {
+      bar.classList.add('bl-dock-mini');
+      var more = d.createElement('button'); more.type = 'button'; more.className = 'bl-dock-btn bl-dock-more';
+      more.setAttribute('aria-label', 'Contact options'); more.setAttribute('aria-expanded', 'false');
+      more.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+      more.addEventListener('click', function (e) { e.stopPropagation(); var on = bar.classList.toggle('is-open'); more.setAttribute('aria-expanded', on ? 'true' : 'false'); });
+      d.addEventListener('click', function (e) { if (!bar.contains(e.target)) { bar.classList.remove('is-open'); more.setAttribute('aria-expanded', 'false'); } });
+      bar.appendChild(more);
+    }
     var up = item('top', (top0 && top0.getAttribute('aria-label')) || 'Back to top');
     up.classList.add('bl-dock-top');
     up.addEventListener('click', function () { scrollTo({ top: 0, behavior: 'smooth' }); });
