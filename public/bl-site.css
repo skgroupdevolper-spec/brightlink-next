@@ -167,3 +167,11 @@ header button[aria-haspopup="listbox"].rounded-full:hover,header button[aria-has
 /* last step only on very narrow desktops: the logo a little smaller, never tiny (same look in every language) */
 header.bl-fit5 nav ul{column-gap:12px!important}
 header.bl-fit5 a[aria-label*="home"] img,header.bl-fit5 a[aria-label*="Brightlink"] img{height:3.25rem!important;width:auto!important;max-width:none!important}
+/* phones and tablets: only WhatsApp and the AI assistant stay on the right edge (as on brightlinkconsulting.ae),
+   so pictures and text are not covered (the account button is also in the header) */
+@media (max-width:1023px){
+  .bl-dock .bl-dock-calc,.bl-dock .bl-dock-gift,.bl-dock .bl-dock-user{display:none!important}
+  .bl-dock .bl-dock-btn:not(.bl-dock-calc){max-width:46px;height:46px}
+  .bl-dock .bl-di{width:44px;height:44px}
+  .bl-dock .bl-di img{width:38px;height:38px}
+}
