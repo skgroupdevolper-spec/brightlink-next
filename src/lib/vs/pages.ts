@@ -80,7 +80,10 @@ export function htmlArticle(html: string) {
     headings.push(plainText(inner).trim());
     return '<h2 id="sec-' + n++ + '"' + (attrs || '') + '>' + inner + '</h2>';
   });
-  return { html: out, headings };
+  // questions and answers: the question as a bold heading with its answer always shown, no dropdown
+  const flat = out.replace(/<details\b[^>]*>\s*<summary\b[^>]*>([\s\S]*?)<\/summary>([\s\S]*?)<\/details>/g, (m, q: string, a: string) =>
+    '<div class="bl-faq-item" style="margin:0 0 18px"><h3 class="bl-faq-q" style="font-weight:700;font-size:1.08rem;line-height:1.4;margin:0 0 6px">' + q.trim() + '</h3><div class="bl-faq-a">' + a.trim() + '</div></div>');
+  return { html: flat, headings };
 }
 
 /* ---------------------------------------------------------------- posts */
@@ -158,6 +161,81 @@ function closeAt(html: string, at: number, tag: string) {
 
 const IC_DATE = '<svg style="display:inline-block;vertical-align:-2px;margin-right:6px;flex:none" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M8 14h.01M12 14h.01M16 14h.01M8 17.5h.01M12 17.5h.01"/></svg>';
 
+const catKey = (c?: string) => String(c || 'news').toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'news';
+const ownCat = (tpl: string) => decEnt(((tpl.match(/<span class="rounded-full bg-primary\/10[^"]*">([\s\S]*?)<\/span>/) || [])[1] || 'Visas').replace(/<[^>]+>/g, '')).trim();
+
+/** The /articles page's numbers, category buttons (they filter the cards on the page) and a small shadow on the cards */
+function articlesCounts(html: string, posts: VsPost[], tpl: string, lang: string | null) {
+  type It = { key: string; label: string; date: string; gv: boolean };
+  const ownLabel = ownCat(tpl);
+  const ownDate = (tpl.match(/<time datetime="([^"]+)"/) || [])[1] || '';
+  const ownTitle = (tpl.match(/<h2\b[^>]*>([\s\S]*?)<\/h2>/) || [])[1] || '';
+  const items: It[] = posts.map((p0) => ({ key: catKey(p0.cat), label: fieldsIn(p0, lang).cat || p0.cat || 'News', date: p0.date || '', gv: /golden\s*visa/i.test(p0.cat + ' ' + p0.title) }));
+  items.push({ key: catKey(ownLabel), label: ownLabel, date: ownDate, gv: /golden\s*visa/i.test(ownLabel + ' ' + ownTitle) });
+  const cats: { key: string; label: string; n: number }[] = [];
+  for (const it of items) {
+    const c = cats.find((x) => x.key === it.key);
+    if (c) c.n++;
+    else cats.push({ key: it.key, label: it.label, n: 1 });
+  }
+  cats.sort((a, b) => b.n - a.n || a.label.localeCompare(b.label));
+  // the four numbers at the top: guides, Golden Visa articles, topics, latest update
+  const s0 = html.indexOf('lg:grid-cols-4">');
+  if (s0 > 0) {
+    const s1 = html.indexOf('</section>', s0);
+    let box = html.slice(s0, s1);
+    const vals = [items.length, items.filter((x) => x.gv).length, cats.length];
+    let i = 0;
+    box = box.replace(/(<span class="tabular-nums">)\d+(<\/span>)/g, (m, x, y) => (i < 3 ? x + vals[i++] + y : m));
+    const latest = items.map((x) => x.date).filter(Boolean).sort().pop();
+    if (latest) {
+      let label = '';
+      try {
+        label = new Date(latest.slice(0, 10) + 'T12:00:00Z').toLocaleDateString(lang || 'en', { month: 'short', year: 'numeric' });
+      } catch {
+        /* keep */
+      }
+      if (label) box = box.replace(/(text-white">)([^<]*\d{4})(<\/div><div class="mt-2)/, (m, x, y, z) => x + escText(label) + z);
+    }
+    html = html.slice(0, s0) + box + html.slice(s1);
+  }
+  // category buttons: All plus one per category, with counts; a click filters the cards on this page
+  const k0 = html.indexOf('<div class="-mx-1 mt-4 flex gap-2');
+  const k1 = k0 >= 0 ? closeAt(html, k0, 'div') : -1;
+  if (k0 >= 0 && k1 > 0) {
+    const inner = html.slice(k0, k1);
+    const anchors = inner.match(/<a\b[^>]*>[\s\S]*?<\/a>/g) || [];
+    const act = anchors.find((a) => a.includes('aria-current')) || anchors[0];
+    const ina = anchors.find((a) => !a.includes('aria-current')) || act;
+    if (act && ina) {
+      const base = ((act.match(/href="([^"?]*)/) || [])[1] || '/articles').replace(/&amp;/g, '&');
+      const chip = (a: string, key: string, label: string, n: number) =>
+        a
+          .replace(/ aria-current="true"/, '')
+          .replace(/href="[^"]*"/, 'href="' + escAttr(key === 'all' ? base : base + '?category=' + key) + '" data-blfilter="' + escAttr(key) + '"')
+          .replace(/>[^<]*<span([^>]*)>[^<]*<\/span>/, (m, sa) => '>' + escText(label) + '<span' + sa + '>' + n + '</span>');
+      const allLabel = decEnt(((act.match(/>([^<]*)<span/) || [])[1] || 'All')).trim();
+      const actCls = (act.match(/class="([^"]*)"/) || [])[1] || '';
+      const inaCls = (ina.match(/class="([^"]*)"/) || [])[1] || '';
+      const actN = (act.match(/<span class="([^"]*)"/) || [])[1] || '';
+      const inaN = (ina.match(/<span class="([^"]*)"/) || [])[1] || '';
+      const chips = [chip(act, 'all', allLabel, items.length).replace('<a ', '<a aria-current="true" ')].concat(cats.map((c) => chip(ina, c.key, c.label, c.n)));
+      const open = inner.slice(0, inner.indexOf('<a'));
+      html = html.slice(0, k0) + open + chips.join('') + '</div>' + html.slice(k1);
+      const cfg = JSON.stringify({ a: actCls, i: inaCls, an: actN, in: inaN });
+      const js =
+        '<script>(function(){var C=' + cfg.replace(/</g, '\\u003c') + ';function go(k){var n=0;document.querySelectorAll("a[data-blfilter]").forEach(function(a){var on=a.getAttribute("data-blfilter")===k;a.className=on?C.a:C.i;if(on)a.setAttribute("aria-current","true");else a.removeAttribute("aria-current");var s=a.querySelector("span");if(s)s.className=on?C.an:C["in"];});' +
+        'document.querySelectorAll("#articles-grid [data-blcat]").forEach(function(c){var show=k==="all"||c.getAttribute("data-blcat")===k;c.style.display=show?"":"none";if(show){n++;c.classList.remove("opacity-0","translate-y-8");}});var st=document.querySelector("p strong.text-ink");if(st)st.textContent=n;}' +
+        'document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[data-blfilter]");if(!a)return;e.preventDefault();go(a.getAttribute("data-blfilter"));try{history.replaceState(null,"",a.getAttribute("href"));}catch(x){}});' +
+        'var m=location.search.match(/[?&]category=([^&]+)/);if(m){var k=decodeURIComponent(m[1]);if(document.querySelector("a[data-blfilter=\\""+k+"\\"]"))go(k);}})();</script>';
+      html = html.replace(/<\/body>/, js + '</body>');
+    }
+  }
+  // a small shadow around each article card and its picture
+  html = html.replace('</head>', '<style id="bl-cards">#articles-grid a.group{box-shadow:0 6px 22px rgba(17,17,17,.10)}#articles-grid a.group:hover{box-shadow:0 14px 34px rgba(228,30,36,.14)}#articles-grid a.group img{box-shadow:0 4px 14px rgba(17,17,17,.12)}</style></head>');
+  return html;
+}
+
 /**
  * The /articles page of the current design (one "Featured" card in #articles-grid): the newest article takes the
  * featured card, every other article (the added ones and the page's own guide) follows in a grid of cards made
@@ -181,6 +259,7 @@ function injectArticlesGrid(html: string, posts: VsPost[], lang: string | null) 
     const p = fieldsIn(p0, lang);
     const href = POSTS_BASE + '/' + escAttr(p0.slug);
     let out = card
+      .replace('<div style="transition-delay:', '<div data-blcat="' + escAttr(catKey(p0.cat)) + '" style="transition-delay:')
       .replace(/<a href="[^"]*"/, '<a href="' + href + '"')
       .replace(/(<h2\b[^>]*>)[\s\S]*?(<\/h2>)/, (m, x, y) => x + escText(p.title) + y)
       .replace(/(<\/h2><p\b[^>]*>)[\s\S]*?(<\/p>)/, (m, x, y) => x + escText(p.excerpt || '') + y)
@@ -202,13 +281,14 @@ function injectArticlesGrid(html: string, posts: VsPost[], lang: string | null) 
       .replace(/class="mt-4 font-display text-\[clamp\([^"]*\)\]/, 'style="font-size:1.25rem;line-height:1.3" class="mt-4 font-display')
       .replace(/<a href="([^"]*)" class="group relative/, '<a href="$1" style="display:flex;height:100%" class="group relative');
   const sorted = [...posts].sort((x, y) => String(y.date || '').localeCompare(String(x.date || '')));
-  const own = tpl; // the page's own guide stays, as the last card
+  const own = tpl.replace('<div style="transition-delay:', '<div data-blcat="' + escAttr(catKey(ownCat(tpl))) + '" style="transition-delay:'); // the page's own guide stays, as the last card
   const featured = fill(tpl, sorted[0]);
   const rest = sorted.slice(1).map((p, i) => small(fill(tpl, p)).replace('transition-delay:0ms', 'transition-delay:' + Math.min(i, 5) * 80 + 'ms'));
   rest.push(small(own).replace(/(<time [^>]*>)(?!<svg)/, '$1' + IC_DATE));
   const grid = '<div class="bl-post-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:24px;margin-top:28px">' + rest.join('') + '</div>';
   html = html.slice(0, c0) + featured + grid + html.slice(c1);
   const n = posts.length + 1;
+  html = articlesCounts(html, sorted, tpl, lang);
   html = html.replace(/(<p>Showing<!-- --> <strong class="text-ink">)\d+(<\/strong> <!-- -->)articles?/, (m, x, y) => x + n + y + (n === 1 ? 'article' : 'articles'));
   return html;
 }
