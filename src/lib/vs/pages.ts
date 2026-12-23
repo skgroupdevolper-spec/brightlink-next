@@ -127,6 +127,7 @@ export function postCards(posts: VsPost[], lang: string | null) {
 }
 export function injectPostCards(html: string, posts: VsPost[], lang: string | null) {
   if (!posts.length) return html;
+  if (!html.includes('id="blogGrid"') && html.includes('<div id="articles-grid"')) return injectArticlesGrid(html, posts, lang);
   html = html.replace(/(<div class="postgrid" id="blogGrid">)/, (m) => m + postCards(posts, lang));
   // a filter button for a new category
   const have = new Set([...html.matchAll(/data-bcat="([^"]*)"/g)].map((m) => decEnt(m[1])));
@@ -138,6 +139,73 @@ export function injectPostCards(html: string, posts: VsPost[], lang: string | nu
       html = html.slice(0, at) + add.map((c) => '<button class="tab" data-bcat="' + escAttr(c) + '">' + escText(c) + '</button>').join('') + html.slice(at);
     }
   }
+  return html;
+}
+
+/** End of the element that opens at `at` (counts nested tags of the same name) */
+function closeAt(html: string, at: number, tag: string) {
+  const rx = new RegExp('<(/?)' + tag + '\\b[^>]*>', 'g');
+  rx.lastIndex = at;
+  let depth = 0;
+  for (let m = rx.exec(html); m; m = rx.exec(html)) {
+    depth += m[1] ? -1 : 1;
+    if (depth === 0) return m.index + m[0].length;
+  }
+  return -1;
+}
+
+/**
+ * The /articles page of the current design (one "Featured" card in #articles-grid): the newest article takes the
+ * featured card, every other article (the added ones and the page's own guide) follows in a grid of cards made
+ * from the same card, so new Auto Publisher posts show on the website as soon as they are published.
+ */
+function injectArticlesGrid(html: string, posts: VsPost[], lang: string | null) {
+  const g = html.indexOf('<div id="articles-grid"');
+  const c0 = html.indexOf('<div style="transition-delay:', g);
+  if (g < 0 || c0 < 0) return html;
+  const c1 = closeAt(html, c0, 'div');
+  if (c1 < 0) return html;
+  const tpl = html.slice(c0, c1);
+  const fmt = (d?: string) => {
+    try {
+      return d ? new Date(d + 'T12:00:00Z').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' }) : '';
+    } catch {
+      return '';
+    }
+  };
+  const fill = (card: string, p0: VsPost) => {
+    const p = fieldsIn(p0, lang);
+    const href = POSTS_BASE + '/' + escAttr(p0.slug);
+    let out = card
+      .replace(/<a href="[^"]*"/, '<a href="' + href + '"')
+      .replace(/(<h2\b[^>]*>)[\s\S]*?(<\/h2>)/, (m, x, y) => x + escText(p.title) + y)
+      .replace(/(<\/h2><p\b[^>]*>)[\s\S]*?(<\/p>)/, (m, x, y) => x + escText(p.excerpt || '') + y)
+      .replace(/(<span class="rounded-full bg-primary\/10[^"]*">)[\s\S]*?(<\/span>)/, (m, x, y) => x + escText(p.cat || 'News') + y)
+      .replace(/<time datetime="[^"]*"([^>]*)>[\s\S]*?<\/time>/, (m, x) => (p0.date ? '<time datetime="' + escAttr(p0.date) + '"' + x + '>' + escText(fmt(p0.date)) + '</time>' : ''));
+    out = p0.image
+      ? out.replace(/<img src="[^"]*" alt="[^"]*"/, '<img src="' + escAttr(rootImg(p0.image)) + '" alt="' + escAttr(p.title) + '"')
+      : out.replace(/<img [^>]*>/, '');
+    return out;
+  };
+  // the smaller grid card: picture on top, text below, no "Featured" badge
+  const small = (card: string) =>
+    card
+      .replace(/<span class="inline-flex items-center gap-1\.5 rounded-full bg-primary [^"]*">[\s\S]*?<\/span>/, '')
+      .replace('class="grid lg:grid-cols-12"', 'class="grid" style="display:flex;flex-direction:column;height:100%"')
+      .replace(/class="relative aspect-\[16\/10\][^"]*"/, 'class="relative overflow-hidden bg-gradient-to-br from-primary/15 to-canvas" style="aspect-ratio:1200/630"')
+      .replace(/class="h-full w-full object-cover/, 'class="h-full w-full object-contain')
+      .replace(/class="flex flex-col justify-center p-6 sm:p-8 lg:col-span-5"/, 'class="flex flex-col justify-center p-6" style="flex:1"')
+      .replace(/class="mt-4 font-display text-\[clamp\([^"]*\)\]/, 'style="font-size:1.25rem;line-height:1.3" class="mt-4 font-display')
+      .replace(/<a href="([^"]*)" class="group relative/, '<a href="$1" style="display:flex;height:100%" class="group relative');
+  const sorted = [...posts].sort((x, y) => String(y.date || '').localeCompare(String(x.date || '')));
+  const own = tpl; // the page's own guide stays, as the last card
+  const featured = fill(tpl, sorted[0]);
+  const rest = sorted.slice(1).map((p, i) => small(fill(tpl, p)).replace('transition-delay:0ms', 'transition-delay:' + Math.min(i, 5) * 80 + 'ms'));
+  rest.push(small(own));
+  const grid = '<div class="bl-post-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:24px;margin-top:28px">' + rest.join('') + '</div>';
+  html = html.slice(0, c0) + featured + grid + html.slice(c1);
+  const n = posts.length + 1;
+  html = html.replace(/(<p>Showing<!-- --> <strong class="text-ink">)\d+(<\/strong> <!-- -->)articles?/, (m, x, y) => x + n + y + (n === 1 ? 'article' : 'articles'));
   return html;
 }
 
