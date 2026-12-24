@@ -1,0 +1,70 @@
+name: Translate Dubai Visa Portal pages (new languages)
+# Dubai Visa Portal (dubaivisaportal.ae) texts into its 7 newer languages (dvp-i18n/<lang>.json); the server merges them into its site/i18n.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '27 */3 * * *'
+  push:
+    branches: [main]
+    paths: ['scripts/dvp-i18n/strings.json']
+permissions:
+  contents: write
+concurrency:
+  group: dvp-i18n
+  cancel-in-progress: false
+jobs:
+  tr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 115
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        lang: [fa, id, ja, ko, bn, uk, kk]
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Translate
+        run: LANG_TO=${{ matrix.lang }} STRINGS=scripts/dvp-i18n/strings.json OUT_DIR=dvp-i18n node scripts/site-i18n/translate.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dvpi18n-${{ matrix.lang }}
+          path: dvp-i18n/${{ matrix.lang }}.json
+          if-no-files-found: ignore
+  save:
+    needs: tr
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: /tmp/i18n
+          pattern: dvpi18n-*
+      - name: Save
+        # each language file is merged into the newest one on main (texts already on main win, only new ones are added), so a run that
+        # overlaps another never loses its work to a merge conflict
+        run: |
+          git config user.name "${{ github.actor }}"
+          git config user.email "${{ github.actor }}@users.noreply.github.com"
+          for attempt in 1 2 3 4 5; do
+            git fetch -q origin main && git reset -q --hard origin/main
+            mkdir -p dvp-i18n
+            node -e '
+              const fs = require("fs"), path = require("path");
+              for (const d of fs.readdirSync("/tmp/i18n")) for (const f of fs.readdirSync(path.join("/tmp/i18n", d))) {
+                const dst = path.join("dvp-i18n", f);
+                const cur = fs.existsSync(dst) ? JSON.parse(fs.readFileSync(dst, "utf8")) : {};
+                const add = JSON.parse(fs.readFileSync(path.join("/tmp/i18n", d, f), "utf8"));
+                for (const k in add) if (!(k in cur)) cur[k] = add[k];  // texts already on main (including hand corrections) are kept
+                fs.writeFileSync(dst, JSON.stringify(cur));
+              }'
+            git add dvp-i18n
+            git commit -q -m "Dubai Visa Portal pages in 7 more languages" || { echo "nothing new"; exit 0; }
+            git push -q origin HEAD:main && exit 0
+            sleep $((attempt * 10))
+          done
+          exit 1

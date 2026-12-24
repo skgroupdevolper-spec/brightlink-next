@@ -8,7 +8,11 @@ TOK = re.compile(r'(<!--[\s\S]*?-->|<script[\s\S]*?</script>|<style[\s\S]*?</sty
 import collections
 segs = set()
 freq = collections.Counter()
-for d, _, fs in os.walk(EN):
+# a site whose English pages sit at the top with the languages in folders beside them: SKIP_DIRS=ar,de,...
+SKIP = set(x for x in os.environ.get('SKIP_DIRS', '').split(',') if x)
+for d, dirs, fs in os.walk(EN):
+    if d == EN:
+        dirs[:] = [x for x in dirs if x not in SKIP]
     for f in fs:
         if not f.endswith('.html'):
             continue
