@@ -116,6 +116,8 @@ export async function translateAllPosts() {
   allRunning = true;
   try {
     const posts = await getVs('vs.posts');
+    const todo = posts.filter((p) => p.published && !LANG_LIST.every((l) => p.tr?.[l] && !sameAsEnglish(p, l)));
+    if (todo.length) console.log(`[posts] translating ${todo.length} posts into missing languages`);
     for (const p of posts) {
       if (!p.published) continue;
       if (LANG_LIST.every((l) => p.tr?.[l] && !sameAsEnglish(p, l))) continue;

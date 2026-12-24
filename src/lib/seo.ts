@@ -37,7 +37,9 @@ export function absUrl(pathOrUrl?: string | null) {
 /** Languages switched on in Admin → Languages */
 export async function enabledLocales(): Promise<string[]> {
   const cfg = await getSetting('translation');
-  const list = LOCALES.map((l) => l.code).filter((c) => c === DEFAULT_LOCALE || cfg.enabled.includes(c));
+  // every language of the website is on (the list chosen at the first setup only had 8 or 9)
+  void cfg;
+  const list = LOCALES.map((l) => l.code);
   return list.length ? list : [DEFAULT_LOCALE];
 }
 

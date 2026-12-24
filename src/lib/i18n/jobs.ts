@@ -23,7 +23,9 @@ const Q: QueueState = (g.__rgvQueue ??= { queue: [], keys: new Set(), running: f
 
 export async function targetLocales() {
   const cfg = await getSetting('translation');
-  return TRANSLATED_LOCALES.filter((l) => cfg.enabled.includes(l));
+  // every language of the website is translated (the list chosen at the first setup only had 8 or 9)
+  void cfg;
+  return TRANSLATED_LOCALES;
 }
 
 export function queueStatus() {
