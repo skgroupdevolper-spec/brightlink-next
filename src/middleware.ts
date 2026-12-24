@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { SESSION_COOKIE, verifySession, cookieDomainFor } from './lib/jwt';
 import { splitLocale, DEFAULT_LOCALE, isLocale } from './lib/i18n/config';
-import { VAULT_COOKIE, vaultOn, gateOk, gateTokenOk, gateCookieValue, blocked, report, enterToken, staffSig, staffSigOk } from './lib/vault';
+import { VAULT_COOKIE, vaultOn, gateOk, gateTokenOk, gateCookieValue, hoursFrom, blocked, report, enterToken, staffSig, staffSigOk } from './lib/vault';
 import { isConsoleStaff, staffPageOk, staffApiOk } from './lib/staff-scope';
 
 const bare = (h: string) => h.toLowerCase().replace(/:\d+$/, '').replace(/^www\./, '');
@@ -46,7 +46,8 @@ export async function middleware(req: NextRequest) {
     if (st && !(await staffSigOk('staff', gt, st, q.get('ss')))) return new NextResponse('Not Found', { status: 404 });
     const et = await enterToken();
     const res = NextResponse.redirect(new URL('/api/vault-enter?t=' + encodeURIComponent(et) + (st ? '&s=' + st + '&ss=' + (await staffSig('enter-staff', et, st)) : ''), req.url), 303);
-    res.cookies.set(VAULT_COOKIE, await gateCookieValue(), { httpOnly: true, secure: true, sameSite: 'lax', path: '/', maxAge: 12 * 3600 });
+    const GH = await hoursFrom(new URL(req.url).searchParams);
+    res.cookies.set(VAULT_COOKIE, await gateCookieValue(GH), { httpOnly: true, secure: true, sameSite: 'lax', path: '/', maxAge: GH * 3600 });
     res.headers.set('Cache-Control', 'no-store');
     return res;
   }

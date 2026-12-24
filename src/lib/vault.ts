@@ -34,8 +34,15 @@ export async function gateTokenOk(t: string | null) {
   return true;
 }
 /** the browser keeps this for 12 hours; then the admin is hidden again until opened from the console */
-export async function gateCookieValue() {
-  const exp = Math.floor(Date.now() / 1000) + 12 * 3600;
+/** the hours the console chose for this website (signed with the secret); 12 when missing or not valid */
+export async function hoursFrom(q: URLSearchParams) {
+  const t = q.get('t'), h = q.get('h'), hs = q.get('hs');
+  const n = Math.round(Number(h));
+  if (!t || !h || !hs || !Number.isFinite(n) || n < 1 || n > 168) return 12;
+  return same(hs, b64u(await sign(`hours.${t}.${n}`))) ? n : 12;
+}
+export async function gateCookieValue(hours = 12) {
+  const exp = Math.floor(Date.now() / 1000) + hours * 3600;
   return `${exp}.${b64u(await sign('gate.' + exp))}`;
 }
 export async function gateOk(v?: string | null) {
