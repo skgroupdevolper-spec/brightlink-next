@@ -126,7 +126,24 @@ export async function handleMessage(input: { sessionId?: string; visitorId?: str
     await countReply();
   } catch (e: any) {
     console.error('[chatbot]', e instanceof AiError ? e.message : e);
-    return finish('Sorry — I cannot answer right now. A specialist will help you straight away on WhatsApp.', 'unknown');
+    // the AI is not reachable: answer in the visitor's language, with our closest articles, and hand over to a specialist
+    const lc = String(input.locale || 'en').slice(0, 2);
+    const FB: Record<string, [string, string]> = {
+      en: ['Our assistant is busy right now, so a specialist will answer you on WhatsApp within minutes.', 'These guides may help meanwhile:'],
+      ar: ['مساعدنا مشغول الآن، وسيرد عليك أحد المختصين عبر واتساب خلال دقائق.', 'قد تفيدك هذه الأدلة في الأثناء:'],
+      ur: ['ہمارا اسسٹنٹ اس وقت مصروف ہے، ہمارا ماہر چند منٹ میں واٹس ایپ پر آپ کو جواب دے گا۔', 'اس دوران یہ گائیڈز مددگار ہو سکتی ہیں:'],
+      fa: ['دستیار ما اکنون مشغول است؛ کارشناس ما ظرف چند دقیقه در واتساپ پاسخ می‌دهد.', 'در این فاصله این راهنماها کمک می‌کنند:'],
+      hi: ['हमारा सहायक अभी व्यस्त है, हमारे विशेषज्ञ कुछ ही मिनटों में व्हाट्सऐप पर जवाब देंगे।', 'तब तक ये गाइड मदद कर सकती हैं:'],
+      ru: ['Наш ассистент сейчас занят — специалист ответит вам в WhatsApp в течение нескольких минут.', 'А пока могут помочь эти статьи:'],
+      fr: ['Notre assistant est occupé, un spécialiste vous répondra sur WhatsApp dans quelques minutes.', 'En attendant, ces guides peuvent vous aider :'],
+      de: ['Unser Assistent ist gerade beschäftigt – ein Spezialist antwortet Ihnen in wenigen Minuten auf WhatsApp.', 'Diese Ratgeber helfen Ihnen in der Zwischenzeit:'],
+      es: ['Nuestro asistente está ocupado; un especialista le responderá por WhatsApp en pocos minutos.', 'Mientras tanto, estas guías pueden ayudar:'],
+      tr: ['Asistanımız şu an meşgul; bir uzmanımız birkaç dakika içinde WhatsApp üzerinden yanıt verecek.', 'Bu arada şu rehberler yardımcı olabilir:'],
+      zh: ['我们的助手正忙，专家将在几分钟内通过 WhatsApp 回复您。', '在此期间，这些指南或许有帮助：'],
+    };
+    const [fbMsg, fbMore] = FB[lc] || FB.en;
+    const fbLinks = posts.slice(0, 3).map((p: any) => `• ${p.title}: ${p.url}`).join('\n');
+    return finish(fbLinks ? `${fbMsg}\n\n${fbMore}\n${fbLinks}` : fbMsg, 'unknown');
   }
   let reason: string | null = HANDOVER_REASONS.includes(out?.handover) ? out.handover : null;
   if (reason && !cfg.handover[reason as HandoverReason]) reason = null;
