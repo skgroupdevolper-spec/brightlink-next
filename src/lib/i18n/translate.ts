@@ -364,7 +364,8 @@ export async function engineTag() {
 export function notReadyReason(cfg: Cfg) {
   if (cfg.provider === 'off') return 'Translation is turned off';
   const names: Record<string, string> = { claude: 'Claude (Anthropic)', deepl: 'DeepL', gemini: 'Google Gemini', kingmaker: 'King Maker' };
-  if (names[cfg.provider] && !providerKey(cfg)) return `Add your ${names[cfg.provider]} API key in Admin → Translations to start translating`;
+  // A paid engine without its key is not a stop: Google (free) translates until the key is added.
+  void names;
   return '';
 }
 
