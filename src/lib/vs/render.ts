@@ -359,6 +359,15 @@ export async function renderPage(pathname: string, search: string, src: RenderSo
     // the page file: <path>/index.html in the language's folder (English for the added languages)
     const base = reqLang && ownFiles ? path.join(SITE_ROOT, reqLang) : EN_ROOT;
     const found = findFile(base, p);
+    // a page that exists only in other languages (an article written in Arabic, a page not made in this language yet):
+    // switching language opens it in a language it has (English first), never "page not found"
+    if (!found && reqLang !== undefined) {
+      const tryLangs = [DEFAULT_LANG, ...OWN_LANGS].filter((l) => l !== (reqLang || DEFAULT_LANG));
+      for (const l of tryLangs) {
+        const f = findFile(l === DEFAULT_LANG ? EN_ROOT : path.join(SITE_ROOT, l), p);
+        if (f && f.endsWith('.html')) return { kind: 'redirect', status: 302, location: '/' + l + (p === '/' ? '' : p) + (search || '') };
+      }
+    }
     if (!found) {
       // the 404 page goes through the same steps as every page (header button, styling, admin texts, language)
       is404 = true;
