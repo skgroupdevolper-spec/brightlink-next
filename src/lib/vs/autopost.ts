@@ -73,6 +73,13 @@ export async function unmirrorAutoPost(autoId: string) {
 
 const running = new Set<string>();
 /** Translates a post into every language that has no translation yet (one language after another) */
+/** A "translation" that is still the English text (made while a language was missing from the language list)
+    counts as missing, so it is translated again. */
+function sameAsEnglish(p: VsPost, lang: string) {
+  const t = p.tr?.[lang];
+  return !!t && lang !== 'en' && (t.title || '') === (p.title || '') && (t.excerpt || '') === (p.excerpt || '');
+}
+
 export async function translatePostInBackground(slug: string) {
   if (running.has(slug)) return;
   if (await engineProblem()) return; // no engine: the post shows in English until one is chosen
@@ -82,7 +89,7 @@ export async function translatePostInBackground(slug: string) {
       const posts = await getVs('vs.posts');
       const p = posts.find((x) => x.slug === slug);
       if (!p) return;
-      if (p.tr?.[lang]) continue;
+      if (p.tr?.[lang] && !sameAsEnglish(p, lang)) continue;
       try {
         const t = await translateFields({ title: p.title, cat: p.cat, excerpt: p.excerpt, body: p.body, html: p.html }, lang);
         const fresh = await getVs('vs.posts');
@@ -111,7 +118,7 @@ export async function translateAllPosts() {
     const posts = await getVs('vs.posts');
     for (const p of posts) {
       if (!p.published) continue;
-      if (LANG_LIST.every((l) => p.tr?.[l])) continue;
+      if (LANG_LIST.every((l) => p.tr?.[l] && !sameAsEnglish(p, l))) continue;
       await translatePostInBackground(p.slug);
     }
   } catch (e) {
