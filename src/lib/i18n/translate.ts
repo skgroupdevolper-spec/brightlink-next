@@ -272,18 +272,25 @@ async function geminiCall(apiKey: string, model: string, system: string, content
 
 async function geminiMany(texts: string[], locale: string, apiKey: string, model: string) {
   const lang = localeInfo(locale).name;
-  const out: string[] = [];
-  for (let i = 0; i < texts.length; i += 80) {
-    const chunk = texts.slice(i, i + 80);
+  // one batch; when Gemini's list does not match (count or format), the batch is split in two and tried again,
+  // down to single texts, so one odd answer never stops the whole translation
+  const batch = async (chunk: string[]): Promise<string[]> => {
+    if (chunk.length === 1) {
+      const raw = await geminiCall(apiKey, model, SYS(lang), `Translate this text. Reply with ONLY the translation.\n\n${chunk[0]}`, false);
+      return [raw.replace(/^```[a-z]*\s*|\s*```$/g, '').trim() || chunk[0]];
+    }
     const raw = await geminiCall(apiKey, model, SYS(lang), `Translate each string in this JSON array. Reply with ONLY a JSON array of strings of the same length, same order.\n\n${JSON.stringify(chunk)}`, true);
     const m = raw.match(/\[[\s\S]*\]/);
     let arr: any = null;
     try {
       arr = m ? JSON.parse(m[0]) : null;
     } catch {}
-    if (!Array.isArray(arr) || arr.length !== chunk.length) throw new Error('Gemini returned an invalid translation list');
-    out.push(...arr.map(String));
-  }
+    if (Array.isArray(arr) && arr.length === chunk.length) return arr.map(String);
+    const half = Math.ceil(chunk.length / 2);
+    return [...(await batch(chunk.slice(0, half))), ...(await batch(chunk.slice(half)))];
+  };
+  const out: string[] = [];
+  for (let i = 0; i < texts.length; i += 80) out.push(...(await batch(texts.slice(i, i + 80))));
   return out;
 }
 
