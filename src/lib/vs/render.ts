@@ -9,7 +9,7 @@ import { htmlToRich, richToHtml } from './rich';
 import { applyChrome, applyMenus, applyRules } from './builder';
 import { WHATSAPP_NUMBER, SITE_URL, SITE_LANGS, OWN_LANGS, RTL_LANGS, DEFAULT_LANG, POSTS_BASE, POSTS_DIR, POSTS_INDEX } from './site';
 import { notFoundPage } from './notfound';
-import { buildHtmlPage, buildPost, buildSimplePage, emptyExtra, injectPostCards, setHead, sitemapXml, type SiteExtra } from './pages';
+import { buildHtmlPage, buildPost, buildSimplePage, emptyExtra, injectPostCards, setHead, sitemapXml, swapHiddenCards, type SiteExtra } from './pages';
 
 export const SITE_ROOT = path.join(process.cwd(), 'site', 'public');
 export const I18N_DIR = path.join(process.cwd(), 'site', 'i18n');
@@ -406,6 +406,8 @@ export async function renderPage(pathname: string, search: string, src: RenderSo
   }
   if (changed) {
     if (p === POSTS_BASE) page = injectPostCards(page, ex.posts.filter((x) => x.published), reqLang);
+    const hiddenPages = Object.keys(ex.meta).filter((k) => ex.meta[k]?.hidden && k !== p);
+    if (hiddenPages.length) page = swapHiddenCards(page, hiddenPages, ex.posts.filter((x) => x.published), reqLang, p === POSTS_BASE);
     const m = ex.meta[p];
     if (m && (m.title || m.description)) page = setHead(page, { title: m.title || undefined, description: m.description || undefined });
   }

@@ -147,6 +147,62 @@ export function injectPostCards(html: string, posts: VsPost[], lang: string | nu
   return html;
 }
 
+/**
+ * Pages hidden in the admin: other pages still had cards linking to them (home, business setup, the articles list),
+ * which opened a "not found" page. Each such card now shows the newest published article instead; with no article
+ * left to show (or on the articles list, which already lists every article) the card is taken out.
+ */
+export function swapHiddenCards(html: string, hidden: string[], posts: VsPost[], lang: string | null, removeOnly = false) {
+  const sorted = [...posts].sort((x, y) => String(y.date || '').localeCompare(String(x.date || '')));
+  const shown = new Set([...html.matchAll(/href="(?:\/en)?(\/[^"]*)"/g)].map((m) => m[1]));
+  const queue = sorted.filter((p0) => !shown.has(POSTS_BASE + '/' + p0.slug));
+  let touched = false;
+  for (const h of hidden) {
+    const rx = new RegExp('<a\\b[^>]*href="(?:/en)?' + h.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"', 'g');
+    for (let guard = 0; guard < 12; guard++) {
+      rx.lastIndex = 0;
+      const m = rx.exec(html);
+      if (!m) break;
+      const a = m.index;
+      const d0 = html.lastIndexOf('<div', a);
+      // the card's own wrapper: the <div> right around the link
+      if (d0 < 0 || html.slice(d0, a).replace(/<div\b[^>]*>/, '').trim()) {
+        html = html.slice(0, a) + html.slice(a).replace(/href="[^"]*"/, 'href="' + POSTS_BASE + '"');
+        touched = true;
+        continue;
+      }
+      const d1 = closeAt(html, d0, 'div');
+      if (d1 < 0) break;
+      const card = html.slice(d0, d1);
+      const p0 = removeOnly ? undefined : queue.shift();
+      let out = '';
+      if (p0) {
+        const p = fieldsIn(p0, lang);
+        const oldCat = decEnt(((card.match(/<span\b[^>]*>([^<]{2,40})<\/span><\/div><\/div>/) || [])[1] || '')).trim();
+        out = card
+          .replace(/(<a\b[^>]*href=")[^"]*"/, '$1' + POSTS_BASE + '/' + escAttr(p0.slug) + '"')
+          .replace(/(<h[23]\b[^>]*>)[\s\S]*?(<\/h[23]>)/, (x, y, z) => y + escText(p.title) + z)
+          .replace(/(<\/h[23]><p\b[^>]*>)[\s\S]*?(<\/p>)/, (x, y, z) => y + escText(p.excerpt || '') + z);
+        out = p0.date
+          ? out.replace(/<time datetime="[^"]*"([^>]*)>[^<]*<\/time>/, (x, y) => '<time datetime="' + escAttr(p0.date || '') + '"' + y + '>' + escText(new Date(p0.date + 'T12:00:00Z').toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })) + '</time>')
+          : out.replace(/<time\b[^>]*>[^<]*<\/time>/, '');
+        const pic = p0.image ? rootImg(p0.image) : '';
+        out = pic
+          ? out.replace(/<img\b[^>]*>/, (t) => t.replace(/\ssrcset="[^"]*"/, '').replace(/\ssrc="[^"]*"/, ' src="' + escAttr(pic) + '"').replace(/\salt="[^"]*"/, ' alt="' + escAttr(p.title) + '"'))
+          : out.replace(/<img [^>]*>/, '');
+        if (oldCat) out = out.replace('>' + oldCat + '</span></div></div>', '>' + escText(p.cat || 'News') + '</span></div></div>');
+      }
+      html = html.slice(0, d0) + out + html.slice(d1);
+      touched = true;
+    }
+  }
+  if (touched && !removeOnly) {
+    const n = sorted.length;
+    html = html.replace(/(View all articles<!-- --> \(<!-- -->)\d+(<!-- -->\))/, '$1' + n + '$2');
+  }
+  return html;
+}
+
 /** End of the element that opens at `at` (counts nested tags of the same name) */
 function closeAt(html: string, at: number, tag: string) {
   const rx = new RegExp('<(/?)' + tag + '\\b[^>]*>', 'g');
