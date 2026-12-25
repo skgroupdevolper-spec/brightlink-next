@@ -406,10 +406,15 @@ export async function renderPage(pathname: string, search: string, src: RenderSo
   }
   if (changed) {
     if (p === POSTS_BASE) page = injectPostCards(page, ex.posts.filter((x) => x.published), reqLang);
-    const hiddenPages = Object.keys(ex.meta).filter((k) => ex.meta[k]?.hidden && k !== p);
-    if (hiddenPages.length) page = swapHiddenCards(page, hiddenPages, ex.posts.filter((x) => x.published), reqLang, p === POSTS_BASE);
     const m = ex.meta[p];
     if (m && (m.title || m.description)) page = setHead(page, { title: m.title || undefined, description: m.description || undefined });
+  }
+  // cards linking to a page or guide hidden in the admin show the newest article instead (no "not found" links)
+  {
+    const hiddenPages = Object.keys(ex.meta).filter((k) => ex.meta[k]?.hidden);
+    for (const k of Object.keys(govs)) if (govs[k].published === false) hiddenPages.push(POSTS_BASE + '/' + k);
+    const others = hiddenPages.filter((k) => k !== p);
+    if (others.length) page = swapHiddenCards(page, others, (ex.posts || []).filter((x) => x.published), reqLang, p === POSTS_BASE);
   }
   // texts changed in the admin: in English on the English page, in each language on its own page
   if (reqLang) page = own ? applyEditsEn(page, await src.edits(reqLang)) : translateHtml(page, reqLang, p, await src.edits(reqLang));
