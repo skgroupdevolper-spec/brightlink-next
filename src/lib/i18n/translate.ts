@@ -423,7 +423,8 @@ async function translateLines(texts: string[], locale: string, opts: TrOpts = {}
     } catch (e) {
       // the paid engine failed (no credit, limit, network): Google (free) translates instead, so posts are never left in English
       if (cfg.provider === 'google') throw e;
-      paidDownUntil = Date.now() + 10 * 60_000;
+      // only a real failure starts the 10-minute pause (the pause itself must not keep extending it)
+      if (!String((e as Error)?.message || e).includes('a moment ago')) paidDownUntil = Date.now() + 10 * 60_000;
       console.warn('[translate] ' + cfg.provider + ' failed, using Google:', String((e as Error)?.message || e).slice(0, 160));
       translated = await googleMany(todo, localeInfo(locale).google);
     }
@@ -467,7 +468,8 @@ export async function translateHtml(html: string, locale: string, opts: TrOpts =
       return out;
     } catch (e) {
       // the paid engine failed: Google (free) below translates the HTML instead
-      paidDownUntil = Date.now() + 10 * 60_000;
+      // only a real failure starts the 10-minute pause (the pause itself must not keep extending it)
+      if (!String((e as Error)?.message || e).includes('a moment ago')) paidDownUntil = Date.now() + 10 * 60_000;
       console.warn('[translate] ' + cfg.provider + ' failed, using Google:', String((e as Error)?.message || e).slice(0, 160));
     }
   }
