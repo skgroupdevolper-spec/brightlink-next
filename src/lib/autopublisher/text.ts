@@ -230,7 +230,7 @@ export function unsupportedNumbers(html: string, allowed: string): string[] {
   const text = stripHtml(html);
   const pool = ' ' + String(allowed || '').replace(/,/g, '').toLowerCase() + ' ';
   const found = new Set<string>();
-  const re = /(?:aed|usd|\$|€|£)\s?\d[\d,.]*(?:\s?(?:million|m|k|bn))?|\d[\d,.]*\s?(?:%|percent|aed|dirhams?|million)|\b\d{2,}[\d,]*\b/gi;
+  const re = /(?:aed|usd|\$|€|£)\s?\d[\d,.]*(?:\s?(?:million|m|k|bn)\b)?|\d[\d,.]*\s?(?:%|percent|aed|dirhams?|million)|\b\d{2,}[\d,]*\b/gi;
   for (const m of text.matchAll(re)) {
     const raw = m[0];
     const digits = raw.replace(/[^\d.]/g, '').replace(/\.$/, '');
@@ -238,7 +238,11 @@ export function unsupportedNumbers(html: string, allowed: string): string[] {
     const n = Number(digits);
     // years, small counts and list numbers are fine
     if (/^(19|20)\d\d$/.test(digits) || (n <= 12 && !/%|aed|\$|€|£|million/i.test(raw))) continue;
-    if (pool.includes(digits) || pool.includes(digits.replace(/\.0+$/, ''))) continue;
+    // a figure counts as supported only when the same figure stands in the sources as a whole number
+    // (so "AED 1 million" is not passed just because a "1" appears somewhere)
+    const isMillion = /million|\bm\b|bn/i.test(raw);
+    const whole = (d: string) => new RegExp(`(^|[^\\d.])${d.replace(/\./g, '\\.')}($|[^\\d])`).test(pool);
+    if (isMillion ? new RegExp(`(^|[^\\d.])${digits.replace(/\./g, '\\.')}\\s?(million|m\\b)`).test(pool) || whole(String(Math.round(n * 1e6))) : whole(digits) || whole(digits.replace(/\.0+$/, ''))) continue;
     found.add(raw.trim());
   }
   return [...found].slice(0, 30);
@@ -400,4 +404,63 @@ export function aiTells(html: string): AiTells {
     problems.push('Too many lists of three ("fast, simple and reliable"): keep groups of three only where there really are three things');
   }
   return { score, problems };
+}
+
+
+/** Key UAE rules the writer AI must never get wrong (checked on every article, whatever the sources say) */
+export function factClashes(html: string): string[] {
+  const text = stripHtml(html);
+  if (!/golden visa|golden residen|10-year resid/i.test(text)) return [];
+  const out = new Set<string>();
+  const amounts = (s: string) => [...s.matchAll(/(?:aed|dh|dhs)\s?([\d,.]+)\s?(million|m\b)?|([\d,.]+)\s?(million)?\s?(?:aed|dirhams?)/gi)].map((m) => {
+    const n = Number(String(m[1] || m[3] || '').replace(/,/g, ''));
+    return (m[2] || m[4]) ? n * 1e6 : n;
+  }).filter((n) => n > 0);
+  for (const sentence of text.split(/(?<=[.!?])\s+/)) {
+    const a = amounts(sentence);
+    if (!a.length) continue;
+    if (/salary/i.test(sentence) && !/sponsor|family|dependent|spouse|child|parent|husband|wife/i.test(sentence) && a.some((n) => n >= 1000 && n < 200000 && n !== 30000 && n !== 50000))
+      out.add(`Wrong salary rule in: "${sentence.slice(0, 160)}". The Golden Visa for skilled professionals needs a BASIC salary of at least AED 30,000 a month (allowances do not count); executives AED 50,000. It applies to the employment route only.`);
+    if (/property|real estate|invest/i.test(sentence) && !/retire|two-year|2-year|five-year|5-year|down ?payment|joint/i.test(sentence) && a.some((n) => n >= 100000 && n < 2000000) && !/valuation|certificate|fee|deposit|down ?payment/i.test(sentence))
+      out.add(`Wrong property rule in: "${sentence.slice(0, 160)}". The Golden Visa through property needs real estate worth at least AED 2 million.`);
+    if (/investor|investment/i.test(sentence) && !/entrepreneur|project|start-?up|business|founder/i.test(sentence) && a.some((n) => n === 500000))
+      out.add(`Wrong investor rule in: "${sentence.slice(0, 160)}". Golden Visa investors need at least AED 2 million (property or an approved investment fund); AED 500,000 is only for an entrepreneur's project.`);
+  }
+  return [...out];
+}
+
+/** "Uae" written by the AI from a lower-case keyword becomes "UAE" */
+export function fixAcronyms(s: string): string {
+  const fix = (t: string) => t.replace(/(^|[^\w/.-])uae\b(?![-/.\w])/gi, '$1UAE').replace(/\bIcp\b/g, 'ICP').replace(/\bGdrfa\b/g, 'GDRFA').replace(/\bDld\b/g, 'DLD');
+  const str = String(s || '');
+  // in HTML only the visible text changes, never links or attributes
+  return str.includes('<') ? str.replace(/>([^<]+)</g, (_m, t: string) => `>${fix(t)}<`) : fix(str);
+}
+
+
+/** Padding that small writer models produce: the same sentence or the same figure again and again */
+export function repetitionProblems(html: string): string[] {
+  const text = stripHtml(html);
+  const out: string[] = [];
+  const seen = new Map<string, number>();
+  for (const sen of text.split(/(?<=[.!?])\s+/)) {
+    const k = sen.toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+/g, ' ').trim();
+    if (k.split(' ').length >= 6) seen.set(k, (seen.get(k) || 0) + 1);
+  }
+  const dup = [...seen.entries()].filter(([, n]) => n >= 2);
+  if (dup.length) out.push(`These sentences appear more than once; say each thing once and cut the repeats: ${dup.slice(0, 6).map(([k]) => `"${k.slice(0, 90)}"`).join(' | ')}`);
+  const figs = new Map<string, number>();
+  for (const m of text.matchAll(/aed\s?[\d,.]+/gi)) { const k = m[0].replace(/[\s,]/g, '').toLowerCase(); figs.set(k, (figs.get(k) || 0) + 1); }
+  const many = [...figs.entries()].filter(([, n]) => n > 3);
+  if (many.length) out.push(`These amounts are repeated too often (state each once or twice, in a table or the fees section): ${many.map(([k, n]) => `${k.toUpperCase()} ×${n}`).join(', ')}`);
+  const nat = '(indians?|pakistanis?|filipinos?|africans?|arabs?|asians?|europeans?|americans?|british)';
+  if (new RegExp(`\\b${nat}\\b[^.]{0,120}\\b(fees?|costs?|price)\\b[^.]{0,60}\\b(higher|more)\\b|\\b${nat}\\b[^.]{0,80}\\b(higher|more|extra)\\b[^.]{0,40}\\b(fees?|costs?|price)`, 'i').test(text))
+    out.push('Remove any claim that people of one nationality pay more: government fees are the same for everyone and we do not charge by nationality.');
+  return out;
+}
+
+/** A year later than this one in a title ("Cost 2027" written in 2026) becomes this year */
+export function noFutureYear(s: string, now = new Date()): string {
+  const y = now.getUTCFullYear();
+  return String(s || '').replace(/\b(20\d\d)\b/g, (m) => (Number(m) > y ? String(y) : m));
 }

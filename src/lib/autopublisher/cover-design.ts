@@ -197,7 +197,7 @@ export async function composeCover(photo: Buffer, text: CoverText, brand: CoverB
   const photoW = Math.round(W * 0.6);
   const photoImg = await sharp(photo).resize(photoW, bodyH, { fit: 'cover', position: 'attention' }).toBuffer();
   const fade = Buffer.from(
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${photoW}" height="${bodyH}"><defs><linearGradient id="f" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="${sand}" stop-opacity="1"/><stop offset=".17" stop-color="${sand}" stop-opacity=".9"/><stop offset=".29" stop-color="${sand}" stop-opacity=".4"/><stop offset=".4" stop-color="${sand}" stop-opacity="0"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#f)"/></svg>`,
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${photoW}" height="${bodyH}"><defs><linearGradient id="f" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="${sand}" stop-opacity="1"/><stop offset=".12" stop-color="${sand}" stop-opacity=".96"/><stop offset=".24" stop-color="${sand}" stop-opacity=".78"/><stop offset=".34" stop-color="${sand}" stop-opacity=".48"/><stop offset=".44" stop-color="${sand}" stop-opacity=".2"/><stop offset=".53" stop-color="${sand}" stop-opacity="0"/></linearGradient></defs><rect width="100%" height="100%" fill="url(#f)"/></svg>`,
   );
   const layers: OverlayOptions[] = [
     { input: photoImg, left: W - photoW, top: 0 },
@@ -220,7 +220,7 @@ export async function composeCover(photo: Buffer, text: CoverText, brand: CoverB
   const titleMax = leftW - pad - px(20);
   const l1 = await textImage(text.line1, FONT.display, titleSize, goldDeep, titleMax, { minSize: px(60) });
   layers.push({ input: l1.buf, left: pad, top: y });
-  y += Math.round(l1.height * 1.02);
+  y += Math.round(l1.height * 1.02) + px(18);
   if (text.line2) {
     const l2 = await textImage(text.line2, FONT.display, titleSize, ink, titleMax, { minSize: px(60) });
     layers.push({ input: l2.buf, left: pad, top: y });
@@ -248,11 +248,13 @@ export async function composeCover(photo: Buffer, text: CoverText, brand: CoverB
 
   // gold visa card on the photo, for covers about a visa (drawn, so the lettering is always exact)
   if (opts.visaCard) {
+    // a neat, smaller card in the lower right corner of the photo: it marks the topic without hiding the scene
+    // the card is the subject: large, on the right half, lying over a calm scene of the article's topic
     const cw = px(470);
     const card = await visaCardImage(cw, brand);
     const meta = await sharp(card.card).metadata();
-    const cx = Math.round(W * 0.775 - (meta.width || cw) / 2);
-    const cy = Math.round(bodyH * 0.5 - (meta.height || cw * 0.63) / 2);
+    const cx = Math.round(W - px(80) - (meta.width || cw));
+    const cy = Math.round((bodyH - (meta.height || cw * 0.63)) / 2 + px(20));
     layers.push({ input: card.shadow, left: Math.max(0, cx - card.margin + px(14)), top: Math.max(0, cy - card.margin + px(26)) });
     layers.push({ input: card.card, left: cx, top: cy });
   }

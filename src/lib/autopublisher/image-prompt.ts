@@ -51,6 +51,9 @@ const PEOPLE_RULES = 'People appear at a natural distance (side or back view, or
 // banner photos: a real-looking passport usually carries the word PASSPORT, so that one word is allowed
 const NEVER_BANNER =
   'No text, letters or numbers anywhere in the picture: a passport only inside a closed plain leather holder with a smooth blank front, cards smooth plain gold with no chip, numbers or embossing, no prices, logos, signs, watermarks, labels, titles or screens. No personal data or photos of a person.';
+// visa props may carry a few exact words (FLUX prints quoted words correctly): nothing else readable
+const NEVER_VISA =
+  'Only the exact words written in quotes in the scene may appear, printed cleanly on the card, folder or passport cover (for example "UAE GOLDEN VISA" or "PASSPORT"). No other text, letters or numbers anywhere: no names, dates, ID numbers, prices, logos, signs, watermarks, labels, titles or screens, no official emblems, no personal data or photos of a person.';
 
 // what makes a picture look like the real UAE (picture models like to add Mediterranean plants and streets)
 const UAE_REAL = 'It must look like the real UAE (Dubai, Abu Dhabi, Sharjah) today: only plants that grow there (date palms, ghaf and acacia trees, bougainvillea, desert shrubs), modern Gulf architecture or traditional Emirati wind-tower and coral-stone buildings, desert light. People dressed modestly. No olive trees, cypresses, pine trees, lawns with deciduous trees, European streets, rain or snow. Never show mosque interiors close up, Quran pages or any religious text.';
@@ -58,7 +61,37 @@ const UAE_REAL = 'It must look like the real UAE (Dubai, Abu Dhabi, Sharjah) tod
 const NEVER_SYMBOLS =
   'The passport cover may show the single word PASSPORT in gold, spelled exactly. Nothing else readable, no national emblems: no other text, numbers, prices, logos, signs, watermarks or screens. No personal data, names, ID numbers, barcodes or photos of a person on any document.';
 
-export function buildImagePrompt(o: { purpose: string; hint?: string; topic: string; houseStyle?: string; variant: number; scene?: string; withReference?: boolean; refIdea?: boolean; symbols?: boolean; still?: boolean }) {
+
+// The city in the picture follows the article: an Abu Dhabi article never shows Burj Khalifa, and so on.
+const CITIES: [RegExp, string, string][] = [
+  [/abu\s*dhabi/i, 'Abu Dhabi', 'the Abu Dhabi Corniche skyline with Etihad Towers and white mosque domes'],
+  [/sharjah/i, 'Sharjah', 'the Sharjah Al Majaz waterfront with its mosque domes'],
+  [/ras\s*al\s*khaimah|\brak\b/i, 'Ras Al Khaimah', 'the Ras Al Khaimah coast with the Hajar mountains behind'],
+  [/ajman/i, 'Ajman', 'the Ajman corniche with beach towers'],
+  [/fujairah/i, 'Fujairah', 'the Fujairah coast with the Hajar mountains by the sea'],
+  [/umm\s*al\s*quwain/i, 'Umm Al Quwain', 'the calm Umm Al Quwain lagoon and mangroves'],
+];
+export function placeOf(text: string): { name: string; look: string } | null {
+  const t = String(text || '');
+  if (/dubai/i.test(t)) return null;
+  for (const [re, name, look] of CITIES) if (re.test(t)) return { name, look };
+  return null;
+}
+export function localiseCity(text: string, topic: string): string {
+  const p = placeOf(topic);
+  if (!p) return String(text || '');
+  return String(text || '')
+    .replace(/(a soft-focus |the )?Dubai skyline( with| and)?( the)? Burj Khalifa/gi, p.look)
+    .replace(/(the )?Burj Khalifa/gi, p.look)
+    .replace(/Downtown Dubai|Dubai Marina|Dubai Creek|Business Bay/gi, p.name)
+    .replace(/\bDubai\b/g, p.name);
+}
+export const SUBJECT_RULE = 'Choose the main subject from what the article is really about: the golden visa itself = a smooth plain gold card; passports, nationality or travel = a closed passport in a plain holder; property or investors = a villa or apartment, new house keys, a real-estate view; family or sponsorship = the family together; business setup or trade licence = a modern office or company setup; jobs or work visas = a workplace; students = a campus; retirement = a calm retired couple; health or insurance = a clinic.';
+export const PEOPLE_RULE = 'People must match who the article is for: when it names a nationality or country (for example Indian, Pakistani, Filipino, British, Egyptian, Chinese, Russian, Nigerian), the people clearly look like people from that country, dressed as they would be in the UAE. Emirati men wear a white kandura with a white ghutra and black agal (never a turban); Emirati women wear a black abaya and shayla.'
+export function buildImagePrompt(o: Parameters<typeof buildImagePromptRaw>[0]) {
+  return localiseCity(buildImagePromptRaw(o), o.topic);
+}
+function buildImagePromptRaw(o: { purpose: string; hint?: string; topic: string; houseStyle?: string; variant: number; scene?: string; withReference?: boolean; refIdea?: boolean; symbols?: boolean; still?: boolean }) {
   const v = Math.abs(o.variant);
   // a scene written for this article by the AI photo editor: used as it is (it already follows the rules)
   if (o.scene) {
@@ -67,16 +100,16 @@ export function buildImagePrompt(o: { purpose: string; hint?: string; topic: str
       o.withReference ? (o.refIdea ? 'The attached photo from our library fits this topic: take it only as an idea for the kind of scene, mood and light. Create a NEW photograph from the scene below with its own place, people, angle and composition; it must never look like a copy of the attached photo.' : 'Use the attached photo only as a guide for colour grading, light and photo quality. The place, objects, people and composition come from the scene below and must be clearly different from the attached photo; never copy it.') : '',
       // no topic words for banner photos: picture models tend to print them as text on the image
       o.still
-        ? 'Rich, premium wide photograph for a website header, full of meaningful detail. It must contain no text, titles, captions or lettering at all. The main subject fills the RIGHT two thirds of the frame and is large, close and detailed; the left third is bright and simple (soft warm daylight, pale out-of-focus background) with nothing important in it. Bright overall, no black or dark areas.'
-        : `Realistic editorial photograph for a UAE visa and Dubai travel article about ${pictureSafe(o.topic) || 'travelling to Dubai'}.`,
+        ? 'Rich, premium wide photograph for a website header, full of meaningful detail. No titles or captions; only the exact quoted words of the scene may appear on its props. The main subject fills the RIGHT two thirds of the frame and is large, clear and detailed, shown whole with a little space around it (heads, hands and anything held fully inside the frame, nothing cut off at the edges); the left third is bright and simple (soft warm daylight, pale out-of-focus background) with nothing important in it. Bright overall, no black or dark areas.'
+        : `Realistic editorial photograph for a UAE visa article about ${pictureSafe(o.topic) || 'UAE residency'}.`,
       `Scene: ${o.scene}`,
       o.still
-        ? `Shot on a full-frame camera with a ${hasPeople ? '35 mm' : '50 mm'} lens, layered depth (detailed foreground, clear middle ground, a Dubai skyline or UAE landscape behind), bright warm golden-hour daylight, gold, white and black tones, glossy reflections.`
+        ? `Shot on a full-frame camera with a ${hasPeople ? '35 mm' : '50 mm'} lens, layered depth (detailed foreground, clear middle ground, a softly blurred modern office or home interior behind), bright warm golden-hour daylight, warm natural tones with white and soft red accents.`
         : `Shot on a full-frame camera with a ${v % 2 ? '35 mm' : '50 mm'} lens, ${TIME[(v + 2) % TIME.length]}.`,
       'Sharp focus, true-to-life colours, realistic materials, believable details, premium calm mood.',
-      UAE_REAL,
+      o.still ? 'Indoor or close-up scene only: no skyline, towers, buildings, palm trees, sea, river, desert or open sky.' : UAE_REAL,
       o.houseStyle ? `House style: ${o.houseStyle}.` : '',
-      o.symbols ? NEVER_SYMBOLS : o.still ? NEVER_BANNER : NEVER,
+      o.symbols ? NEVER_SYMBOLS : o.still ? (/"[A-Z ]{3,}"/.test(o.scene || '') ? NEVER_VISA : NEVER_BANNER) : NEVER,
       hasPeople ? PEOPLE_RULES : NO_PEOPLE,
     ]
       .filter(Boolean)

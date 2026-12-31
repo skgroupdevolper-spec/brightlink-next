@@ -158,7 +158,7 @@ export default function LanguagesManager({ isAdmin }: { isAdmin: boolean }) {
                     <option value="gemini">Google Gemini AI — natural, human-like quality (recommended)</option>
                     <option value="claude">Claude AI — human-like quality</option>
                     <option value="deepl">DeepL — good quality (no Hindi)</option>
-                    <option value="kingmaker">King Maker AI — your own AI server (key in Auto Publisher or Translations)</option>
+                    <option value="kingmaker">Brightlink AI — our own AI (key in Auto Publisher or Translations)</option>
                     <option value="google">Google Translate — free, basic quality</option>
                     <option value="off">Off — I will translate by hand</option>
                   </select>

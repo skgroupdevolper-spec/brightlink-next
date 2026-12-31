@@ -63,6 +63,8 @@ export async function complete(opts: CompleteOpts): Promise<string> {
     try {
       if (pid === 'gemini') return await callGemini(key, model, opts, temperature, maxTokens, timeoutMs);
       if (pid === 'claude') return await callClaude(key, model, opts, temperature, maxTokens, timeoutMs);
+      // our own AI runs on one office PC: long articles take longer than a cloud AI, and the publisher works in the background
+      if (pid === 'kingmaker') return await callOpenAiCompatible(pid, key, model, opts, temperature, maxTokens, Math.max(timeoutMs * 4, 240_000));
       return await callOpenAiCompatible(pid, key, model, opts, temperature, maxTokens, timeoutMs);
     } catch (e: any) {
       throw e instanceof AiError ? e : new AiError(e?.name === 'TimeoutError' || e?.name === 'AbortError' ? 'network' : 'other', e?.message || String(e));
@@ -81,7 +83,7 @@ export async function complete(opts: CompleteOpts): Promise<string> {
     }
     if (err.kind === 'quota' && !opts.skipBudget) {
       await setBackoff(30, `${id}: ${err.message}`);
-      await autoLog('warn', `${id} rate limit / quota — pausing 30 minutes. ${err.message}`);
+      await autoLog('warn', `${id === 'kingmaker' ? 'Brightlink AI' : id} rate limit / quota — pausing 30 minutes. ${err.message}`);
     }
     throw err;
   }
@@ -262,7 +264,7 @@ async function callOpenAiCompatible(id: ProviderId, key: string, model: string, 
     headers['HTTP-Referer'] = 'https://brightlink.ae';
     headers['X-Title'] = 'Brightlink Auto Publisher';
   }
-  const who = isOpenAi ? 'OpenAI' : isKing ? 'King Maker' : 'OpenRouter';
+  const who = isOpenAi ? 'OpenAI' : isKing ? 'Brightlink AI' : 'OpenRouter';
   const j = await http(url, { method: 'POST', headers, body: JSON.stringify(body) }, timeoutMs, who);
   const out = String(j?.choices?.[0]?.message?.content || '').trim();
   if (!out) throw new AiError('bad_output', `${who} returned no text (${j?.choices?.[0]?.finish_reason || 'empty'})`);
@@ -333,7 +335,7 @@ export const FAKE_ARTICLE = {
 };
 
 /** King Maker server address: Auto Publisher setting, then KING_MAKER_BASE_URL, then the default (no trailing slash) */
-async function kingMakerBase(): Promise<string> {
+export async function kingMakerBase(): Promise<string> {
   let v = '';
   try {
     v = (await getAutoConfig()).providers.kingmaker?.baseUrl?.trim() || '';

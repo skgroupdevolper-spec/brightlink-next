@@ -48,11 +48,46 @@ export function splitTitle(title: string): { line1: string; line2: string } {
   return { line1: short(words.slice(0, best).join(' '), 26), line2: short(words.slice(best).join(' '), 26) };
 }
 
+/** Short labels with matching icons, read from the article's own sections (so every cover shows what THIS article covers) */
+const TOPICS: [RegExp, string, string][] = [
+  [/\b(cost|fee|fees|price|how much|budget)/i, 'Fees & Costs', 'money'],
+  [/\bsalary/i, 'Salary Rule', 'briefcase'],
+  [/\b(eligib|qualif|who can|criteria)/i, 'Eligibility', 'check'],
+  [/\b(document|paper)/i, 'Documents', 'document'],
+  [/\b(step|how to apply|process|apply|application)/i, 'How to Apply', 'checklist'],
+  [/\b(renew|extend|extension)/i, 'Renewal', 'calendar'],
+  [/\b(property|real estate|apartment|villa)/i, 'Property Route', 'home'],
+  [/\b(invest)/i, 'Investors', 'investment'],
+  [/\b(family|sponsor|spouse|child|parents)/i, 'Family', 'family'],
+  [/\b(reject|mistake|avoid|refus)/i, 'Avoid Mistakes', 'shield'],
+  [/\b(track|status)/i, 'Track Status', 'search'],
+  [/\b(benefit|advantage)/i, 'Benefits', 'award'],
+  [/\b(medical|health|insurance)/i, 'Medical & Insurance', 'medical'],
+  [/\bemirates id/i, 'Emirates ID', 'id-card'],
+  [/\b(how long|processing time|timeline|time)/i, 'Timeline', 'clock'],
+  [/\bretire/i, 'Retirees', 'retire'],
+  [/\b(student|graduate|universit)/i, 'Students', 'graduation'],
+  [/\b(business|company|entrepreneur|licen)/i, 'Business', 'briefcase'],
+  [/\b(differen|compar|versus|\bvs\b)/i, 'Comparison', 'research'],
+  [/\b(citizen|passport)/i, 'Citizenship', 'globe'],
+  [/\b(consultant|expert|help)/i, 'Expert Help', 'support'],
+  [/\b(dubai|abu dhabi|sharjah|ras al khaimah|emirate)/i, 'Which Emirate', 'location'],
+  [/\b(rule|law|change|new)/i, 'New Rules', 'rules'],
+];
+export function sectionItems(headings: string[]): { label: string; icon: string }[] {
+  const out: { label: string; icon: string }[] = [];
+  for (const h of headings) {
+    const hit = TOPICS.find(([re]) => re.test(h));
+    if (hit && !out.some((o) => o.label === hit[1])) out.push({ label: hit[1], icon: hit[2] });
+  }
+  return out;
+}
+
 function fallbackText(title: string, headings: string[]): CoverText {
   const { line1, line2 } = splitTitle(title);
-  // without the AI step we cannot pick fitting icons, so the cover shows just the title
-  void headings;
-  return { line1, line2, subtitle: '', cards: [], features: [] };
+  // without the AI step the cards and bottom bar still come from the article's own sections
+  const items = sectionItems(headings);
+  return { line1, line2, subtitle: '', cards: items.length >= 3 ? items.slice(0, 4) : [], features: items.slice(4, 8) };
 }
 
 /** Cover words written from the article (and only our real facts for the bottom bar) */
@@ -77,14 +112,24 @@ Write the cover:
 Return JSON only: {"line1":"","line2":"","subtitle":"","cards":[{"label":"","icon":""}],"features":[{"label":"","icon":""}],"visaCard":false}`,
       temperature: 0.5,
       maxTokens: 1500,
-      timeoutMs: 60_000,
+      timeoutMs: 150_000,
     });
     const cards = (Array.isArray(r?.cards) ? r.cards : []).map((c: any, i: number) => ({ label: short(c?.label, 18), icon: icon(c?.icon, ['document', 'calendar', 'family', 'check'][i % 4]) })).filter((c: { label: string }) => c.label && !unsafe(c.label)).slice(0, 4);
     const features = (Array.isArray(r?.features) ? r.features : []).map((c: any, i: number) => ({ label: short(c?.label, 22), icon: icon(c?.icon, ['shield', 'support', 'calendar', 'family'][i % 4]) })).filter((c: { label: string }) => c.label && !unsafe(c.label)).slice(0, 4);
     const line1 = short(r?.line1, 26);
     const subtitle = short(r?.subtitle, 44);
     if (!line1 || unsafe(`${line1} ${r?.line2 || ''}`)) return fb;
-    return { line1, line2: short(r?.line2, 26), subtitle: unsafe(subtitle) ? '' : subtitle, cards: cards.length >= 3 ? cards : [], features, visaCard: r?.visaCard === true };
+    // cards from the AI, or from the article's sections; the bottom bar shows more of THIS article's topics
+    const items = sectionItems(headings);
+    type Item = { label: string; icon: string };
+    const useCards: Item[] = cards.length >= 3 ? cards : items.length >= 3 ? items.slice(0, 4) : [];
+    // bottom bar: more topics of THIS article (sections, then its summary), then plain helpful topics; never the same
+    // four services on every cover
+    const pool: Item[] = [...items, ...sectionItems([input.title, String(input.summary || '')]), ...sectionItems(['documents', 'how long timeline', 'eligibility', 'expert help', 'renewal', 'fees'])];
+    const feats: Item[] = [];
+    for (const i of pool) if (feats.length < 4 && !useCards.some((c: Item) => c.label === i.label) && !feats.some((f) => f.label === i.label)) feats.push(i);
+    void features;
+    return { line1, line2: short(r?.line2, 26), subtitle: unsafe(subtitle) ? '' : subtitle, cards: useCards, features: feats, visaCard: r?.visaCard === true };
   } catch (e) {
     // the cover still gets the title and section names
     await autoLog('warn', `Cover words could not be written, using the title: ${e instanceof Error ? e.message : e}`);

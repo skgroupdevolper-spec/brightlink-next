@@ -54,7 +54,7 @@ export async function PUT(req: Request, { params }: { params: Promise<{ key: str
     if (typeof value.kingKey === 'string') value.kingKey = value.kingKey.trim();
     if (typeof value.kingBase === 'string') {
       value.kingBase = value.kingBase.trim().replace(/\/+$/, '');
-      if (value.kingBase && !/^https:\/\//i.test(value.kingBase)) return fail('The King Maker Base URL must start with https://');
+      if (value.kingBase && !/^https:\/\//i.test(value.kingBase)) return fail('The Brightlink AI address must start with https://');
     }
     if (!Array.isArray(value.enabled) || !value.enabled.includes('en')) value.enabled = ['en', ...(value.enabled || [])];
   }

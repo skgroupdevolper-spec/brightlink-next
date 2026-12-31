@@ -1707,7 +1707,7 @@ const ENGINES = [
   { id: 'gemini', name: 'Google Gemini AI', note: 'Best natural wording. Needs a Gemini API key (aistudio.google.com).' },
   { id: 'claude', name: 'Claude AI', note: 'Very natural wording. Needs an Anthropic API key.' },
   { id: 'deepl', name: 'DeepL', note: 'Needs a DeepL key. No Hindi, Urdu or Croatian.' },
-  { id: 'kingmaker', name: 'King Maker AI (own server)', note: 'Your own OpenAI-compatible AI server. Uses the King Maker API key (here, or the one saved in Auto Publisher).' },
+  { id: 'kingmaker', name: 'Brightlink AI (our own AI)', note: 'Your own OpenAI-compatible AI server. Uses the Brightlink AI key (here, or the one saved in Auto Publisher).' },
   { id: 'off', name: 'Off', note: 'No automatic translation; you write the languages yourself.' },
 ];
 
@@ -1962,8 +1962,8 @@ export function TranslationsAdmin() {
                 {cfg.provider === 'kingmaker' && (
                   <>
                     <div>
-                      <label className="admin-label">King Maker API key</label>
-                      <input className="admin-input" type="password" autoComplete="off" placeholder="Empty = the King Maker key saved in Auto Publisher" value={cfg.kingKey || ''} onChange={(e) => setCfg({ ...cfg, kingKey: e.target.value })} />
+                      <label className="admin-label">Brightlink AI key</label>
+                      <input className="admin-input" type="password" autoComplete="off" placeholder="Empty = the Brightlink AI key saved in Auto Publisher" value={cfg.kingKey || ''} onChange={(e) => setCfg({ ...cfg, kingKey: e.target.value })} />
                       <p className="mt-1 text-xs text-gray-500">Kept on the server only, never shown on the website.</p>
                     </div>
                     <div>

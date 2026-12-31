@@ -10,7 +10,7 @@ export const PROVIDERS: { id: ProviderId; name: string; keyHint: string; keyUrl:
   { id: 'claude', name: 'Claude (Anthropic)', keyHint: 'sk-ant-…', keyUrl: 'https://console.anthropic.com/settings/keys' },
   { id: 'openai', name: 'ChatGPT (OpenAI)', keyHint: 'sk-…', keyUrl: 'https://platform.openai.com/api-keys' },
   { id: 'openrouter', name: 'OpenRouter', keyHint: 'sk-or-…', keyUrl: 'https://openrouter.ai/keys' },
-  { id: 'kingmaker', name: 'King Maker (own AI server)', keyHint: 'King Maker API key', keyUrl: 'https://ollama-lrok.srv2184834.hstgr.cloud/' },
+  { id: 'kingmaker', name: 'Brightlink AI', keyHint: 'your Brightlink AI key', keyUrl: '' },
 ];
 
 export const DEFAULT_BANNED = [
@@ -30,7 +30,7 @@ export type AutoConfig = {
   providers: Record<ProviderId, { key: string; model: string; baseUrl?: string }>;
   useTranslationGeminiKey: boolean; // reuse the Gemini key from Languages when none is set here
   images: {
-    provider: 'openai' | 'gemini' | 'openrouter';
+    provider: 'openai' | 'gemini' | 'openrouter' | 'kingmaker';
     openrouterModel: string; // a picture model on openrouter.ai, e.g. google/gemini-2.5-flash-image
     openaiModel: string;
     geminiModel: string;
@@ -143,7 +143,7 @@ export async function saveAutoConfig(incoming: Partial<AutoConfig>): Promise<Aut
   next.images.officialSymbols = false; // no national emblems or official wording in pictures
   next.images.saveCredit = next.images.saveCredit !== false;
   // the picture AI chosen in the admin is the one used (ChatGPT, Gemini or OpenRouter)
-  next.images.provider = next.images.provider === 'gemini' || next.images.provider === 'openrouter' ? next.images.provider : 'openai';
+  next.images.provider = next.images.provider === 'gemini' || next.images.provider === 'openrouter' || next.images.provider === 'kingmaker' ? next.images.provider : 'openai';
   next.images.openrouterModel = String(next.images.openrouterModel || 'google/gemini-2.5-flash-image').trim().slice(0, 120);
   next.images.coverOpenAiOnly = false;
   next.onlyChosenAi = next.onlyChosenAi !== false;

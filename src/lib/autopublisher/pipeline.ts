@@ -15,7 +15,7 @@ import { dayKey, parseCustomTitle } from './pure';
 import { clusterFor, freshRelevant, googleNews, researchMission } from './research';
 import { checkArticle, checkTopic, fingerprintPost, rebuildFingerprints } from './similarity';
 import { companyFacts, linkTargets, briefPrompt, writePrompt, editPrompt, fixPrompt, nativePrompt, HUMAN_VOICE } from './prompts';
-import { aiTells, insertFigures, bannedFound, cleanArticleHtml, escapeHtml, guaranteeFound, jaccard, normalize, seoScore, shingles, slugify, stripHtml, terms, topicTerms, unsupportedNumbers, words } from './text';
+import { aiTells, insertFigures, bannedFound, cleanArticleHtml, escapeHtml, guaranteeFound, factClashes, fixAcronyms, noFutureYear, repetitionProblems, jaccard, normalize, seoScore, shingles, slugify, stripHtml, terms, topicTerms, unsupportedNumbers, words } from './text';
 import { figureHtml, fingerprintExistingImages, planDesigns, producePicture, recentPictures } from './images';
 import { pickSceneTypes } from './scene-types';
 import { spreadPositions } from './pure';
@@ -370,7 +370,24 @@ const write: Stage = async (job, d, cfg) => {
   const facts = await companyFacts(cfg);
   const minWords = m?.minWords || 1500;
   const { system, prompt } = writePrompt(cfg, { brief: d.brief, focusKeyword: d.focusKeyword, facts: facts.text, news: d.news, minWords, maxWords: m?.maxWords || 2500 });
-  const a = await completeJson({ system, prompt, temperature: 0.75, maxTokens: 16000, timeoutMs: 230_000 });
+  let a: any = await completeJson({ system, prompt, temperature: 0.75, maxTokens: 16000, timeoutMs: 230_000 });
+  // a smaller AI often writes too short: ask it for extra sections (at most 2 rounds) instead of failing the article
+  for (let round = 0; round < 2 && a?.contentHtml && !isFakeAi() && words(stripHtml(a.contentHtml)).length < minWords * 0.85; round++) {
+    const have = words(stripHtml(a.contentHtml)).length;
+    const heads = (String(a.contentHtml).match(/<h2[^>]*>[\s\S]*?<\/h2>/gi) || []).map((h: string) => stripHtml(h)).join(' | ');
+    const more = await completeJson<{ extraHtml?: string }>({
+      system,
+      prompt: `${prompt}\n\nTHE ARTICLE SO FAR HAS ONLY ${have} WORDS (it needs at least ${minWords}). Its sections: ${heads}\nWrite ${Math.min(5, Math.ceil((minWords - have) / 200) + 1)} NEW sections that add real, useful detail from the brief which the article does not cover yet. Each section: one <h2> and 2-4 <p> (or a <ul>), 180-260 words. Same language, tone and rules. Never repeat what is already there.\nReturn JSON only: {"extraHtml": "<h2>...</h2><p>...</p>"}`,
+      temperature: 0.7,
+      maxTokens: 6000,
+      timeoutMs: 230_000,
+    }).catch(() => null);
+    const extra = String(more?.extraHtml || '').trim();
+    if (!extra) break;
+    const html = String(a.contentHtml);
+    const cut = html.search(/<h2[^>]*>\s*(faq|frequently|conclusion|final|summary|key takeaways|bottom line)/i);
+    a = { ...a, contentHtml: cut > 0 ? html.slice(0, cut) + extra + html.slice(cut) : html + extra };
+  }
   const wc = words(stripHtml(a?.contentHtml || '')).length;
   if (!a?.contentHtml || (!isFakeAi() && wc < minWords * 0.7)) throw new Error(`Article too short (${wc} words, need about ${minWords}) — never publishing thin content`);
   d.article = a;
@@ -429,6 +446,8 @@ const check: Stage = async (job, d, cfg) => {
     await autoLog('info', `Voice pass done (machine-sounding score before: ${tells.score})`, job.id);
     return 'check';
   }
+  for (const k of ['title', 'seoTitle', 'metaDescription', 'excerpt', 'quickAnswer', 'contentHtml'] as const) if ((a as any)[k]) (a as any)[k] = fixAcronyms((a as any)[k]);
+  for (const k of ['title', 'seoTitle', 'metaDescription', 'slug'] as const) if ((a as any)[k]) (a as any)[k] = noFutureYear((a as any)[k]);
   a.slug = slugify(a.slug || a.focusKeyword || a.title);
   a.seoTitle = String(a.seoTitle || a.title).trim();
   a.metaDescription = String(a.metaDescription || a.excerpt || '').trim();
@@ -465,26 +484,31 @@ const check: Stage = async (job, d, cfg) => {
   const banned = bannedFound(html, cfg.quality.bannedPhrases);
   const guarantees = guaranteeFound(html);
   const numbers = unsupportedNumbers(html, allowedPool);
-  d.honesty = { banned, guarantees, numbers };
-  if (banned.length || guarantees.length || numbers.length) {
+  const clashes = factClashes(html);
+  d.honesty = { banned, guarantees, numbers, clashes };
+  if (banned.length || guarantees.length || numbers.length || clashes.length) {
     if (Number(d.fixed.honesty || 0) < 3 && !isFakeAi()) {
       d.fixed.honesty = Number(d.fixed.honesty || 0) + 1;
       const problems = [
         ...banned.map((b) => `Remove the banned phrase "${b}"`),
         ...guarantees.map((g) => `Remove any promise or guarantee of approval: "${g}"`),
         ...numbers.map((n) => `The figure "${n}" is not supported by our research or company facts — remove it or describe it without a number`),
+        ...clashes,
       ];
       const { system, prompt } = fixPrompt(cfg, a, problems, `Change only the sentences these points name and keep the rest word for word.\n\n${HUMAN_VOICE}`);
       d.article = { ...a, ...(await completeJson({ system, prompt, temperature: 0.3, maxTokens: 16000, timeoutMs: 230_000 })) };
       return 'check';
     }
-    if (banned.length || guarantees.length || numbers.length > 3) {
-      await hold(job.id, d, `Honesty check: ${[...banned.map((b) => `banned "${b}"`), ...guarantees.map(() => 'promise of approval'), numbers.length ? `${numbers.length} unsupported figures (${numbers.slice(0, 5).join(', ')})` : ''].filter(Boolean).join('; ')}`);
+    if (banned.length || guarantees.length || numbers.length > 3 || clashes.length) {
+      await hold(job.id, d, `Honesty check: ${[...banned.map((b) => `banned "${b}"`), ...guarantees.map(() => 'promise of approval'), numbers.length ? `${numbers.length} unsupported figures (${numbers.slice(0, 5).join(', ')})` : '', ...clashes.map((c) => c.split('.')[0])].filter(Boolean).join('; ')}`);
       return 'held';
     }
   }
   // 4) human voice: machine-sounding patterns are rewritten (up to 2 rounds), never published as they are
   const tells = aiTells(html);
+  // repeated sentences and figures (padding) count as machine-written too
+  const reps = repetitionProblems(html);
+  if (reps.length) { tells.problems = [...reps, ...tells.problems]; tells.score = Math.max(tells.score, 2 + reps.length); }
   d.human = { score: tells.score, problems: tells.problems };
   if (tells.score >= 2 && !isFakeAi()) {
     if (Number(d.fixed.human || 0) < (cfg.images.saveCredit ? 2 : 3)) {
@@ -517,13 +541,14 @@ const images: Stage = async (job, d, cfg) => {
       const c = ai.find((p: any) => /cover/i.test(p?.placement || p?.purpose || '')) || ai[0] || {};
       plan.push({ kind: 'cover', purpose: c.purpose || `cover picture for "${a.title}"`, hint: c.prompt, alt: c.alt || `${a.focusKeyword || d.focusKeyword} — ${a.title}` });
     }
-    const inline = ai.filter((p: any) => !/cover/i.test(p?.placement || '')).slice(0, cfg.images.inline);
+    const inline = ai.filter((p: any) => !/cover/i.test(p?.placement || '')).slice(0, Math.max(1, cfg.images.inline));
     // inside pictures are spread evenly through the article (never two close together), each under its own heading
     const sections = String(a.contentHtml || '').split(/(?=<h2[\s>])/i).slice(1);
-    for (const [i, afterH2] of spreadPositions(h2s.length, cfg.images.inline).entries()) {
+    // at least one picture inside every article (SEO), placed under the section it shows
+    for (const [i, afterH2] of spreadPositions(h2s.length, Math.max(1, cfg.images.inline)).entries()) {
       const p = inline[i] || {};
       const heading = h2s[afterH2 - 1] || a.title;
-      plan.push({ kind: 'inline', purpose: p.purpose || `illustration for the section "${heading}"`, hint: p.prompt, alt: p.alt || heading, afterH2, section: { heading, text: stripHtml(sections[afterH2 - 1] || '').slice(0, 2500) } });
+      plan.push({ kind: 'inline', required: i === 0, purpose: p.purpose || `illustration for the section "${heading}"`, hint: p.prompt, alt: p.alt || heading, afterH2, section: { heading, text: stripHtml(sections[afterH2 - 1] || '').slice(0, 2500) } });
     }
     // every picture a different kind (desk, consultant, airport, family home, keys…), fitted to its title or
     // section and unlike the blog's latest pictures

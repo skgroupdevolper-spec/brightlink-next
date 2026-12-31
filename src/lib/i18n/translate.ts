@@ -200,7 +200,7 @@ async function claudeMany(texts: string[], locale: string, apiKey: string, model
 /* ------------------------------------------------------------------ King Maker (own AI server, OpenAI-compatible) */
 async function kingCall(cfg: Cfg, system: string, content: string, attempt = 0): Promise<string> {
   const base = String(cfg.kingBase || '').replace(/\/+$/, '').replace(/\/chat\/completions$/, '');
-  if (!/^https:\/\//i.test(base)) throw new Error('The King Maker address must start with https:// - check it in Admin → Translations');
+  if (!/^https:\/\//i.test(base)) throw new Error('The Brightlink AI address must start with https:// - check it in Admin → Translations');
   const res = await fetch(base + '/chat/completions', {
     method: 'POST',
     headers: { Authorization: `Bearer ${providerKey(cfg)}`, 'content-type': 'application/json' },
@@ -210,11 +210,11 @@ async function kingCall(cfg: Cfg, system: string, content: string, attempt = 0):
     await sleep(Math.min(30_000, 3000 * 2 ** attempt));
     return kingCall(cfg, system, content, attempt + 1);
   }
-  if (res.status === 401 || res.status === 403) throw new Error('King Maker API key is not valid - check it in Admin → Translations');
-  if (!res.ok) throw new Error(`King Maker API HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  if (res.status === 401 || res.status === 403) throw new Error('Brightlink AI key is not valid - check it in Admin → Translations');
+  if (!res.ok) throw new Error(`Brightlink AI HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
   const d: any = await res.json();
   const text = String(d.choices?.[0]?.message?.content || '');
-  if (!text) throw new Error('King Maker returned no text');
+  if (!text) throw new Error('Brightlink AI returned no text');
   return text;
 }
 
@@ -370,7 +370,7 @@ export async function engineTag() {
 /** Why translation cannot run right now ('' = ready) */
 export function notReadyReason(cfg: Cfg) {
   if (cfg.provider === 'off') return 'Translation is turned off';
-  const names: Record<string, string> = { claude: 'Claude (Anthropic)', deepl: 'DeepL', gemini: 'Google Gemini', kingmaker: 'King Maker' };
+  const names: Record<string, string> = { claude: 'Claude (Anthropic)', deepl: 'DeepL', gemini: 'Google Gemini', kingmaker: 'Brightlink AI' };
   // A paid engine without its key is not a stop: Google (free) translates until the key is added.
   void names;
   return '';

@@ -270,13 +270,13 @@ function AiTab({ cfg, patch, providers, act }: { cfg: any; patch: (fn: (c: any) 
                 <div>
                   <label className="admin-label">Model</label>
                   <input className="admin-input font-mono" value={cfg.providers[p.id]?.model || ''} onChange={(e) => patch((c) => ((c.providers[p.id].model = e.target.value), c))} />
-                  {p.id === 'kingmaker' && <p className="mt-1 text-xs text-gray-500">e.g. qwen2.5:7b (any model on your King Maker server)</p>}
+                  {p.id === 'kingmaker' && <p className="mt-1 text-xs text-gray-500">e.g. qwen2.5:7b (any model on our Brightlink AI)</p>}
                 </div>
                 {p.id === 'kingmaker' && (
                   <div className="sm:col-span-2">
                     <label className="admin-label">Base URL</label>
                     <input className="admin-input font-mono" placeholder="https://…/api/v1" value={cfg.providers.kingmaker?.baseUrl || ''} onChange={(e) => patch((c) => ((c.providers.kingmaker = { ...(c.providers.kingmaker || {}), baseUrl: e.target.value }), c))} />
-                    <p className="mt-1 text-xs text-gray-500">OpenAI-compatible address from the King Maker Control Center → King Maker API.</p>
+                    <p className="mt-1 text-xs text-gray-500">OpenAI-compatible address of our Brightlink AI.</p>
                   </div>
                 )}
               </div>
@@ -294,6 +294,7 @@ function AiTab({ cfg, patch, providers, act }: { cfg: any; patch: (fn: (c: any) 
               <option value="openai">ChatGPT (OpenAI)</option>
               <option value="gemini">Google Gemini</option>
               <option value="openrouter">OpenRouter (many picture AIs with one key)</option>
+              <option value="kingmaker">Brightlink AI (our own AI)</option>
             </select>
             <p className="mt-1 text-xs text-gray-500">Every picture (cover and inside the article) comes from this AI. Its key is the one under AI &amp; pictures.</p>
             {cfg.images.provider === 'openrouter' && (
