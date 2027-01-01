@@ -110,6 +110,7 @@ export default function AutoPublisherManager() {
       {tab === 'overview' && (
         <>
           <Overview cfg={cfg} status={status} saving={saving} onToggle={(v) => save({ ...cfg, enabled: v })} act={act} />
+          <PostsPerDay cfg={cfg} saving={saving} onSave={(n) => save({ ...cfg, quality: { ...cfg.quality, dailyCap: n } })} />
           <LiveJobs enabled={!!cfg.enabled} />
         </>
       )}
@@ -663,6 +664,34 @@ function LogsTab() {
           ))}
         </div>
       )}
+    </Card>
+  );
+}
+
+function PostsPerDay({ cfg, saving, onSave }: { cfg: any; saving: boolean; onSave: (n: number) => void }) {
+  const cur = Number(cfg?.quality?.dailyCap ?? 0);
+  const [val, setVal] = useState<string>(String(cur));
+  useEffect(() => setVal(String(cur)), [cur]);
+  const n = Math.max(0, Math.min(50, Math.round(Number(val) || 0)));
+  const changed = n !== cur;
+  return (
+    <Card title="Posts per day">
+      <div className="flex flex-wrap items-end gap-4 p-5">
+        <div>
+          <label className="admin-label">How many new posts per day (whole website)</label>
+          <div className="flex items-center gap-2">
+            <button type="button" className="h-10 w-10 rounded-xl bg-white text-lg font-bold ring-1 ring-gray-200 hover:bg-gray-50" onClick={() => setVal(String(Math.max(0, n - 1)))}>−</button>
+            <input type="number" min={0} max={50} step={1} className="admin-input w-24 text-center text-lg font-bold" value={val} onChange={(e) => setVal(e.target.value)} />
+            <button type="button" className="h-10 w-10 rounded-xl bg-white text-lg font-bold ring-1 ring-gray-200 hover:bg-gray-50" onClick={() => setVal(String(Math.min(50, n + 1)))}>+</button>
+          </div>
+        </div>
+        <Btn onClick={() => onSave(n)} loading={saving} className={changed ? '' : 'opacity-60'}>
+          <Save className="h-4 w-4" /> Save
+        </Btn>
+        <p className="w-full text-xs text-gray-500">
+          {n === 0 ? 'Paused — no new posts will be published.' : `Up to ${n} post${n === 1 ? '' : 's'} a day, spread through the active hours (no bursts).`} Each post also makes its pictures and translations on Brightlink AI, so more posts a day keep the AI busier. 0 = pause, maximum 50.
+        </p>
+      </div>
     </Card>
   );
 }
