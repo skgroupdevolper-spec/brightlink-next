@@ -198,17 +198,19 @@ async function claudeMany(texts: string[], locale: string, apiKey: string, model
 }
 
 /* ------------------------------------------------------------------ King Maker (own AI server, OpenAI-compatible) */
-async function kingCall(cfg: Cfg, system: string, content: string, attempt = 0): Promise<string> {
+async function kingCallOnce(cfg: Cfg, system: string, content: string, attempt = 0): Promise<string> {
   const base = String(cfg.kingBase || '').replace(/\/+$/, '').replace(/\/chat\/completions$/, '');
   if (!/^https:\/\//i.test(base)) throw new Error('The Brightlink AI address must start with https:// - check it in Admin → Translations');
   const res = await fetch(base + '/chat/completions', {
     method: 'POST',
     headers: { Authorization: `Bearer ${providerKey(cfg)}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ model: providerModel(cfg), temperature: 0.2, messages: [{ role: 'system', content: system }, { role: 'user', content }] }),
+    // a long max_tokens: a translation waits behind visitors' chats on our AI, so the chatbot stays fast
+    signal: AbortSignal.timeout(300_000),
+    body: JSON.stringify({ model: providerModel(cfg), temperature: 0.2, max_tokens: 8192, messages: [{ role: 'system', content: system }, { role: 'user', content }] }),
   });
   if ((res.status === 429 || res.status >= 500) && attempt < 4) {
     await sleep(Math.min(30_000, 3000 * 2 ** attempt));
-    return kingCall(cfg, system, content, attempt + 1);
+    return kingCallOnce(cfg, system, content, attempt + 1);
   }
   if (res.status === 401 || res.status === 403) throw new Error('Brightlink AI key is not valid - check it in Admin → Translations');
   if (!res.ok) throw new Error(`Brightlink AI HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
@@ -218,11 +220,26 @@ async function kingCall(cfg: Cfg, system: string, content: string, attempt = 0):
   return text;
 }
 
+/** Our AI may pause a translation to answer a visitor, or restart: the same batch is simply tried again */
+async function kingCall(cfg: Cfg, system: string, content: string): Promise<string> {
+  let last: unknown;
+  for (let i = 0; i < 4; i++) {
+    try {
+      return await kingCallOnce(cfg, system, content);
+    } catch (e) {
+      last = e;
+      if (/not valid|must start with https/i.test(String((e as Error)?.message || e))) throw e;
+      await sleep(5000 * (i + 1));
+    }
+  }
+  throw last;
+}
+
 async function kingMany(texts: string[], locale: string, cfg: Cfg) {
   const lang = localeInfo(locale).name;
   const out: string[] = [];
-  for (let i = 0; i < texts.length; i += 30) {
-    const chunk = texts.slice(i, i + 30);
+  for (let i = 0; i < texts.length; i += 15) {
+    const chunk = texts.slice(i, i + 15);
     const raw = await kingCall(cfg, SYS(lang), `Translate each string in this JSON array. Reply with ONLY a JSON array of the same length, same order.\n\n${JSON.stringify(chunk)}`);
     const m = raw.match(/\[[\s\S]*\]/);
     let arr: unknown = null;
