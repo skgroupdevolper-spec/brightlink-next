@@ -205,7 +205,7 @@ async function kingCallOnce(cfg: Cfg, system: string, content: string, attempt =
     method: 'POST',
     headers: { Authorization: `Bearer ${providerKey(cfg)}`, 'content-type': 'application/json' },
     // a long max_tokens: a translation waits behind visitors' chats on our AI, so the chatbot stays fast
-    signal: AbortSignal.timeout(300_000),
+    signal: AbortSignal.timeout(900_000),
     body: JSON.stringify({ model: providerModel(cfg), temperature: 0.2, max_tokens: 8192, messages: [{ role: 'system', content: system }, { role: 'user', content }] }),
   });
   if ((res.status === 429 || res.status >= 500) && attempt < 4) {
@@ -229,7 +229,7 @@ async function kingCall(cfg: Cfg, system: string, content: string): Promise<stri
     } catch (e) {
       last = e;
       if (/not valid|must start with https/i.test(String((e as Error)?.message || e))) throw e;
-      await sleep(5000 * (i + 1));
+      await sleep((/HTTP 503|terminated|aborted|timeout/i.test(String((e as Error)?.message || e)) ? 30_000 : 5000) * (i + 1));
     }
   }
   throw last;
