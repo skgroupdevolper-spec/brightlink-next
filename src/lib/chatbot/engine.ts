@@ -118,7 +118,9 @@ export async function handleMessage(input: { sessionId?: string; visitorId?: str
   const k = await knowledge();
   const posts = await relatedPosts(text, input.locale, k);
   const convo = history.slice(-10).map((m) => `${m.role === 'user' ? 'VISITOR' : 'ASSISTANT'}: ${m.text}`).join('\n');
-  const prompt = `KNOWLEDGE:\n${k.text}\n\nARTICLES:\n${posts.map((p) => `[${p.title}] ${p.url}\n${p.body}`).join('\n\n') || '—'}\n\nCONVERSATION SO FAR:\n${convo}${idNote}\n\nWrite the assistant's next reply.`;
+  // our own AI reads at most about 60,000 characters at once: the knowledge is kept to 28,000 (the start holds our facts and prices)
+  const know = cfg.provider === 'kingmaker' && k.text.length > 28_000 ? k.text.slice(0, 28_000) : k.text;
+  const prompt = `KNOWLEDGE:\n${know}\n\nARTICLES:\n${posts.map((p) => `[${p.title}] ${p.url}\n${p.body}`).join('\n\n') || '—'}\n\nCONVERSATION SO FAR:\n${convo}${idNote}\n\nWrite the assistant's next reply.`;
 
   let out: any;
   try {
