@@ -64,7 +64,7 @@ export async function complete(opts: CompleteOpts): Promise<string> {
       if (pid === 'gemini') return await callGemini(key, model, opts, temperature, maxTokens, timeoutMs);
       if (pid === 'claude') return await callClaude(key, model, opts, temperature, maxTokens, timeoutMs);
       // our own AI runs on one office PC: long articles take longer than a cloud AI, and the publisher works in the background
-      if (pid === 'kingmaker') return await callOpenAiCompatible(pid, key, model, opts, temperature, maxTokens, Math.max(timeoutMs * 4, 240_000));
+      if (pid === 'kingmaker') return await callOpenAiCompatible(pid, key, model, opts, temperature, maxTokens, Math.max(timeoutMs * 10, 1_800_000)); // our AI: background work waits its turn (up to 30 min), it is never cut off
       return await callOpenAiCompatible(pid, key, model, opts, temperature, maxTokens, timeoutMs);
     } catch (e: any) {
       throw e instanceof AiError ? e : new AiError(e?.name === 'TimeoutError' || e?.name === 'AbortError' ? 'network' : 'other', e?.message || String(e));
