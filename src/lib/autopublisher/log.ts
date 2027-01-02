@@ -77,7 +77,18 @@ export async function acquireLock(name = 'autopublisher:lock', ttlMs = 10 * 60_0
   } catch {
     return null; // e.g. unique clash when two processes create the row at once
   }
+  // keeps the lock while the work is still running (our AI can take hours when busy); if the process stops, the
+  // lock is free again after ttlMs, so a second article never starts while the first one is still being written
+  const beat = setInterval(async () => {
+    try {
+      const row = await prisma.setting.findUnique({ where: { key: name } });
+      if (row && JSON.parse(row.value || '{}').owner === owner) await prisma.setting.update({ where: { key: name }, data: { value: JSON.stringify({ owner, expires: Date.now() + ttlMs }) } });
+    } catch {
+      /* ignore */
+    }
+  }, Math.max(30_000, Math.floor(ttlMs / 4)));
   return async () => {
+    clearInterval(beat);
     try {
       const row = await prisma.setting.findUnique({ where: { key: name } });
       if (row && JSON.parse(row.value || '{}').owner === owner) await prisma.setting.update({ where: { key: name }, data: { value: JSON.stringify({ owner: '', expires: 0 }) } });

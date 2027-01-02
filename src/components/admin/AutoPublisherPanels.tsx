@@ -375,7 +375,7 @@ export function ReviewTab() {
     try {
       const r = await api<any>('/api/admin/autopublisher/jobs', 'POST', { action, jobId: j.id, ...extra });
       if (action === 'edit' && r.postId) window.location.href = `/admin/posts/${r.postId}`;
-      else toast(action === 'publish' ? 'Published — translation and search-engine ping started' : action === 'rewrite' ? 'Sent back for a rewrite' : 'Done');
+      else toast(r?.message || (action === 'publish' ? 'Published — translation and search-engine ping started' : action === 'rewrite' ? 'Sent back for a rewrite' : 'Done'));
       setView(null);
       load();
     } catch (e: any) {
@@ -467,7 +467,7 @@ export function ReviewTab() {
             {view.preview?.meta && (
               <div className="rounded-xl ring-1 ring-gray-200 p-3 text-sm">
                 <p className="text-[#1a0dab]">{view.preview.meta.seoTitle}</p>
-                <p className="text-xs text-emerald-700">brightlink.ae/blog/{view.preview.meta.slug}</p>
+                <p className="text-xs text-emerald-700">{typeof window !== 'undefined' ? window.location.host : ''}/blog/{view.preview.meta.slug}</p>
                 <p className="text-xs text-gray-600">{view.preview.meta.metaDescription}</p>
               </div>
             )}

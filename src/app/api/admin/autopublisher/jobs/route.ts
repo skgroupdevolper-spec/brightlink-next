@@ -162,7 +162,17 @@ export async function POST(req: Request) {
       await autoLog('info', `Published from the review queue by ${s.email}`, job.id);
       return ok({ postId: post.id });
     }
-    if (!d.article?.contentHtml) return fail('This job has no article yet');
+    if (!d.article?.contentHtml) {
+      // not written yet (e.g. held while it waited its turn): writing continues now and it publishes itself when finished
+      if (job.stage === 'held' || job.stage === 'failed') {
+        delete d.retryAt;
+        delete d.heldReason;
+        await prisma.autoJob.update({ where: { id: job.id }, data: { stage: d.brief ? 'write' : 'research', tries: 0, error: null, data: JSON.stringify(d) } });
+        await autoLog('info', `Writing continued by ${s.email} (the article was not written yet)`, job.id);
+        return ok({ message: 'This article was not written yet — writing continues now and it will appear here when it is ready' });
+      }
+      return fail('This article is still being written — it appears here when it is ready');
+    }
     const post = await savePost(d, action === 'publish' ? 'published' : 'draft', job.id);
     d.postId = post.id;
     d.publishedMode = action === 'publish' ? 'publish' : 'review';
