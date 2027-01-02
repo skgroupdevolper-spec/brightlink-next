@@ -149,8 +149,8 @@ export async function saveAutoConfig(incoming: Partial<AutoConfig>): Promise<Aut
   next.onlyChosenAi = next.onlyChosenAi !== false;
   // the credit saver never pays for the most expensive picture quality
   if (next.images.saveCredit && next.images.quality === 'high') next.images.quality = 'medium';
-  // the drawn gold card reads UAE GOLDEN VISA: not used on this tourist / transit visa website
-  next.images.visaCard = 'off';
+  // the drawn gold UAE GOLDEN VISA card: only 'auto' (titles about the golden visa) or 'off'
+  next.images.visaCard = next.images.visaCard === 'auto' ? 'auto' : 'off';
   const value = JSON.stringify(next);
   await prisma.setting.upsert({ where: { key: KEY }, update: { value }, create: { key: KEY, value } });
   return next;
