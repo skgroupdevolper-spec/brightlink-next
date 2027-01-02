@@ -39,7 +39,9 @@ export async function GET(req: Request) {
   const keys = new Set(all.map((e) => `${e.entity}:${e.id}`));
   const rows = await prisma.translation.findMany({ select: { entity: true, entityId: true, locale: true, status: true, sourceHash: true } });
   const tag = await engineTag();
-  const current = (r: { status: string; sourceHash: string | null }) => r.status === 'edited' || (r.sourceHash || '').endsWith(':' + tag);
+  // done: made by hand, by the current AI, or by an earlier AI (kept until the text changes); not the quick built-in version
+  const current = (r: { status: string; sourceHash: string | null }) => r.status === 'edited' || (r.sourceHash || '').endsWith(':' + tag)
+    || (r.status === 'auto' && (r.sourceHash || '').includes(':') && !(r.sourceHash || '').endsWith(':pack'));
   const stats = TRANSLATED_LOCALES.map((l) => {
     const mine = rows.filter((r) => r.locale === l && keys.has(`${r.entity}:${r.entityId}`));
     return {

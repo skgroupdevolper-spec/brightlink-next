@@ -209,6 +209,10 @@ async function doTranslate(entity: Entity, id: string, locale: string, force: bo
   if (existing && !force) {
     if (existing.sourceHash === sourceHash) return 'skipped';
     const sameContent = (existing.sourceHash || '').split(':')[0] === contentHash;
+    // a translation of this same text made by an earlier AI stays (a new AI does not translate everything again);
+    // only the quick built-in version ('pack') is replaced
+    const madeBy = (existing.sourceHash || '').split(':').slice(1).join(':');
+    if (sameContent && existing.status === 'auto' && madeBy && madeBy !== 'pack') return 'skipped';
     if (existing.status === 'edited' && sameContent) return 'skipped'; // keep hand-made translations
     if (existing.status === 'edited' || existing.status === 'outdated') {
       if (existing.status !== 'outdated') await prisma.translation.update({ where: { id: existing.id }, data: { status: 'outdated' } });
