@@ -205,7 +205,7 @@ async function kingCallOnce(cfg: Cfg, system: string, content: string, attempt =
     method: 'POST',
     headers: { Authorization: `Bearer ${providerKey(cfg)}`, 'content-type': 'application/json' },
     // a long max_tokens: a translation waits behind visitors' chats on our AI, so the chatbot stays fast
-    signal: AbortSignal.timeout(900_000),
+    signal: AbortSignal.timeout(10_800_000), // waits its turn on our AI (up to 3 hours)
     body: JSON.stringify({ model: providerModel(cfg), temperature: 0.2, max_tokens: 8192, messages: [{ role: 'system', content: system }, { role: 'user', content }] }),
   });
   if ((res.status === 429 || res.status >= 500) && attempt < 4) {
@@ -438,7 +438,7 @@ async function translateLines(texts: string[], locale: string, opts: TrOpts = {}
       return result;
     }
     try {
-      if (cfg.provider !== 'google' && Date.now() < paidDownUntil) throw new Error('paid engine failed a moment ago');
+      if (cfg.provider !== 'google' && cfg.provider !== 'kingmaker' && Date.now() < paidDownUntil) throw new Error('paid engine failed a moment ago');
       if (cfg.provider === 'gemini') translated = await geminiMany(todo, locale, providerKey(cfg), providerModel(cfg));
       else if (cfg.provider === 'claude') translated = await claudeMany(todo, locale, cfg.apiKey, providerModel(cfg));
       else if (cfg.provider === 'deepl') translated = await deeplMany(todo, locale, cfg.apiKey);
@@ -448,6 +448,7 @@ async function translateLines(texts: string[], locale: string, opts: TrOpts = {}
       // the paid engine failed (no credit, limit, network): Google (free) translates instead, so posts are never left in English
       if (cfg.provider === 'google') throw e;
       // only a real failure starts the 10-minute pause (the pause itself must not keep extending it)
+      if (cfg.provider === 'kingmaker') throw e; // our own AI: no pause, no Google; tried again next round
       if (!String((e as Error)?.message || e).includes('a moment ago')) paidDownUntil = Date.now() + 10 * 60_000;
       console.warn('[translate] ' + cfg.provider + ' failed, using Google:', String((e as Error)?.message || e).slice(0, 160));
       translated = await googleMany(todo, localeInfo(locale).google);
@@ -473,7 +474,7 @@ export async function translateHtml(html: string, locale: string, opts: TrOpts =
   if (opts.packOnly || notReadyReason(cfg)) return html; // no API key and no built-in translation for this text
   if (cfg.provider === 'claude' || cfg.provider === 'deepl' || cfg.provider === 'gemini' || cfg.provider === 'kingmaker') {
     try {
-      if (Date.now() < paidDownUntil) throw new Error('paid engine failed a moment ago');
+      if (cfg.provider !== 'kingmaker' && Date.now() < paidDownUntil) throw new Error('paid engine failed a moment ago');
       let out: string;
       const ask = `Translate the text inside this HTML. Keep every HTML tag and attribute (href, src, class, id) exactly as it is, translate image alt text and titles. Reply with ONLY the translated HTML.\n\n${html}`;
       if (cfg.provider === 'claude') {
@@ -493,6 +494,7 @@ export async function translateHtml(html: string, locale: string, opts: TrOpts =
     } catch (e) {
       // the paid engine failed: Google (free) below translates the HTML instead
       // only a real failure starts the 10-minute pause (the pause itself must not keep extending it)
+      if (cfg.provider === 'kingmaker') throw e; // our own AI: no pause, no Google; tried again next round
       if (!String((e as Error)?.message || e).includes('a moment ago')) paidDownUntil = Date.now() + 10 * 60_000;
       console.warn('[translate] ' + cfg.provider + ' failed, using Google:', String((e as Error)?.message || e).slice(0, 160));
     }
