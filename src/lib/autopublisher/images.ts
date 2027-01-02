@@ -86,7 +86,7 @@ async function brightlinkPicture(key: string, prompt: string): Promise<Buffer> {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'content-type': 'application/json' },
     body: JSON.stringify({ prompt: clean, size: '1216x832', n: 1, response_format: 'b64_json' }),
-    signal: AbortSignal.timeout(1_800_000), // waits its turn on our AI (up to 30 min)
+    signal: AbortSignal.timeout(10_800_000), // waits its turn on our AI (up to 3 hours)
   });
   const t = await r.text();
   let j: { data?: { b64_json?: string }[]; error?: { message?: string } } = {};
