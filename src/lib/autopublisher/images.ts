@@ -23,6 +23,8 @@ export { dhash, hamming, sharpness };
 // ---------------------------------------------------------------- prompts
 
 import { buildImagePrompt, pictureSafe } from './image-prompt';
+import { personHeader } from './person';
+export { personWaiting } from './person';
 export { buildImagePrompt, peopleAllowed } from './image-prompt';
 
 // ---------------------------------------------------------------- generation
@@ -84,7 +86,7 @@ async function brightlinkPicture(key: string, prompt: string): Promise<Buffer> {
   const clean = prompt.replace(/["\u201c\u201d]/g, '').slice(0, 1900);
   const r = await fetch(`${base}/images/generations`, {
     method: 'POST',
-    headers: { Authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+    headers: { Authorization: `Bearer ${key}`, 'content-type': 'application/json', ...personHeader() },
     body: JSON.stringify({ prompt: clean, size: '1216x832', n: 1, response_format: 'b64_json' }),
     signal: AbortSignal.timeout(10_800_000), // waits its turn on our AI (up to 3 hours)
   });

@@ -7,6 +7,7 @@ import { LOCALES } from '@/lib/i18n/config';
 import { cn } from '@/lib/utils';
 import RichEditor from './RichEditor';
 import { ImageInput } from './MediaPicker';
+import { CoverRegenerate } from './CoverRegenerate';
 import { Btn, Card, api, toast } from './ui';
 import { slugify } from '@/lib/utils';
 import { LanguageTabs, PostTranslation } from './TranslationEditor';
@@ -206,6 +207,7 @@ export default function PostEditor({ initial }: { initial: any }) {
           <Card title="Cover image" className="p-0">
             <div className="p-5">
               <ImageInput value={p.cover} onChange={(v) => set('cover', v)} />
+              <CoverRegenerate title={p.title || ''} onDone={(u) => set('cover', u)} />
             </div>
           </Card>
           <Card title="Organise" className="p-0">

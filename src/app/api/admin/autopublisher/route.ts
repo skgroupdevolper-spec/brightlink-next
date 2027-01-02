@@ -4,7 +4,7 @@ import { getAutoConfig, publicConfig, saveAutoConfig, PROVIDERS, ProviderId } fr
 import { getStatus } from '@/lib/autopublisher/status';
 import { testProvider } from '@/lib/autopublisher/ai';
 import { autoLog } from '@/lib/autopublisher/log';
-import { producePicture } from '@/lib/autopublisher/images';
+import { producePicture, personWaiting } from '@/lib/autopublisher/images';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
@@ -56,11 +56,11 @@ export async function POST(req: Request) {
       // library photo match, AI photo editor scenes, generation and all quality checks
       const title = String(body.title || 'UAE Golden Visa for families').slice(0, 200);
       const idea = String(body.idea || '').trim().slice(0, 400);
-      const r = await producePicture(
+      const r = await personWaiting.run(true, () => producePicture(
         { kind: 'cover', purpose: `cover picture for "${title}"`, idea: idea || undefined, alt: `${title} — test picture` },
         { topic: title, focusKeyword: title.toLowerCase(), variant: Math.floor(Math.random() * 1000), summary: idea },
         cfg,
-      );
+      ));
       return r.ok ? ok({ ...r, ms: Date.now() - t }) : fail(`Picture failed the checks: ${(r as { reason: string }).reason}`);
     } catch (e: any) {
       return fail(e?.message || 'Picture test failed');

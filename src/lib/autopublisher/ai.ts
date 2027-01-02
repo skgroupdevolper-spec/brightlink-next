@@ -5,6 +5,7 @@ import { getSetting } from '@/lib/settings';
 import { AutoConfig, getAutoConfig, KING_MAKER_BASE, ProviderId } from './config';
 import { aiCallsToday, autoLog, countAiCall, setBackoff } from './log';
 import { outputBudget, parseJsonLoose, scrubSecrets } from './pure';
+import { personHeader } from './person';
 export { outputBudget, thinkingModel } from './pure';
 
 export class AiError extends Error {
@@ -259,7 +260,7 @@ async function callOpenAiCompatible(id: ProviderId, key: string, model: string, 
     ...(isOpenAi ? { max_completion_tokens: maxTokens } : { max_tokens: maxTokens }),
     ...(o.json ? { response_format: { type: 'json_object' } } : {}),
   };
-  const headers: Record<string, string> = { Authorization: `Bearer ${key}`, 'content-type': 'application/json' };
+  const headers: Record<string, string> = { Authorization: `Bearer ${key}`, 'content-type': 'application/json', ...(isKing ? personHeader() : {}) };
   if (!isOpenAi && !isKing) {
     headers['HTTP-Referer'] = 'https://brightlink.ae';
     headers['X-Title'] = 'Brightlink Auto Publisher';
